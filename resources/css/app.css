@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
+@source "../../storage/framework/views/*.php";
+@source "../**/*.blade.php";
+@source "../**/*.js";
+
+@plugin "@tailwindcss/forms";
+@plugin "daisyui";
+
+/*
+ * Design tokens (font, palette, radius, spacing) are defined here under
+ * @theme and in a custom daisyUI theme once the design direction is chosen.
+ * See docs/DESIGN.md.
+ */
+@theme {
+    --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+}
