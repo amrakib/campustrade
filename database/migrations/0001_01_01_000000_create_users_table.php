@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -17,9 +18,16 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->enum('role', ['student', 'admin'])->default('student');
+            $table->decimal('trust_score', 3, 2)->nullable()->comment('F18 cached Bayesian score, null = no reviews');
+            $table->unsignedInteger('reviews_count')->default(0);
+            $table->timestampTz('suspended_at')->nullable()->comment('F19: suspended users cannot list or buy');
+            $table->string('suspension_reason')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
+
+        DB::statement('ALTER TABLE users ADD CONSTRAINT users_trust_score_range CHECK (trust_score BETWEEN 0 AND 5)');
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();

@@ -2,18 +2,21 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\UserRole;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
     /**
-     * The attributes that are mass assignable.
+     * role, trust_score and suspension fields are deliberately not mass assignable.
      *
      * @var list<string>
      */
@@ -23,26 +26,122 @@ class User extends Authenticatable
         'password',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
+    /** @var list<string> */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => UserRole::class,
+            'trust_score' => 'decimal:2',
+            'suspended_at' => 'datetime',
         ];
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::Admin;
+    }
+
+    /** F19: suspended users cannot list or buy. */
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
+    }
+
+    /**
+     * F18: Bayesian average (C·m + Σ ratings) / (C + n), so a seller with one
+     * 5-star review doesn't outrank one with fifty 4.8s. Null when unreviewed.
+     */
+    public function recalculateTrustScore(): void
+    {
+        $stats = $this->reviewsReceived()->toBase()
+            ->selectRaw('count(*) as n, coalesce(sum(rating), 0) as total')
+            ->first();
+
+        $prior = (float) config('campustrade.trust_score_prior_mean');
+        $weight = (int) config('campustrade.trust_score_prior_weight');
+
+        $this->forceFill([
+            'reviews_count' => (int) $stats->n,
+            'trust_score' => $stats->n > 0
+                ? round(($weight * $prior + $stats->total) / ($weight + $stats->n), 2)
+                : null,
+        ])->save();
+    }
+
+    public function listings(): HasMany
+    {
+        return $this->hasMany(Listing::class);
+    }
+
+    public function cartItems(): HasMany
+    {
+        return $this->hasMany(CartItem::class);
+    }
+
+    public function purchases(): HasMany
+    {
+        return $this->hasMany(Order::class, 'buyer_id');
+    }
+
+    public function sales(): HasMany
+    {
+        return $this->hasMany(Order::class, 'seller_id');
+    }
+
+    public function offers(): HasMany
+    {
+        return $this->hasMany(Offer::class, 'buyer_id');
+    }
+
+    public function rentals(): HasMany
+    {
+        return $this->hasMany(Rental::class, 'renter_id');
+    }
+
+    public function serviceBookings(): HasMany
+    {
+        return $this->hasMany(ServiceBooking::class, 'student_id');
+    }
+
+    public function wishlists(): HasMany
+    {
+        return $this->hasMany(Wishlist::class);
+    }
+
+    public function wantedRequests(): HasMany
+    {
+        return $this->hasMany(WantedRequest::class);
+    }
+
+    public function listingViews(): HasMany
+    {
+        return $this->hasMany(ListingView::class);
+    }
+
+    public function reviewsReceived(): HasMany
+    {
+        return $this->hasMany(Review::class, 'seller_id');
+    }
+
+    public function reviewsWritten(): HasMany
+    {
+        return $this->hasMany(Review::class, 'reviewer_id');
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class, 'reporter_id');
+    }
+
+    public function wallet(): HasOne
+    {
+        return $this->hasOne(Wallet::class);
     }
 }
