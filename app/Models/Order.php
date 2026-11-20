@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\OrderStatus;
+use App\Events\OrderStatusChanged;
 use App\Exceptions\InvalidOrderTransition;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -113,6 +114,8 @@ class Order extends Model
                 'changed_by' => $by?->id,
                 'note' => $note,
             ]);
+
+            OrderStatusChanged::dispatch($this, $from); // delivered after commit (ShouldDispatchAfterCommit)
         });
     }
 

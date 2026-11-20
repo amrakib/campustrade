@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\Listing;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -50,4 +54,27 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * F8 test helper: a paid order from $buyer to $seller for one sold listing, in the given status.
+ * The payment belongs to the buyer (OrderFactory alone would give it to someone else).
+ *
+ * @return Order
+ */
+function orderBetween(User $buyer, User $seller, string $status = 'placed')
+{
+    $payment = Payment::factory()->paid()->create(['user_id' => $buyer->id]);
+    $listing = Listing::factory()->sold()->create(['user_id' => $seller->id, 'price' => 750]);
+    $order = Order::factory()->create([
+        'payment_id' => $payment->id,
+        'buyer_id' => $buyer->id,
+        'seller_id' => $seller->id,
+        'subtotal' => 750,
+        'status' => $status,
+        'handed_over_at' => in_array($status, ['handed_over', 'completed'], true) ? now() : null,
+    ]);
+    $order->items()->create(['listing_id' => $listing->id, 'title' => $listing->title, 'price' => 750]);
+
+    return $order->fresh();
 }
