@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#0b6e4f">
+    <meta name="theme-color" content="#16120f">
     <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name', 'CampusTrade') }}</title>
     <script>document.documentElement.classList.add('js')</script>
     <link rel="preload" href="{{ Vite::asset('resources/fonts/bricolage-grotesque-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
@@ -13,8 +13,8 @@
 <body class="min-h-dvh bg-tin font-sans text-ink antialiased">
     <header class="hood relative z-40">
         <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 pl-12 pr-4 sm:px-14 lg:pl-14 lg:px-8" aria-label="Main">
-            <a href="{{ route('home') }}" class="hood-tab" aria-label="CampusTrade home"><x-wordmark class="vt-wordmark" /><svg class="hood-shoulder is-left" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#d3105a" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg><svg class="hood-shoulder is-right" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#d3105a" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg></a>
-            <a href="{{ route('home') }}#fresh" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">
+            <a href="{{ route('home') }}" class="hood-tab" aria-label="CampusTrade home"><x-wordmark class="vt-wordmark" /><svg class="hood-shoulder is-left" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#b9475f" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg><svg class="hood-shoulder is-right" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#b9475f" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg></a>
+            <a href="{{ route('home') }}#fresh" class="mb-[7px] inline-flex items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">
                 <span class="hidden sm:inline">Browse listings</span><span class="sm:hidden">Browse</span> <x-icon name="arrow-right" class="size-4" />
             </a>
         </nav>

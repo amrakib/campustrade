@@ -29,7 +29,7 @@
             @elseif ($unavailableLabel)
                 <span class="btn-paint btn-plate w-full !min-h-10 text-sm" aria-disabled="true">{{ $unavailableLabel }}</span>
             @elseif ($inCart)
-                <a href="{{ route('cart.index') }}" class="btn-paint btn-marigold anim-pop w-full !min-h-10 text-sm">
+                <a href="{{ route('cart.index') }}" class="btn-paint btn-marigold cart-added w-full !min-h-10 text-sm">
                     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
                     In cart
                 </a>
@@ -39,6 +39,7 @@
                     <input type="hidden" name="listing_id" value="{{ $listing->id }}">
                     <button type="submit" class="btn-paint btn-rani w-full !min-h-10 text-sm" :disabled="busy" :aria-busy="busy.toString()">
                         <svg x-show="busy" x-cloak class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" stroke-dasharray="40 20" /></svg>
+                        <x-icon name="plus" class="size-4" x-show="!busy" />
                         <span x-text="busy ? 'Adding…' : 'Add to cart'">Add to cart</span>
                     </button>
                 </form>

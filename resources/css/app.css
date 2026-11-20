@@ -35,16 +35,16 @@
 
     /* Enamel palette */
     --color-ink: #16120f;          /* lamp-black outlines and text */
-    --color-ink-soft: #4a4f4a;     /* secondary text on tin and white */
-    --color-tin: #edf0ec;          /* page ground */
-    --color-tin-deep: #d9ded7;     /* dividers, quiet fills */
+    --color-ink-soft: #57544e;     /* secondary text on tin and white */
+    --color-tin: #f6f5f1;          /* page ground */
+    --color-tin-deep: #e6e4dd;     /* dividers, quiet fills */
     --color-plate: #ffffff;        /* white enamel plates */
-    --color-field: #0b6e4f;        /* bottle-green enamel field */
-    --color-field-ink: #e6f4ec;    /* text on the green field */
-    --color-rani: #d3105a;         /* rani pink: primary action, ornament ground */
-    --color-rani-deep: #a80c47;
+    --color-field: #24272c;        /* graphite field: hero and auth panels */
+    --color-field-ink: #ecebe6;    /* text on the graphite field */
+    --color-rani: #b9475f;         /* muted rose: primary action, ornament ground */
+    --color-rani-deep: #963a4e;
     --color-marigold: #f7c531;     /* chrome yellow: search action, highlights */
-    --color-cobalt: #1a3fa0;       /* links and focus */
+    --color-cobalt: #3b5a8f;       /* muted slate blue: links and focus */
     --color-chrome: #d5dae0;       /* hood band metal */
     --color-danger: #c81e1e;
 
@@ -62,20 +62,20 @@
     prefersdark: false;
     color-scheme: light;
     --color-base-100: #ffffff;
-    --color-base-200: #edf0ec;
-    --color-base-300: #d9ded7;
+    --color-base-200: #f6f5f1;
+    --color-base-300: #e6e4dd;
     --color-base-content: #16120f;
-    --color-primary: #d3105a;
+    --color-primary: #b9475f;
     --color-primary-content: #ffffff;
-    --color-secondary: #0b6e4f;
+    --color-secondary: #24272c;
     --color-secondary-content: #ffffff;
     --color-accent: #f7c531;
     --color-accent-content: #16120f;
     --color-neutral: #16120f;
     --color-neutral-content: #ffffff;
-    --color-info: #1a3fa0;
+    --color-info: #3b5a8f;
     --color-info-content: #ffffff;
-    --color-success: #0b6e4f;
+    --color-success: #24272c;
     --color-success-content: #ffffff;
     --color-warning: #f7c531;
     --color-warning-content: #16120f;
@@ -181,14 +181,14 @@
     .painted-frame-lg {
         @media (width >= 64rem) {
             border: 32px solid var(--color-rani);
-            border-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2772%27 height=%2772%27 viewBox=%270 0 72 72%27%3E%3Crect width=%2772%27 height=%2772%27 fill=%27%23d3105a%27/%3E%3Crect x=%271%27 y=%271%27 width=%2770%27 height=%2770%27 fill=%27none%27 stroke=%27%2316120f%27 stroke-width=%272%27/%3E%3Crect x=%2723%27 y=%2723%27 width=%2726%27 height=%2726%27 fill=%27none%27 stroke=%27%2316120f%27 stroke-width=%272%27/%3E%3Cg transform=%27translate(12 12)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cg transform=%27translate(60 12)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cg transform=%27translate(12 60)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cg transform=%27translate(60 60)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cpath d=%27M27 12c4-6 14-6 18 0-4 6-14 6-18 0z%27 fill=%27%230b6e4f%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2722%27 cy=%2712%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2750%27 cy=%2712%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Cpath d=%27M27 60c4-6 14-6 18 0-4 6-14 6-18 0z%27 fill=%27%230b6e4f%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2722%27 cy=%2760%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2750%27 cy=%2760%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Cpath d=%27M12 27c6 4 6 14 0 18-6-4-6-14 0-18z%27 fill=%27%230b6e4f%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2712%27 cy=%2722%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2712%27 cy=%2750%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Cpath d=%27M60 27c6 4 6 14 0 18-6-4-6-14 0-18z%27 fill=%27%230b6e4f%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2760%27 cy=%2722%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2760%27 cy=%2750%27 r=%271.4%27 fill=%27%23fff%27/%3E%3C/svg%3E") 24 round;
+            border-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2772%27 height=%2772%27 viewBox=%270 0 72 72%27%3E%3Crect width=%2772%27 height=%2772%27 fill=%27%23b9475f%27/%3E%3Crect x=%271%27 y=%271%27 width=%2770%27 height=%2770%27 fill=%27none%27 stroke=%27%2316120f%27 stroke-width=%272%27/%3E%3Crect x=%2723%27 y=%2723%27 width=%2726%27 height=%2726%27 fill=%27none%27 stroke=%27%2316120f%27 stroke-width=%272%27/%3E%3Cg transform=%27translate(12 12)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cg transform=%27translate(60 12)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cg transform=%27translate(12 60)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cg transform=%27translate(60 60)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cpath d=%27M27 12c4-6 14-6 18 0-4 6-14 6-18 0z%27 fill=%27%2324272c%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2722%27 cy=%2712%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2750%27 cy=%2712%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Cpath d=%27M27 60c4-6 14-6 18 0-4 6-14 6-18 0z%27 fill=%27%2324272c%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2722%27 cy=%2760%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2750%27 cy=%2760%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Cpath d=%27M12 27c6 4 6 14 0 18-6-4-6-14 0-18z%27 fill=%27%2324272c%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2712%27 cy=%2722%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2712%27 cy=%2750%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Cpath d=%27M60 27c6 4 6 14 0 18-6-4-6-14 0-18z%27 fill=%27%2324272c%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2760%27 cy=%2722%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2760%27 cy=%2750%27 r=%271.4%27 fill=%27%23fff%27/%3E%3C/svg%3E") 24 round;
         }
     }
 
     /* The painted ornament band: rosettes and leaves on rani pink, outlined in ink. */
     .ornament-band {
         background-color: var(--color-rani);
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg stroke='%2316120f' stroke-width='1.2'%3E%3Cpath d='M3 12c3-5 8-5 11 0-3 5-8 5-11 0z' fill='%230b6e4f'/%3E%3Cpath d='M34 12c3-5 8-5 11 0-3 5-8 5-11 0z' fill='%230b6e4f'/%3E%3Cg fill='%23f7c531' transform='translate(24 12)'%3E%3Cellipse rx='2.6' ry='6.6'/%3E%3Cellipse rx='2.6' ry='6.6' transform='rotate(60)'/%3E%3Cellipse rx='2.6' ry='6.6' transform='rotate(120)'/%3E%3C/g%3E%3Ccircle cx='24' cy='12' r='2.4' fill='%23ffffff'/%3E%3C/g%3E%3Ccircle cx='1' cy='4' r='1.2' fill='%23ffffff'/%3E%3Ccircle cx='47' cy='20' r='1.2' fill='%23ffffff'/%3E%3C/svg%3E");
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg stroke='%2316120f' stroke-width='1.2'%3E%3Cpath d='M3 12c3-5 8-5 11 0-3 5-8 5-11 0z' fill='%2324272c'/%3E%3Cpath d='M34 12c3-5 8-5 11 0-3 5-8 5-11 0z' fill='%2324272c'/%3E%3Cg fill='%23f7c531' transform='translate(24 12)'%3E%3Cellipse rx='2.6' ry='6.6'/%3E%3Cellipse rx='2.6' ry='6.6' transform='rotate(60)'/%3E%3Cellipse rx='2.6' ry='6.6' transform='rotate(120)'/%3E%3C/g%3E%3Ccircle cx='24' cy='12' r='2.4' fill='%23ffffff'/%3E%3C/g%3E%3Ccircle cx='1' cy='4' r='1.2' fill='%23ffffff'/%3E%3Ccircle cx='47' cy='20' r='1.2' fill='%23ffffff'/%3E%3C/svg%3E");
         background-size: auto 100%;
         background-repeat: repeat-x;
         background-position: center;
@@ -237,10 +237,9 @@
         filter: saturate(1.15) brightness(1.04);
     }
 
+    /* Pressing sinks the plate into the page (inset shadow below), keeping its colour. */
     .btn-paint:active {
         transform: translateY(1px);
-        background: var(--color-ink);
-        color: var(--btn-press-ink, var(--color-marigold));
     }
 
     .btn-paint:disabled,
@@ -252,9 +251,9 @@
     }
 
     .btn-marigold { background: var(--color-marigold); color: var(--color-ink); }
-    .btn-rani { background: var(--color-rani); color: #ffffff; --btn-press-ink: var(--color-marigold); }
+    .btn-rani { background: var(--color-rani); color: #ffffff; }
     .btn-rani:hover { background: var(--color-rani-deep); }
-    .btn-plate { background: var(--color-plate); color: var(--color-ink); --btn-press-ink: #ffffff; }
+    .btn-plate { background: var(--color-plate); color: var(--color-ink); }
     .btn-ghost-field { background: transparent; color: var(--color-field-ink); border-color: var(--color-field-ink); }
 
     /* Reserved: hazard tape across the plate (pattern carries the state, not tint alone). */
@@ -303,7 +302,7 @@
 
     /* Loading skeleton for images */
     .skeleton-tin {
-        background: repeating-linear-gradient(-45deg, var(--color-tin) 0 10px, #e4e8e3 10px 20px);
+        background: repeating-linear-gradient(-45deg, var(--color-tin) 0 10px, #ecebe5 10px 20px);
     }
 }
 
@@ -488,10 +487,6 @@
         transform: translateX(4px);
     }
 
-    .btn-paint:active {
-        scale: 0.97;
-    }
-
     /* Auth background doodles draw themselves once, stroke by stroke. */
     .js .doodle :is(path, circle, rect, ellipse) {
         stroke-dasharray: 1;
@@ -553,9 +548,11 @@
 /* ---- Revision: bold hood band, livelier painted buttons, picker, loading ---- */
 
 @layer components {
-    /* Hood band: lamp-black enamel with a painted rani/marigold rule, so the wordmark and actions pop. */
+    /* Hood band: graphite fading to lamp-black with a faint marigold glow top-right, over the painted rani/marigold rule. The bottom stays pure ink so the logo tab joins seamlessly. */
     .hood {
-        background: var(--color-ink);
+        background:
+            radial-gradient(120% 140% at 100% 0%, rgb(247 197 49 / 0.16), transparent 55%),
+            linear-gradient(180deg, #2c2e33, var(--color-ink) 92%);
         color: #ffffff;
         border-bottom: 0;
         box-shadow: inset 0 -4px 0 var(--color-rani), inset 0 -7px 0 var(--color-marigold);
@@ -573,7 +570,7 @@
 
     .btn-paint:hover {
         filter: none;
-        box-shadow: 0 12px 20px -10px rgb(22 18 15 / 0.55);
+        box-shadow: 0 8px 14px -8px rgb(22 18 15 / 0.5);
     }
 
     .btn-marigold:hover { background: #ffd65a; }
@@ -581,7 +578,7 @@
     .btn-ghost-field:hover { background: rgb(255 255 255 / 0.12); }
 
     .btn-paint:active {
-        box-shadow: 0 2px 4px -2px rgb(22 18 15 / 0.5);
+        box-shadow: inset 0 3px 7px -1px rgb(22 18 15 / 0.45);
     }
 
     .chip {
@@ -608,9 +605,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .btn-paint:hover { translate: 0 -3px; }
-    .btn-paint:active { translate: 0 1px; scale: 0.98; }
-    .chip:not([aria-current="true"]):hover { translate: 0 -2px; }
+    .btn-paint:hover { translate: 0 -1.5px; }
+    .btn-paint:active { translate: 0 1px; }
+    .chip:not([aria-current="true"]):hover { translate: 0 -1px; }
 
     /* Slower, more deliberate glint. */
     .btn-paint:hover::before,
@@ -752,6 +749,26 @@
         color: var(--color-ink) !important;
         text-decoration-color: transparent;
     }
+
+    /* On marigold text (the graphite hero) the fill is white enamel instead of marigold. */
+    .link-paint-plate {
+        background-image: linear-gradient(var(--color-plate), var(--color-plate));
+    }
+
+    /* Hood pills that also get the painted buttons' glint sweep on hover (e.g. the account link). */
+    .pill-glint {
+        overflow: hidden;
+    }
+
+    .pill-glint::after {
+        content: "";
+        position: absolute;
+        inset: -20% auto -20% 0;
+        width: 38%;
+        background: linear-gradient(100deg, transparent 0 30%, rgb(255 255 255 / 0.5) 30% 55%, transparent 55% 62%, rgb(255 255 255 / 0.3) 62% 70%, transparent 70%);
+        transform: translateX(-160%) skewX(-18deg);
+        pointer-events: none;
+    }
 }
 
 @layer components {
@@ -843,14 +860,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .js .wordmark-hat { animation: hat-drop 900ms var(--ease-out-expo) 250ms both; }
-
-    /* Tipping the cap: it lifts and tilts back while the plate leans. */
-    a:hover > .wordmark .wordmark-hat,
-    a:focus-visible > .wordmark .wordmark-hat {
-        translate: -2px -7px;
-        rotate: -32deg;
-    }
+    /* backwards, not both: a held fill would override the hover position below. */
+    .js .wordmark-hat { animation: hat-drop 900ms var(--ease-out-expo) 250ms backwards; }
 }
 
 @layer components {
@@ -862,6 +873,8 @@
      */
     .hood-tab::before {
         inset: 0 -6px -14px -6px;
+        /* Clear inside the bar so the hood gradient shows behind the logo; ink only over the rule and the dip. */
+        background: linear-gradient(transparent calc(100% - 21px), var(--color-ink) 0);
         border-radius: 0;
         box-shadow: 0 3px 0 var(--color-marigold), 0 7px 0 var(--color-rani);
         clip-path: none;
@@ -881,14 +894,24 @@
 
     .hood-shoulder.is-left { left: -42px; }
     .hood-shoulder.is-right { right: -42px; transform: scaleX(-1); }
+
+    /* The logo (and its falling cap) paints above the shoulders; view-transition-name gives it its own stacking context. */
+    .hood-tab > .wordmark { z-index: 1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    /* Hover: the cap tilts further left and slides down onto the plate's corner. */
+    /*
+     * Hover: the cap tips off the corner and falls, bouncing to rest below the plate.
+     * The tip starts first; the drop follows with gravity (ease-in) and two bounces
+     * (linear() easing). Leaving the logo uses the base transition, so it hops back on.
+     */
     a:hover > .wordmark .wordmark-hat,
     a:focus-visible > .wordmark .wordmark-hat {
-        translate: -3px 4px;
-        rotate: -30deg;
+        translate: 10px 40px;
+        rotate: -48deg;
+        transition:
+            rotate 520ms cubic-bezier(0.5, 0, 0.75, 0),
+            translate 760ms linear(0, 0.063, 0.25 25%, 0.563, 1 50%, 0.9 57%, 0.86 62%, 0.9 67%, 1 75%, 0.975 81%, 1 87%, 1) 90ms;
     }
 }
 
@@ -970,4 +993,50 @@
 @media (prefers-reduced-motion: no-preference) {
     .cart-row.is-leaving { animation: row-leave 220ms var(--ease-out-expo) forwards; }
     .cart-total.is-updated { border-radius: 0.4rem; animation: total-flash 900ms ease-out 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .pill-glint:hover::after,
+    .pill-glint:focus-visible::after {
+        animation: glint 1150ms var(--ease-out-expo) 1;
+    }
+}
+
+/* ---- Icons that turn and colour up (inspired by soft toggle buttons) ---- */
+
+@keyframes icon-arrive {
+    from { rotate: -135deg; scale: 0.4; opacity: 0; }
+    60% { scale: 1.15; opacity: 1; }
+    to { rotate: 0deg; scale: 1; }
+}
+
+/* Marigold paint sweeps across the rose button from left to right while the text darkens. */
+@keyframes colour-up {
+    from {
+        background-color: var(--color-rani);
+        background-image: linear-gradient(var(--color-marigold), var(--color-marigold));
+        background-repeat: no-repeat;
+        background-size: 0% 100%;
+        color: #ffffff;
+    }
+    to {
+        background-color: var(--color-rani);
+        background-image: linear-gradient(var(--color-marigold), var(--color-marigold));
+        background-repeat: no-repeat;
+        background-size: 100% 100%;
+        color: var(--color-ink);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Hover turns the icon a quarter turn (Remove ×, the navbar cart). */
+    .icon-turn svg { transition: rotate 320ms var(--ease-out-expo); }
+    .icon-turn:hover svg,
+    .icon-turn:focus-visible svg { rotate: 90deg; }
+
+    /* Just added: the button colours up from rose to marigold and the + turns into a check. */
+    /* backwards fill: once done, the normal marigold button (and its hover) takes over. */
+    .is-swapped .cart-added { animation: pop-open 220ms var(--ease-out-expo) both, colour-up 850ms cubic-bezier(0.45, 0, 0.25, 1) backwards; }
+    .is-swapped .cart-added svg { animation-duration: 700ms; animation-delay: 150ms; }
+    .is-swapped .cart-added svg { animation: icon-arrive 520ms var(--ease-out-expo) both; }
 }

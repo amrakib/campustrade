@@ -234,6 +234,7 @@ function swapFragments(doc) {
     doc.body.querySelectorAll('[data-swap][id]').forEach((fresh) => {
         const current = document.getElementById(fresh.id);
         if (current) current.replaceWith(fresh);
+        fresh.classList.add('is-swapped'); // lets CSS play "just changed" animations only after an in-place update
 
         if (fresh.id === 'cart-count') {
             // Phone copies of the badge mirror the desktop one, and every badge pops.

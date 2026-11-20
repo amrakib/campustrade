@@ -3,16 +3,16 @@ name: CampusTrade
 description: A student marketplace painted like a rickshaw panel; every listing is an enamel tin plate.
 colors:
   ink: "#16120f"
-  ink-soft: "#4a4f4a"
-  tin: "#edf0ec"
-  tin-deep: "#d9ded7"
+  ink-soft: "#57544e"
+  tin: "#f6f5f1"
+  tin-deep: "#e6e4dd"
   plate: "#ffffff"
-  field: "#0b6e4f"
-  field-ink: "#e6f4ec"
-  rani: "#d3105a"
-  rani-deep: "#a80c47"
+  field: "#24272c"
+  field-ink: "#ecebe6"
+  rani: "#b9475f"
+  rani-deep: "#963a4e"
   marigold: "#f7c531"
-  cobalt: "#1a3fa0"
+  cobalt: "#3b5a8f"
   chrome: "#d5dae0"
   danger: "#c81e1e"
 typography:
@@ -91,8 +91,8 @@ components:
     padding: "10px 20px"
     height: "44px"
   button-pressed:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.marigold}"
+    boxShadow: "inset 0 3px 7px -1px rgb(22 18 15 / 0.45)"
+    translate: "0 1px"
   chip:
     backgroundColor: "{colors.plate}"
     textColor: "{colors.ink}"
@@ -112,8 +112,8 @@ components:
     rounded: "{rounded.control}"
     height: "48px"
   hood:
-    backgroundColor: "{colors.chrome}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.ink}"
+    textColor: "#ffffff"
     height: "64px"
 ---
 
@@ -123,7 +123,7 @@ components:
 
 **Creative North Star: "Rickshaw Enamel"**
 
-CampusTrade is painted, not printed. Each listing is a white enamel tin plate with a lamp-black outline; page-scale fields are flat gloss enamel (bottle green); frames carry hand-painted petal-and-rosette ornament on rani pink. Headings are sign-written: heavy caps with an ink outline and a stepped letter shade. Everything else stays plain, legible and fast, because people use it on phones outdoors and in bright classrooms.
+CampusTrade is painted, not printed. Each listing is a white enamel tin plate with a lamp-black outline; page-scale fields are flat gloss enamel (graphite); frames carry hand-painted petal-and-rosette ornament on muted rose. Headings are sign-written: heavy caps with an ink outline and a stepped letter shade. Everything else stays plain, legible and fast, because people use it on phones outdoors and in bright classrooms.
 
 The world has one loud layer and one quiet layer. The loud layer (fields, ornament bands, sign-paint headings, the stamp) frames the page. The quiet layer (plates, plain body text, tabular prices) carries the work. Saturation sits where action lives. State is shown as a material change (fresh plate, hazard tape, painted stamp, hatching), never as a tint alone.
 
@@ -134,25 +134,25 @@ Light only. There is no dark theme; the palette was picked for glare, not for ni
 - 2px ink outlines on every plate, control, chip and band.
 - Ornament lives on frames and bands, never behind copy.
 - Prices, counters, codes and dates always use tabular numerals.
-- Controls are painted plates that invert to ink on press; disabled is hatched, not faded.
+- Controls are painted plates that sink into the page on press (an inset shadow, keeping their colour); disabled is hatched, not faded.
 - Operate surfaces (cart, checkout, dashboards) use a rationed version of the world.
 
 ## Colors
 
-A small enamel palette: one ink, two neutrals, one field green, and three saturated paints, each with a fixed job.
+A small enamel palette: one ink, two neutrals, one graphite field, and three paints (marigold stays bright; rose and slate blue are muted), each with a fixed job.
 
 ### Primary
-- **Rani Pink** (rani): primary action buttons (Join, post), ornament band ground, the hero's painted frame, the stamp, and the default letter shade on sign-paint headings. Hover deepens to **Rani Deep** (rani-deep).
+- **Rani Rose** (rani, muted): primary action buttons (Join, post), ornament band ground, the hero's painted frame, the stamp, and the default letter shade on sign-paint headings. Hover deepens to **Rani Deep** (rani-deep).
 
 ### Secondary
-- **Bottle-Green Field** (field): page-scale enamel field for the hero and the closing band, and the "For rent" badge. Text on it is **Field Ink** (field-ink).
-- **Marigold** (marigold): the search button and other single most-wanted actions, accent words in headings, selection highlight, the pressed-control ink, and the hazard tape.
+- **Graphite Field** (field): page-scale enamel field for the hero and the closing band, and the "For rent" badge. Text on it is **Field Ink** (field-ink).
+- **Marigold** (marigold): the search button and other single most-wanted actions, accent words in headings, selection highlight, and the hazard tape.
 
 ### Tertiary
-- **Cobalt** (cobalt): links on tin and plate, focus rings, the "Service" badge.
+- **Slate Cobalt** (cobalt, muted): links on tin and plate, focus rings, the "Service" badge.
 
 ### Neutral
-- **Lamp Black** (ink): text, every outline, the footer ground, the pressed/selected state.
+- **Lamp Black** (ink): text, every outline, the footer ground, the selected state.
 - **Soft Ink** (ink-soft): secondary text, metadata, placeholder text.
 - **Tin** (tin): the page ground and input wells.
 - **Tin Deep** (tin-deep): dashed dividers inside plates, quiet fills.
@@ -199,7 +199,7 @@ Depth is mostly paint and outline: a 2px ink line separates every surface. The o
 
 ### Shadow Vocabulary
 - **Plate lift** (`box-shadow: 0 6px 18px -8px rgb(22 18 15 / 0.35)`): every plate. Nothing else gets a box shadow.
-- **Letter shade** (`text-shadow: 0.035em 0.035em 0 rani, 0.07em 0.07em 0 rani`): sign-paint headings only; ink shade on the green field.
+- **Letter shade** (`text-shadow: 0.035em 0.035em 0 rani, 0.07em 0.07em 0 rani`): sign-paint headings only; ink shade on the graphite field.
 
 ### Named Rules
 **The Outline Before Shadow Rule.** If a surface needs separating, give it a 2px ink outline. Do not add a heavier or harder box shadow.
@@ -217,13 +217,13 @@ Painted plates that press in.
 - **Shape:** control radius (0.625rem), 2px ink outline, min height 44px, 10px × 20px padding, 700 weight.
 - **Marigold:** the one most-wanted action per view (Search, Join free in the closing band).
 - **Rani:** primary account actions (Join free, post); hover deepens to rani-deep.
-- **Plate:** secondary actions and pagination. **Ghost on field:** field-ink outline and text, used only on the green field.
-- **Hover / Press:** lift 1px on hover; on press drop 1px and invert to ink with marigold (or white) text, 120ms ease-out-expo.
+- **Plate:** secondary actions and pagination. **Ghost on field:** field-ink outline and text, used only on the graphite field.
+- **Hover / Press:** lift 1.5px on hover with a soft shadow and a glint sweep; on press drop 1px and sink in (inset shadow), keeping the colour. Icons turn and colour up: + turns into a check when an item is added (the button colours up from rose to marigold); Remove × spins a quarter turn as it reddens; the navbar cart icon turns marigold.
 - **Disabled:** soft-ink text on a tin diagonal hatch; no opacity fade.
 
 ### Chips
 - **Style:** white pill, 2px ink outline, 600 weight 0.875rem, min height 36px.
-- **State:** the current chip inverts to ink with marigold text, the same inversion as a pressed button.
+- **State:** the current chip inverts to ink with marigold text.
 
 ### Cards / Containers (Plates)
 - **Corner Style:** plate radius (0.875rem).
@@ -234,11 +234,11 @@ Painted plates that press in.
 
 ### Inputs / Fields
 - **Style:** borderless tin well inside a white plate, control radius, 48px tall, 500 weight, soft-ink placeholder, rani caret.
-- **Focus:** 2px cobalt ring; globally a 3px cobalt outline with 2px offset (marigold on the green field).
+- **Focus:** 2px cobalt ring; globally a 3px cobalt outline with 2px offset (marigold on the graphite field).
 - **Error:** a white plate with ink outline and danger text, placed directly under the field, role alert.
 
 ### Navigation
-- **Hood:** flat chrome band with one hard white highlight stripe and a 2px ink bottom edge, sticky, 64px. Links are 600 weight; hover is a translucent white control-radius fill. The wordmark plate (Campus on rani, Trade on marigold, ink outline) sits at left.
+- **Hood:** graphite-to-ink vertical gradient with a faint marigold glow top-right, over a painted marigold/rose rule; the bottom edge stays pure ink so the dipped logo tab and its curved shoulders join without a seam. Sticky, 64px, white 600-weight links centred in the 57px band above the rule (`mb-[7px]`). Signed in, the account link is a dark pill with a thin white outline and a marigold initial circle, not a white button. The wordmark plate (Campus on rose, Trade on marigold, ink outline, graduation cap) sits at left in the tab.
 - **Footer:** ink ground, a thin ornament band at its top edge, tin-deep text, marigold on hover.
 
 ### Listing Plate (signature)
@@ -253,10 +253,10 @@ A thin ornament band caps the plate; below it the picture well (square on phones
 When a listing has no photo, the seeded art is an enamel ground in one category color, a scalloped medallion, and the object drawn in white or marigold with ink outlines. New placeholder art follows the same recipe using palette colors only.
 
 ### Ornament Band
-Repeating rosette-and-leaf tile (marigold, field, white, ink outline) on rani with 2px ink edges, used as a 12–32px band between fields and sections and on top of plates. On large screens the hero frame uses the same motifs as a nine-slice 32px border with corner rosettes.
+Repeating rosette-and-leaf tile (marigold, graphite, white, ink outline) on muted rose with 2px ink edges, used as a 12–32px band between fields and sections and on top of plates. On large screens the hero frame uses the same motifs as a nine-slice 32px border with corner rosettes.
 
 ### Operate Surfaces
-Cart, checkout and dashboards use the world on a ration: plates, ink outlines, painted buttons, tabular numerals and state materials stay; ornament stays only on frames and plate caps; sign-paint appears once per page, on the page title. No green fields or painted frames around working forms.
+Cart, checkout and dashboards use the world on a ration: plates, ink outlines, painted buttons, tabular numerals and state materials stay; ornament stays only on frames and plate caps; sign-paint appears once per page, on the page title. No graphite fields or painted frames around working forms.
 
 ## Do's and Don'ts
 
@@ -264,7 +264,7 @@ Cart, checkout and dashboards use the world on a ration: plates, ink outlines, p
 - **Do** put every surface on the 2px ink outline and pick radius from the family: plate 0.875rem, control 0.625rem, pill.
 - **Do** set every price, total, timer, code and date in tabular numerals.
 - **Do** show state with a material (tape, stamp, hatching, strike-through) plus text, never color alone.
-- **Do** make pressed and selected controls invert to ink with marigold text.
+- **Do** make the selected chip invert to ink with marigold text, and pressed buttons sink in.
 - **Do** keep ornament on bands, frames and plate caps, with copy on flat enamel or white.
 - **Do** honor reduced motion: no autoplay demos, no stamp animation, no button transitions.
 

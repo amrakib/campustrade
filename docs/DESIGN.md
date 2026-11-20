@@ -7,7 +7,7 @@ The full design system is in [`/DESIGN.md`](../DESIGN.md). This page is the one-
 | Decision | Value |
 |---|---|
 | Font | **Bricolage Grotesque** only (self-hosted, `resources/fonts`). Page titles use `.sign-paint` (caps, ink outline, letter shade); prices use `.numerals` (tabular). |
-| Palette | Ink `#16120f` · Tin `#edf0ec` (page ground) · Plate `#ffffff` · Field green `#0b6e4f` · Rani pink `#d3105a` (primary action) · Marigold `#f7c531` (search, highlights) · Cobalt `#1a3fa0` (links, focus) |
+| Palette | Ink `#16120f` · Tin `#f6f5f1` (page ground) · Plate `#ffffff` · Graphite field `#24272c` · Muted rose `#b9475f` (primary action) · Marigold `#f7c531` (search, highlights) · Slate blue `#3b5a8f` (links, focus) |
 | Spacing | Tailwind 4px steps: 1, 2, 3, 4, 6, 8, 10, 12, 16, 20. Tight inside a group, generous between sections. |
 | Radius | Plates `0.875rem`, controls `0.625rem`, chips are pills. |
 | Theme | Light only. Students use it on phones outdoors and in bright rooms. |

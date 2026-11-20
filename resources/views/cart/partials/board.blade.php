@@ -69,7 +69,7 @@
                                         <form method="POST" action="{{ route('cart.destroy', $item) }}" data-cart-form x-data="{ busy: false }" @submit="busy = true" @cart-done="busy = false">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="pill relative inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold text-ink-soft hover:text-danger" :disabled="busy" aria-label="Remove {{ $listing->title }} from your cart">
+                                            <button type="submit" class="pill icon-turn relative inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold text-ink-soft transition-colors duration-300 hover:text-danger" :disabled="busy" aria-label="Remove {{ $listing->title }} from your cart">
                                                 <x-icon name="close" class="size-4" />
                                                 <span x-text="busy ? 'Removing…' : 'Remove'">Remove</span>
                                             </button>

@@ -579,6 +579,49 @@ That brings the suite to 94 tests.
 
 ---
 
+## 14. Calmer colours and a gradient navbar
+
+**What:** the bright bottle-green, rani pink and cobalt were replaced with calmer colours. Marigold yellow stays as the accent. The navbar now has a gradient.
+
+| Token | Before | After |
+|---|---|---|
+| `field` (hero and closing band) | bottle green `#0b6e4f` | graphite `#24272c` |
+| `rani` (primary buttons, ornament) | `#d3105a` | muted rose `#b9475f` (hover `#963a4e`) |
+| `cobalt` (links, focus) | `#1a3fa0` | slate blue `#3b5a8f` |
+| `tin` (page ground) | green-grey `#edf0ec` | warm off-white `#f6f5f1` |
+| `marigold` | `#f7c531` | unchanged |
+
+**Why:** I found the green "too funky" and wanted a simpler look. A palette generator suggested "bottle ink and yellow" (off-white ground, yellow accent) for a shop. The token values follow that idea.
+
+**Files:**
+- `resources/css/app.css` (tokens, daisyUI theme, hood gradient, tab, ornament data-URIs)
+- `resources/views/layouts/site.blade.php` and `guest.blade.php` (shoulder SVG colours, `theme-color`)
+- `resources/views/components/wordmark.blade.php` (logo colours)
+- `database/seeders/DemoSeeder.php` (listing picture colours; Electronics now uses a sand ground so it stands out on the graphite hero)
+- `DESIGN.md` and `docs/DESIGN.md`
+
+**How it works (MVC):** view layer only. Almost every colour is a CSS variable in `@theme`, so changing one value recolours every page. Colours hard-coded inside SVGs (the logo, tab shoulders, ornament tiles) had to be changed by hand.
+
+**Navbar gradient:** `.hood` stacks two backgrounds: a vertical graphite-to-ink `linear-gradient`, and a faint marigold `radial-gradient` glow in the top-right corner. The bottom edge stays pure ink, so the dipped logo tab and its curved shoulders still join without a seam. The tab body (`.hood-tab::before`) is now transparent inside the bar and ink only below it, so the gradient shows behind the logo.
+
+**Commands:** `npm run build`, `php artisan test` (94 passing), `vendor/bin/pint --test`.
+
+**Problems:**
+- **Interrupted live-mode script.** An interrupted design-preview tool had left a `<script src="localhost:8400/live.js">` tag in both layouts. The layouts were restored from git.
+- **Demo pictures kept the old green.** They are SVG files saved in `storage/` when the database is seeded. They were recoloured in place, so no database reset was needed. The seeder now uses the new colours too.
+
+**Dark mode (decision):** not now. The design is built on ink outlines and ink shadows (borders, sign-paint headings, the tab). A dark mode would need every ink use split into "outline" and "text" tokens, and every page checked twice. It is also not in the SRS. Revisit after Sprint 4 if there is time.
+
+**Concepts to review:** CSS custom properties (design tokens); layered backgrounds (`radial-gradient` over `linear-gradient`); colour contrast (WCAG AA 4.5:1 for text; muted rose with white text is about 5:1).
+
+**Follow-up (review pass):** on short pages like the cart, the footer stopped halfway up the screen. `<body>` is now a flex column and `<main>` grows (`flex-1`), so the footer sits at the bottom. The flash message box got `w-full`, because in a flex column `mx-auto` would otherwise shrink it to its text. A suspected faded "Reserved" tape on the login panel was only a screenshot taken mid-animation; it is fine.
+
+**Falling cap (hover):** hovering the logo now makes the cap tip off its corner and fall, bouncing to rest below the plate. It uses CSS transitions rather than a keyframe animation, so leaving the logo makes it hop back on smoothly instead of snapping. The bounce is the `linear()` easing function; browsers without it use the plain transition. Two fixes were needed:
+- The load-in animation used `fill-mode: both`, which keeps its last frame and overrides the hover position. It now uses `backwards`.
+- The tab's left shoulder was painted over the fallen cap: `view-transition-name` gives the logo its own stacking context, so the cap's `z-index` could not escape it. The logo itself now gets `z-index: 1` inside the tab.
+
+---
+
 ## Glossary
 
 - **MVC:** Model–View–Controller. Models hold data and rules, Views render HTML, Controllers connect a request to both.
@@ -613,3 +656,13 @@ That brings the suite to 94 tests.
 - **tsvector / full-text search:** PostgreSQL's indexed word search, used by `Listing::search()`.
 - **Trigger:** a database function that runs automatically on insert, update or delete.
 - **SQLSTATE 23P01:** the PostgreSQL error code for an exclusion-constraint violation.
+
+**Navbar alignment and account link:** the links looked too low because they were centred in the whole 64px bar, which includes the 7px painted rule at the bottom. Each right-hand group now has a 7px bottom margin, so it centres in the dark band you actually see; the logo tab is untouched. The Dashboard link changed from a big white button to a dark outlined pill with a marigold circle showing the account holder's initial, matching the other links' height.
+
+**Hover polish:** painted buttons now lift 1.5px instead of 3px (chips 1px), with a smaller shadow. The Dashboard pill got the same glint sweep as the Search button (`.pill-glint`, a white sheen on `::after`). "Go to your dashboard" got the painted-link hover; because the text is marigold, its fill is white enamel instead (`.link-paint-plate`).
+
+**Press and icon motion (inspired by a soft "neumorphic" button GIF I shared):** the soft grey look itself wasn't copied: its low-contrast edges make buttons hard to see, and it clashes with the outlined enamel style. Its motion was borrowed instead:
+- **Press:** a pressed button now sinks into the page with an inset shadow and keeps its colour, instead of flipping to black.
+- **Add to cart:** the button has a + icon. When the item is added, marigold paint sweeps across the rose "In cart" button from left to right over 0.85 s (an animated `background-size`, so it colours gradually instead of snapping) while the text darkens and the check turns into place. `swapFragments` adds `is-swapped` to each freshly swapped element, so this plays only after a real add, not on every page load.
+- **Remove:** the × spins a quarter turn as it turns red on hover.
+- **Navbar cart icon:** turns marigold on hover.

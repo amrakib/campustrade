@@ -71,14 +71,14 @@ class DemoSeeder extends Seeder
 
     /** [enamel ground, medallion, object fill] per category, from the site palette. */
     private const CATEGORY_COLORS = [
-        'Textbooks' => ['#1A3FA0', '#F7C531', '#FFFFFF'],
-        'Electronics' => ['#0B6E4F', '#F7C531', '#FFFFFF'],
-        'Furniture' => ['#F7C531', '#D3105A', '#FFFFFF'],
-        'Clothing' => ['#D3105A', '#F7C531', '#FFFFFF'],
-        'Sports & Outdoors' => ['#0B6E4F', '#D3105A', '#FFFFFF'],
-        'Stationery' => ['#1A3FA0', '#D3105A', '#FFFFFF'],
-        'Musical Instruments' => ['#D3105A', '#0B6E4F', '#F7C531'],
-        'Tutoring' => ['#F7C531', '#1A3FA0', '#FFFFFF'],
+        'Textbooks' => ['#3B5A8F', '#F7C531', '#FFFFFF'],
+        'Electronics' => ['#E8DFCB', '#F7C531', '#FFFFFF'],
+        'Furniture' => ['#F7C531', '#B9475F', '#FFFFFF'],
+        'Clothing' => ['#B9475F', '#F7C531', '#FFFFFF'],
+        'Sports & Outdoors' => ['#24272C', '#B9475F', '#FFFFFF'],
+        'Stationery' => ['#3B5A8F', '#B9475F', '#FFFFFF'],
+        'Musical Instruments' => ['#B9475F', '#24272C', '#F7C531'],
+        'Tutoring' => ['#F7C531', '#3B5A8F', '#FFFFFF'],
         'Repairs & Services' => ['#16120F', '#F7C531', '#FFFFFF'],
     ];
 
@@ -432,7 +432,7 @@ class DemoSeeder extends Seeder
     private const PICTOGRAMS = [
         'mouse' => '<rect x="340" y="176" width="120" height="208" rx="60" fill="{fill}"/><path d="M340 262h120M400 176v86" fill="none"/><rect x="391" y="200" width="18" height="34" rx="9" fill="#F7C531"/>',
         'powerbank' => '<rect x="330" y="186" width="140" height="224" rx="22" fill="{fill}"/><rect x="358" y="226" width="84" height="124" rx="10" fill="#F7C531"/><path d="M406 244l-26 46h40l-26 46" fill="none"/><rect x="380" y="410" width="40" height="16" rx="4" fill="{ink}"/>',
-        'board' => '<rect x="284" y="206" width="232" height="168" rx="14" fill="{fill}"/><rect x="356" y="256" width="88" height="66" rx="6" fill="{ink}"/><g fill="#F7C531"><circle cx="314" cy="232" r="9"/><circle cx="344" cy="232" r="9"/><circle cx="374" cy="232" r="9"/><circle cx="404" cy="232" r="9"/><circle cx="434" cy="232" r="9"/><circle cx="464" cy="232" r="9"/><circle cx="314" cy="348" r="9"/><circle cx="344" cy="348" r="9"/><circle cx="374" cy="348" r="9"/></g><rect x="470" y="324" width="36" height="34" rx="4" fill="#D3105A"/>',
+        'board' => '<rect x="284" y="206" width="232" height="168" rx="14" fill="{fill}"/><rect x="356" y="256" width="88" height="66" rx="6" fill="{ink}"/><g fill="#F7C531"><circle cx="314" cy="232" r="9"/><circle cx="344" cy="232" r="9"/><circle cx="374" cy="232" r="9"/><circle cx="404" cy="232" r="9"/><circle cx="434" cy="232" r="9"/><circle cx="464" cy="232" r="9"/><circle cx="314" cy="348" r="9"/><circle cx="344" cy="348" r="9"/><circle cx="374" cy="348" r="9"/></g><rect x="470" y="324" width="36" height="34" rx="4" fill="#B9475F"/>',
         'lamp' => '<path d="M320 420h160" fill="none"/><rect x="330" y="404" width="140" height="22" rx="8" fill="{fill}"/><path d="M400 404V300l-46-60" fill="none"/><path d="M286 228l76-52 46 66-76 52z" fill="#F7C531"/><circle cx="400" cy="300" r="12" fill="{fill}"/>',
         'table' => '<rect x="266" y="236" width="268" height="36" rx="8" fill="{fill}"/><path d="M300 272l-22 140M500 272l22 140M330 272l70 100 70-100" fill="none"/>',
         'setsquare' => '<path d="M286 410V196l214 214z" fill="{fill}"/><path d="M326 370v-80l80 80z" fill="#F7C531"/><path d="M286 250h18M286 300h18M286 350h18" fill="none" stroke-width="6"/>',
@@ -446,9 +446,9 @@ class DemoSeeder extends Seeder
         'Furniture' => '<path d="M338 330 326 424M462 330l12 94M350 330v60M450 330v60" fill="none"/><rect x="332" y="176" width="136" height="124" rx="16" fill="{fill}"/><rect x="314" y="296" width="172" height="36" rx="10" fill="{fill}"/>',
         'Clothing' => '<path d="M334 186 372 172c10 22 46 22 56 0l38 14 54 52-38 36-16-16v158H334V258l-16 16-38-36z" fill="{fill}"/><path d="M372 172c10 22 46 22 56 0" fill="none"/>',
         'Sports & Outdoors' => '<g transform="rotate(-32 400 300)"><ellipse cx="400" cy="244" rx="70" ry="92" fill="{fill}"/><path d="M400 152v184M352 196h96M340 244h120M352 292h96" fill="none" stroke-width="5"/><rect x="390" y="336" width="20" height="104" rx="8" fill="#F7C531"/></g>',
-        'Stationery' => '<g transform="rotate(-38 400 300)"><rect x="262" y="270" width="226" height="60" rx="6" fill="{fill}"/><path d="M488 270l64 30-64 30z" fill="#F7C531"/><rect x="236" y="270" width="30" height="60" rx="8" fill="#D3105A"/></g>',
+        'Stationery' => '<g transform="rotate(-38 400 300)"><rect x="262" y="270" width="226" height="60" rx="6" fill="{fill}"/><path d="M488 270l64 30-64 30z" fill="#F7C531"/><rect x="236" y="270" width="30" height="60" rx="8" fill="#B9475F"/></g>',
         'Musical Instruments' => '<g transform="rotate(-30 400 300)"><rect x="388" y="132" width="24" height="150" rx="6" fill="{fill}"/><rect x="380" y="112" width="40" height="34" rx="8" fill="{fill}"/><path d="M400 260c-40 0-58 22-50 48 6 18-34 22-34 62 0 40 40 58 84 58s84-18 84-58c0-40-40-44-34-62 8-26-10-48-50-48z" fill="{fill}"/><circle cx="400" cy="340" r="20" fill="{ink}"/></g>',
-        'Tutoring' => '<path d="M322 286v58c22 26 134 26 156 0v-58" fill="{fill}"/><path d="M400 202l150 58-150 58-150-58z" fill="{fill}"/><path d="M528 268v76" fill="none"/><circle cx="528" cy="352" r="12" fill="#D3105A"/>',
+        'Tutoring' => '<path d="M322 286v58c22 26 134 26 156 0v-58" fill="{fill}"/><path d="M400 202l150 58-150 58-150-58z" fill="{fill}"/><path d="M528 268v76" fill="none"/><circle cx="528" cy="352" r="12" fill="#B9475F"/>',
         'Repairs & Services' => '<g transform="rotate(-40 400 300)"><rect x="352" y="282" width="196" height="40" rx="20" fill="{fill}"/><circle cx="324" cy="302" r="58" fill="{fill}"/><rect x="262" y="288" width="58" height="28" fill="{ground}" stroke="none"/><path d="M266 288h52v28h-52" fill="none"/></g>',
     ];
 }

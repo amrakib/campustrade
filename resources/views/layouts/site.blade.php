@@ -4,33 +4,33 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#0b6e4f">
+    <meta name="theme-color" content="#16120f">
     <title>{{ isset($title) ? $title.' · ' : '' }}{{ config('app.name', 'CampusTrade') }}</title>
     <meta name="description" content="{{ $description ?? 'Buy, sell, rent and book services from students on your campus.' }}">
     <script>document.documentElement.classList.add('js')</script>
     <link rel="preload" href="{{ Vite::asset('resources/fonts/bricolage-grotesque-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-dvh bg-tin font-sans text-ink antialiased">
+<body class="flex min-h-dvh flex-col bg-tin font-sans text-ink antialiased">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn-paint btn-marigold">Skip to content</a>
 
     <header class="hood sticky top-0 z-40" x-data="{ open: false }" @keydown.escape.window="open = false">
         <nav class="mx-auto flex h-16 max-w-7xl items-center gap-6 pl-12 pr-4 sm:px-14 lg:pl-14 lg:px-8" aria-label="Main">
-            <a href="{{ route('home') }}" class="hood-tab shrink-0" aria-label="CampusTrade home"><x-wordmark class="vt-wordmark" /><svg class="hood-shoulder is-left" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#d3105a" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg><svg class="hood-shoulder is-right" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#d3105a" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg></a>
+            <a href="{{ route('home') }}" class="hood-tab shrink-0" aria-label="CampusTrade home"><x-wordmark class="vt-wordmark" /><svg class="hood-shoulder is-left" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#b9475f" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg><svg class="hood-shoulder is-right" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#b9475f" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg></a>
 
-            <ul class="hidden items-center gap-1 md:flex">
+            <ul class="mb-[7px] hidden items-center gap-1 md:flex">
                 <li><a href="{{ route('home') }}#fresh" class="rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">Browse</a></li>
                 <li><a href="{{ route('home') }}#how" class="rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">How it works</a></li>
             </ul>
 
-            <div class="ml-auto hidden items-center gap-2 md:flex">
+            <div class="mb-[7px] ml-auto hidden items-center gap-2 md:flex">
                 @auth
-                    <a href="{{ route('cart.index') }}" class="pill pill-dark relative inline-flex items-center rounded-[var(--radius-control)] p-2">
+                    <a href="{{ route('cart.index') }}" class="pill pill-dark relative inline-flex items-center rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold">
                         <span class="sr-only">Your cart</span>
                         <x-icon name="cart" class="size-6" />
                         @include('cart.partials.count', ['cartCount' => $cartCount ?? 0])
                     </a>
-                    <a href="{{ route('dashboard') }}" class="btn-paint btn-plate">Dashboard</a>
+                    <a href="{{ route('dashboard') }}" class="pill pill-dark pill-glint relative inline-flex items-center gap-2 rounded-[var(--radius-control)] py-1.5 pl-1.5 pr-3 font-semibold ring-1 ring-inset ring-white/25"><span class="grid size-7 place-items-center rounded-full bg-marigold text-sm font-extrabold text-ink" aria-hidden="true">{{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}</span>Dashboard</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="pill pill-dark relative rounded-[var(--radius-control)] px-3 py-2 font-semibold">Log out</button>
@@ -42,13 +42,13 @@
             </div>
 
             @auth
-                <a href="{{ route('cart.index') }}" class="pill pill-dark relative ml-auto inline-flex items-center rounded-[var(--radius-control)] p-2 md:hidden">
+                <a href="{{ route('cart.index') }}" class="pill pill-dark relative mb-[7px] ml-auto inline-flex items-center rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold md:hidden">
                     <span class="sr-only">Your cart</span>
                     <x-icon name="cart" class="size-6" />
                     @include('cart.partials.count', ['cartCount' => $cartCount ?? 0, 'mirror' => true])
                 </a>
             @endauth
-            <button type="button" class="btn-paint btn-plate !min-h-10 !px-2.5 md:hidden {{ auth()->check() ? '' : 'ml-auto' }}"
+            <button type="button" class="btn-paint btn-plate mb-[7px] !min-h-10 !px-2.5 md:hidden {{ auth()->check() ? '' : 'ml-auto' }}"
                     @click="open = !open" :aria-expanded="open.toString()" aria-controls="mobile-menu">
                 <span class="sr-only" x-text="open ? 'Close menu' : 'Open menu'">Open menu</span>
                 <x-icon name="menu" x-show="!open" />
@@ -83,7 +83,7 @@
     </header>
 
     @if (session('status'))
-        <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+        <div class="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
             <p class="anim-pop rounded-[var(--radius-control)] border-2 border-ink bg-field px-4 py-2.5 font-semibold text-white" role="status">{{ session('status') }}</p>
         </div>
     @endif
@@ -91,7 +91,7 @@
     {{-- Polite announcements for in-place cart updates (screen readers). --}}
     <div id="cart-live" class="sr-only" aria-live="polite"></div>
 
-    <main id="main">
+    <main id="main" class="flex-1">
         {{ $slot }}
     </main>
 

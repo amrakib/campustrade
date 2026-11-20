@@ -41,7 +41,7 @@
                         and list it in a minute.
                     @else
                         Welcome back, {{ \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') }}.
-                        <a href="{{ route('dashboard') }}" class="font-bold text-marigold underline">Go to your dashboard</a>.
+                        <a href="{{ route('dashboard') }}" class="link-paint link-paint-plate font-bold text-marigold underline">Go to your dashboard</a>.
                     @endguest
                 </p>
             </div>
