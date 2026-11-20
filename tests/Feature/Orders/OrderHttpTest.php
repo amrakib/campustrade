@@ -1,0 +1,151 @@
+<?php
+
+use App\Enums\OrderStatus;
+use App\Models\Order;
+use App\Models\User;
+
+/* F8: My Orders, the order page with its timeline, and the status actions over HTTP. */
+
+beforeEach(function () {
+    $this->buyer = User::factory()->create(['name' => 'Rafi Buyer']);
+    $this->seller = User::factory()->create(['name' => 'Mehjabin Seller']);
+});
+
+it('lists the buyer orders in the buying tab and the seller orders in the selling tab', function () {
+    $bought = orderBetween($this->buyer, $this->seller);
+    $sold = orderBetween($this->seller, $this->buyer);
+    $unpaid = orderBetween($this->buyer, $this->seller, 'pending_payment');
+    $strangers = orderBetween(User::factory()->create(), User::factory()->create());
+
+    $this->actingAs($this->buyer)->get(route('orders.index'))
+        ->assertOk()
+        ->assertSee($bought->number)
+        ->assertDontSee($sold->number)
+        ->assertDontSee($unpaid->number)
+        ->assertDontSee($strangers->number);
+
+    $this->actingAs($this->buyer)->get(route('orders.index', ['tab' => 'selling']))
+        ->assertOk()
+        ->assertSee($sold->number)
+        ->assertDontSee($bought->number);
+});
+
+it('shows an empty state when there are no orders', function () {
+    $this->actingAs($this->buyer)->get(route('orders.index'))->assertOk()->assertSee('No orders yet.');
+});
+
+it('shows items, total and a timeline with every change and its time', function () {
+    $order = orderBetween($this->buyer, $this->seller);
+    $this->actingAs($this->seller)->post(route('orders.confirm', $order));
+    $confirmed = $order->statusHistories()->where('to_status', 'confirmed')->first();
+
+    $this->actingAs($this->buyer)->get(route('orders.show', $order))
+        ->assertOk()
+        ->assertSee($order->items->first()->title)
+        ->assertSee('Tk 750')
+        ->assertSeeInOrder(['Placed', 'Confirmed'])
+        ->assertSee('Mehjabin Seller')
+        ->assertSee($confirmed->created_at->format('j M Y, g:i a'));
+});
+
+it('shows the system as CampusTrade in the timeline', function () {
+    $order = orderBetween($this->buyer, $this->seller);
+    $order->statusHistories()->create(['from_status' => 'placed', 'to_status' => 'confirmed', 'changed_by' => null]);
+
+    $this->actingAs($this->buyer)->get(route('orders.show', $order))->assertSee('CampusTrade');
+});
+
+it('performs each action and redirects back with a message', function (string $route, string $who, string $from, OrderStatus $to, string $message) {
+    $order = orderBetween($this->buyer, $this->seller, $from);
+
+    $this->actingAs($this->{$who})->post(route($route, $order))
+        ->assertRedirect(route('orders.show', $order))
+        ->assertSessionHas('status', $message);
+
+    expect($order->fresh()->status)->toBe($to);
+})->with([
+    'confirm' => ['orders.confirm', 'seller', 'placed', OrderStatus::Confirmed, 'Order confirmed.'],
+    'hand over' => ['orders.hand-over', 'seller', 'confirmed', OrderStatus::HandedOver, 'Marked as handed over.'],
+    'cancel' => ['orders.cancel', 'buyer', 'placed', OrderStatus::Cancelled, 'Order cancelled.'],
+    'complete' => ['orders.complete', 'buyer', 'handed_over', OrderStatus::Completed, 'Thanks, the order is complete.'],
+]);
+
+it('shows only the buttons the viewer may use', function () {
+    $order = orderBetween($this->buyer, $this->seller);
+
+    $this->actingAs($this->buyer)->get(route('orders.show', $order))
+        ->assertSee('action="'.route('orders.cancel', $order).'"', false)
+        ->assertDontSee('action="'.route('orders.confirm', $order).'"', false);
+
+    $this->actingAs($this->seller)->get(route('orders.show', $order))
+        ->assertSee('action="'.route('orders.confirm', $order).'"', false)
+        ->assertSee('action="'.route('orders.cancel', $order).'"', false);
+});
+
+it('gives strangers 403 on the page and every action', function () {
+    $order = orderBetween($this->buyer, $this->seller);
+    $stranger = User::factory()->create();
+
+    $this->actingAs($stranger)->get(route('orders.show', $order))->assertForbidden();
+    foreach (['orders.confirm', 'orders.hand-over', 'orders.cancel', 'orders.complete'] as $route) {
+        $this->actingAs($stranger)->post(route($route, $order))->assertForbidden();
+    }
+    expect($order->fresh()->status)->toBe(OrderStatus::Placed);
+});
+
+it('sends the buyer of an unpaid order to the checkout result and gives the seller 404', function () {
+    $order = orderBetween($this->buyer, $this->seller, 'pending_payment');
+
+    $this->actingAs($this->buyer)->get(route('orders.show', $order))
+        ->assertRedirect(route('checkout.result', $order->payment->tran_id));
+    $this->actingAs($this->seller)->get(route('orders.show', $order))->assertNotFound();
+});
+
+it('shows the stale message for a repeated action', function () {
+    $order = orderBetween($this->buyer, $this->seller);
+    $this->actingAs($this->seller)->post(route('orders.confirm', $order));
+
+    $this->actingAs($this->seller)->post(route('orders.confirm', $order))
+        ->assertRedirect(route('orders.show', $order))
+        ->assertSessionHas('status', 'This order changed while you were looking at it.');
+});
+
+it('validates and escapes the cancel reason', function () {
+    $order = orderBetween($this->buyer, $this->seller);
+
+    $this->actingAs($this->seller)->from(route('orders.show', $order))
+        ->post(route('orders.cancel', $order), ['reason' => str_repeat('x', 201)])
+        ->assertSessionHasErrors(['reason' => 'Keep the reason under 200 characters.']);
+    expect($order->fresh()->status)->toBe(OrderStatus::Placed);
+
+    $this->actingAs($this->seller)->post(route('orders.cancel', $order), ['reason' => '<b>sold out</b>']);
+    $this->actingAs($this->buyer)->get(route('orders.show', $order))
+        ->assertSee('&lt;b&gt;sold out&lt;/b&gt;', false)
+        ->assertDontSee('<b>sold out</b>', false);
+});
+
+it('shows the refund due on a cancelled paid order', function () {
+    $order = orderBetween($this->buyer, $this->seller);
+    $this->actingAs($this->buyer)->post(route('orders.cancel', $order));
+
+    $this->actingAs($this->buyer)->get(route('orders.show', $order))->assertSee('Refund due: Tk 750');
+});
+
+it('shows the Orders link in the navbar only to signed-in users', function () {
+    $this->get('/')->assertDontSee('href="'.route('orders.index').'"', false);
+    $this->actingAs($this->buyer)->get('/')->assertSee('href="'.route('orders.index').'"', false);
+});
+
+it('links each order number on the checkout result page to its order page', function () {
+    $order = orderBetween($this->buyer, $this->seller);
+
+    $this->actingAs($this->buyer)->get(route('checkout.result', $order->payment->tran_id))
+        ->assertSee('href="'.route('orders.show', $order).'"', false);
+});
+
+it('redirects guests to login', function () {
+    $order = Order::factory()->create();
+
+    $this->get(route('orders.index'))->assertRedirect(route('login'));
+    $this->get(route('orders.show', $order))->assertRedirect(route('login'));
+});

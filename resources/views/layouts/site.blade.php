@@ -21,6 +21,9 @@
             <ul class="mb-[7px] hidden items-center gap-1 md:flex">
                 <li><a href="{{ route('home') }}#fresh" class="rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">Browse</a></li>
                 <li><a href="{{ route('home') }}#how" class="rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">How it works</a></li>
+                @auth
+                    <li><a href="{{ route('orders.index') }}" class="rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">Orders</a></li>
+                @endauth
             </ul>
 
             <div class="mb-[7px] ml-auto hidden items-center gap-2 md:flex">
@@ -64,6 +67,9 @@
             <ul class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4">
                 <li><a @click="open = false" href="{{ route('home') }}#fresh" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative">Browse</a></li>
                 <li><a @click="open = false" href="{{ route('home') }}#how" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative">How it works</a></li>
+                @auth
+                    <li><a href="{{ route('orders.index') }}" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative">Orders</a></li>
+                @endauth
                 @auth
                     <li><a href="{{ route('dashboard') }}" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative">Dashboard</a></li>
                     <li>

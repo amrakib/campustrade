@@ -13,7 +13,7 @@
                     <li class="plate overflow-hidden">
                         <div class="ornament-band h-3 border-t-0" aria-hidden="true"></div>
                         <div class="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-dashed border-tin-deep px-5 py-4">
-                            <h2 class="numerals text-lg font-bold">{{ $order->number }}</h2>
+                            <h2 class="numerals text-lg font-bold"><a href="{{ route('orders.show', $order) }}" class="link-paint underline">{{ $order->number }}</a></h2>
                             <p class="text-sm text-ink-soft">From {{ $order->seller->name }}</p>
                         </div>
                         <ul class="divide-y-2 divide-dashed divide-tin-deep">

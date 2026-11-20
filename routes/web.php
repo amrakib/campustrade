@@ -4,6 +4,8 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\FakeGatewayController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\OrderActionController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentCallbackController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -30,6 +32,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
     Route::get('/checkout/{payment:tran_id}', [CheckoutController::class, 'result'])->middleware('can:view,payment')->name('checkout.result');
     Route::get('/payments/fake/{payment:tran_id}', [FakeGatewayController::class, 'show'])->middleware('can:view,payment')->name('payments.fake');
+
+    // F8 Order tracking
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order:number}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order:number}/confirm', [OrderActionController::class, 'confirm'])->name('orders.confirm');
+    Route::post('/orders/{order:number}/hand-over', [OrderActionController::class, 'handOver'])->name('orders.hand-over');
+    Route::post('/orders/{order:number}/cancel', [OrderActionController::class, 'cancel'])->name('orders.cancel');
+    Route::post('/orders/{order:number}/complete', [OrderActionController::class, 'complete'])->name('orders.complete');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
