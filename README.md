@@ -76,6 +76,24 @@ The database rules (F11 exclusion constraint, CHECKs, partial unique indexes) ar
 
 See [docs/ERD.md](docs/ERD.md) for the schema and [docs/DESIGN.md](docs/DESIGN.md) for the design system.
 
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before your first commit: the rules, what is already built,
+and where your feature plugs in.
+
+### Local tool settings
+
+Personal editor and tool config stays on your machine, never in git. If one of your tools reads a
+project-instructions file, create it yourself in the project root with this single line, so it
+loads the shared rules:
+
+```
+@CONTRIBUTING.md
+```
+
+Then list that file in `.git/info/exclude` (your personal, uncommitted ignore list, same format as
+`.gitignore`) so it is never committed.
+
 ## Stack
 
 | Layer     | Technology                                  |

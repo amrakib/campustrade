@@ -1,12 +1,12 @@
-# CONTRIBUTING.md
+# Contributing to CampusTrade
 
-Guidance for anyone working in this repository.
+Guidance for everyone working in this repository. Read it before your first commit.
 
 ## Project
 CampusTrade: a campus marketplace where university students buy, sell and rent items and book peer
 services. CSE470 Software Engineering project, team of four, four one-week sprints.
 **Read `docs/SRS.md` first.** Features are numbered F1–F20 there; Section 5 says who owns which.
-Schema: `docs/ERD.md`. Product context: `PRODUCT.md`. Setup: `README.md`.
+Schema: `docs/ERD.md`. Product context: `PRODUCT.md`. Setup and run commands: `README.md`.
 
 ## Stack and hard constraints
 - PHP 8.3, Laravel 12 (MVC), Breeze (Blade) auth, Pest tests.
@@ -21,19 +21,51 @@ Schema: `docs/ERD.md`. Product context: `PRODUCT.md`. Setup: `README.md`.
 - `app/Models`: data, relationships and status rules (e.g. `Order::transitionTo`).
 - `app/Http/Controllers`: thin; validate with Form Requests (`app/Http/Requests`),
   authorize with Policies (`app/Policies`), delegate multi-step logic to services (`app/Services`).
-- `resources/views`: Blade only displays data and collects input; no queries or business rules.
+- `resources/views`: Blade only displays data and collects input; no queries, business rules or money maths.
 - `app/Enums`: status enums (string-backed); migrations mirror them as CHECK constraints.
-- Business numbers live in `config/campustrade.php` (commission, hold minutes, expiry days).
+- Business numbers live in `config/campustrade.php` (commission, hold minutes, expiry days, email domains).
+- Tests: `tests/Feature/<Feature>/` (e.g. `tests/Feature/Cart`, `tests/Feature/Checkout`).
+
+## Already built: reuse it, don't rebuild it
+| Feature | Where | What others use it for |
+|---|---|---|
+| F6 Cart | `App\Services\CartService`, `CartSummary` | `CartSummary::poisha()` and `money()` / `moneyFromDecimal()` for every price |
+| F7 Checkout | `App\Services\CheckoutService` | holds listings (`reserved`) for 15 minutes, one order per seller |
+| F7 Payments | `App\Services\Payments\PaymentGateway` (`SslcommerzGateway`, `FakeGateway`), `PaymentCallbackService` | rentals (F11/F12) and service bookings (F13) take payments through the same gateway, with `payments.purpose` = `rental` / `service` |
+| F8 Orders | `Order::transitionTo()` + `order_status_histories` | the only way an order's status may change |
+
+Where your feature plugs into checkout:
+- **F1 Listings (Arnab):** a listing that is `reserved` or `sold` must not be edited or deleted
+  (`Listing::hasActiveOrder()` covers deletes). Changing the price of an `active` listing is fine:
+  checkout refuses if the total changed since the buyer's review page.
+- **F15 Coupons (Ankon):** `payments.coupon_id` and `discount_amount` are already there and unused.
+  Apply the coupon inside `CheckoutService::start()` (lock the coupon row `FOR UPDATE`).
+- **F20 Wallet (Jami):** credit the seller (subtotal − `commission_amount`, already stored on each order)
+  when an order becomes `completed`.
+- **F17 Notifications (Jami):** order and payment changes are good triggers. Listen after the
+  transaction commits, never inside it.
 
 ## Rules
 - Passwords hashed with bcrypt (Laravel default). CSRF on every form (`@csrf`).
 - Server-side validation for every input; clear field-level error messages.
+- Only university emails can register; the allowed domains are in `config/campustrade.php`
+  (`CAMPUSTRADE_EMAIL_DOMAINS` overrides them).
 - Checkout, rental booking and wallet updates run inside `DB::transaction()`.
-- F7: lock listings with `Listing::lockForCheckout()` (SELECT ... FOR UPDATE, id order).
+- Money: integer poisha (Tk × 100) in PHP via `CartSummary::poisha()`, `numeric(10,2)` in the database.
+  Never add up prices as floats.
+- Locks: always lock **payments first, then listings** (`Listing::lockForCheckout()`, SELECT ... FOR UPDATE
+  in id order). Any other order can deadlock against checkout.
 - F11: never bypass the `rentals_no_overlap` exclusion constraint; turn SQLSTATE 23P01
   into a validation error (`Rental::isOverlapViolation`).
 - Don't edit an already-shared migration; add a new one.
 - Never invent user counts, reviews or testimonials; no university names or branding on public pages.
+
+## Running it
+- `php artisan schedule:work` in a second terminal: it frees unpaid checkout holds every minute.
+- `PAYMENT_GATEWAY=fake` (the default) gives a local payment page with Pay / Fail / Cancel, so you
+  don't need SSLCommerz credentials. Use `sslcommerz` only with sandbox keys in your own `.env`.
+- In development, a missing `with()` (lazy loading) throws an error on purpose
+  (`Model::shouldBeStrict`). Eager-load what the view needs.
 
 ## UI
 - Follow `docs/DESIGN.md` (summary) and `DESIGN.md` (full system).
@@ -42,8 +74,10 @@ Schema: `docs/ERD.md`. Product context: `PRODUCT.md`. Setup: `README.md`.
 - Every page: responsive, with empty, loading and error states.
 
 ## Workflow
-- Work on your own feature branch; small, clear commits. Push only when the team agrees.
+- Work on your own branch, named after you (e.g. `amrakib`); small, clear commits.
+  Merge into `main` only when the team agrees.
 - Never commit `.env` or secrets. Keep `.env.example` complete when adding settings.
+- Personal editor and tool config files stay out of git (see "Local tool settings" in `README.md`).
 - Ask the team before adding any Composer or npm package.
 - Before committing: `php artisan test` (all green) and `vendor/bin/pint`.
 - Reset demo data: `php artisan migrate:fresh --seed`.
