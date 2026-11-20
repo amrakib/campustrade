@@ -33,10 +33,10 @@
                         <x-icon name="cart" class="size-6" />
                         @include('cart.partials.count', ['cartCount' => $cartCount ?? 0])
                     </a>
-                    <a href="{{ route('dashboard') }}" class="pill pill-dark pill-glint relative inline-flex items-center gap-2 rounded-[var(--radius-control)] py-1.5 pl-1.5 pr-3 font-semibold ring-1 ring-inset ring-white/25"><span class="grid size-7 place-items-center rounded-full bg-marigold text-sm font-extrabold text-ink" aria-hidden="true">{{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}</span>Dashboard</a>
+                    <a href="{{ route('dashboard') }}" class="nav-link pill pill-dark pill-glint relative inline-flex items-center gap-2 rounded-[var(--radius-control)] py-1.5 pl-1.5 pr-3 font-semibold ring-1 ring-inset ring-white/25"><span class="grid size-7 place-items-center rounded-full bg-marigold text-sm font-extrabold text-ink" aria-hidden="true">{{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}</span>Dashboard</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="pill pill-dark relative rounded-[var(--radius-control)] px-3 py-2 font-semibold">Log out</button>
+                        <button type="submit" class="nav-link pill pill-dark relative rounded-[var(--radius-control)] px-3 py-2 font-semibold">Log out</button>
                     </form>
                 @else
                     <a href="{{ route('login') }}" class="pill pill-dark relative rounded-[var(--radius-control)] px-3 py-2 font-semibold">Log in</a>

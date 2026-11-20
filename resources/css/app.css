@@ -1055,7 +1055,8 @@
         color: var(--color-marigold);
     }
 
-    .nav-link::after {
+    /* Only the current page draws the underline, so pills that use ::after (the Dashboard glint) are untouched. */
+    .nav-link[aria-current="page"]::after {
         content: "";
         position: absolute;
         left: 0.75rem;
@@ -1064,13 +1065,8 @@
         height: 2px;
         border-radius: 2px;
         background: var(--color-marigold);
-        transform: scaleX(0);
         transform-origin: left;
         pointer-events: none;
-    }
-
-    .nav-link[aria-current="page"]::after {
-        transform: scaleX(1);
     }
 }
 
