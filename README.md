@@ -29,11 +29,37 @@ composer install
 php artisan key:generate
 npm install
 php artisan migrate --seed
+php artisan storage:link       # serves uploaded listing images
 npm run dev                   # in one terminal
 php artisan serve             # in another, then open http://localhost:8000
 ```
 
 `.env` holds secrets and is never committed. Keep `.env.example` up to date when adding settings.
+
+### Checkout (F7)
+
+Unpaid checkouts hold their items for 15 minutes. A scheduled command frees them every minute, so for
+demos run the scheduler beside the server in a third terminal:
+
+```bash
+php artisan schedule:work
+```
+
+`PAYMENT_GATEWAY` in `.env` picks the payment driver: `fake` (default, a local test page with Pay, Fail
+and Cancel) or `sslcommerz` (sandbox). Put the sandbox `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWORD`
+only in `.env`, never in committed files.
+
+### Demo accounts (after seeding)
+
+All seeded accounts use the password `password`.
+
+| Role    | Email                    |
+|---------|--------------------------|
+| Admin   | admin@campustrade.test   |
+| Student | nusrat@g.bracu.ac.bd     |
+| Student | tanvir@g.bracu.ac.bd     |
+
+Re-seed from scratch with `php artisan migrate:fresh --seed`.
 
 ## Tests
 
@@ -43,6 +69,12 @@ relies on PostgreSQL features such as exclusion constraints and row locks.
 ```bash
 php artisan test
 ```
+
+Suites: `Unit`, `Feature` (wrapped in transactions with RefreshDatabase) and `Concurrency`
+(commits real rows so a second database session can test the F7 checkout row lock; it cleans up after itself).
+The database rules (F11 exclusion constraint, CHECKs, partial unique indexes) are covered in `tests/Feature/Database`.
+
+See [docs/ERD.md](docs/ERD.md) for the schema and [docs/DESIGN.md](docs/DESIGN.md) for the design system.
 
 ## Stack
 

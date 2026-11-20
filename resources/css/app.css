@@ -6,13 +6,1037 @@
 @source "../**/*.js";
 
 @plugin "@tailwindcss/forms";
-@plugin "daisyui";
+@plugin "daisyui" {
+    themes: false;
+}
 
-/*
- * Design tokens (font, palette, radius, spacing) are defined here under
- * @theme and in a custom daisyUI theme once the design direction is chosen.
- * See docs/DESIGN.md.
- */
+/* CampusTrade: Rickshaw Enamel. See DESIGN.md (full system) and docs/DESIGN.md (summary). */
+
+@font-face {
+    font-family: "Bricolage Grotesque";
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("../fonts/bricolage-grotesque-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Bricolage Grotesque";
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("../fonts/bricolage-grotesque-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @theme {
-    --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+
+    /* Enamel palette */
+    --color-ink: #16120f;          /* lamp-black outlines and text */
+    --color-ink-soft: #57544e;     /* secondary text on tin and white */
+    --color-tin: #f6f5f1;          /* page ground */
+    --color-tin-deep: #e6e4dd;     /* dividers, quiet fills */
+    --color-plate: #ffffff;        /* white enamel plates */
+    --color-field: #24272c;        /* graphite field: hero and auth panels */
+    --color-field-ink: #ecebe6;    /* text on the graphite field */
+    --color-rani: #b9475f;         /* muted rose: primary action, ornament ground */
+    --color-rani-deep: #963a4e;
+    --color-marigold: #f7c531;     /* chrome yellow: search action, highlights */
+    --color-cobalt: #3b5a8f;       /* muted slate blue: links and focus */
+    --color-chrome: #d5dae0;       /* hood band metal */
+    --color-danger: #c81e1e;
+
+    /* Radius: plates and controls share one family */
+    --radius-plate: 0.875rem;
+    --radius-control: 0.625rem;
+
+    /* Motion */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@plugin "daisyui/theme" {
+    name: "campustrade";
+    default: true;
+    prefersdark: false;
+    color-scheme: light;
+    --color-base-100: #ffffff;
+    --color-base-200: #f6f5f1;
+    --color-base-300: #e6e4dd;
+    --color-base-content: #16120f;
+    --color-primary: #b9475f;
+    --color-primary-content: #ffffff;
+    --color-secondary: #24272c;
+    --color-secondary-content: #ffffff;
+    --color-accent: #f7c531;
+    --color-accent-content: #16120f;
+    --color-neutral: #16120f;
+    --color-neutral-content: #ffffff;
+    --color-info: #3b5a8f;
+    --color-info-content: #ffffff;
+    --color-success: #24272c;
+    --color-success-content: #ffffff;
+    --color-warning: #f7c531;
+    --color-warning-content: #16120f;
+    --color-error: #c81e1e;
+    --color-error-content: #ffffff;
+    --radius-selector: 2rem;
+    --radius-field: 0.625rem;
+    --radius-box: 0.875rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 2px;
+    --depth: 0;
+    --noise: 0;
+}
+
+/* ---- Browser surfaces ------------------------------------------------- */
+
+@layer base {
+    html {
+        background: var(--color-tin);
+        color: var(--color-ink);
+        scrollbar-color: var(--color-ink-soft) var(--color-tin-deep);
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        font-feature-settings: "ss01";
+        text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+        background: var(--color-marigold);
+        color: var(--color-ink);
+    }
+
+    input, textarea, select {
+        caret-color: var(--color-rani);
+    }
+
+    a {
+        text-underline-offset: 0.2em;
+        text-decoration-thickness: 0.08em;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-cobalt);
+        outline-offset: 2px;
+    }
+
+    .on-field :focus-visible {
+        outline-color: var(--color-marigold);
+    }
+
+    h1, h2, h3 {
+        text-wrap: balance;
+    }
+}
+
+/* ---- World components ------------------------------------------------- */
+
+@layer components {
+    /* Sign-writer display lettering: heavy, tight, never below the tracking floor. */
+    .sign {
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        line-height: 0.95;
+    }
+
+    /*
+     * Sign-written display headings: caps, condensed where the font allows,
+     * an ink outline painted under the fill and a stepped letter shade.
+     * Prices and body text never use this.
+     */
+    .sign-paint {
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: -0.01em;
+        line-height: 0.98;
+        font-stretch: 85%;
+        color: var(--sign-fill, var(--color-ink));
+        -webkit-text-stroke: 0.06em var(--color-ink);
+        paint-order: stroke fill;
+        text-shadow:
+            0.035em 0.035em 0 var(--sign-shade, var(--color-rani)),
+            0.07em 0.07em 0 var(--sign-shade, var(--color-rani));
+    }
+
+    .on-field .sign-paint {
+        --sign-fill: #ffffff;
+        --sign-shade: var(--color-ink);
+    }
+
+    .sign-paint .accent {
+        --sign-fill: var(--color-marigold);
+        color: var(--color-marigold);
+    }
+
+    .numerals {
+        font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    /* Hero frame: the painted border on all four sides, corner rosettes included (nine-slice). */
+    .painted-frame-lg {
+        @media (width >= 64rem) {
+            border: 32px solid var(--color-rani);
+            border-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2772%27 height=%2772%27 viewBox=%270 0 72 72%27%3E%3Crect width=%2772%27 height=%2772%27 fill=%27%23b9475f%27/%3E%3Crect x=%271%27 y=%271%27 width=%2770%27 height=%2770%27 fill=%27none%27 stroke=%27%2316120f%27 stroke-width=%272%27/%3E%3Crect x=%2723%27 y=%2723%27 width=%2726%27 height=%2726%27 fill=%27none%27 stroke=%27%2316120f%27 stroke-width=%272%27/%3E%3Cg transform=%27translate(12 12)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cg transform=%27translate(60 12)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cg transform=%27translate(12 60)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cg transform=%27translate(60 60)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cpath d=%27M27 12c4-6 14-6 18 0-4 6-14 6-18 0z%27 fill=%27%2324272c%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2722%27 cy=%2712%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2750%27 cy=%2712%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Cpath d=%27M27 60c4-6 14-6 18 0-4 6-14 6-18 0z%27 fill=%27%2324272c%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2722%27 cy=%2760%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2750%27 cy=%2760%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Cpath d=%27M12 27c6 4 6 14 0 18-6-4-6-14 0-18z%27 fill=%27%2324272c%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2712%27 cy=%2722%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2712%27 cy=%2750%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Cpath d=%27M60 27c6 4 6 14 0 18-6-4-6-14 0-18z%27 fill=%27%2324272c%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2760%27 cy=%2722%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2760%27 cy=%2750%27 r=%271.4%27 fill=%27%23fff%27/%3E%3C/svg%3E") 24 round;
+        }
+    }
+
+    /* The painted ornament band: rosettes and leaves on rani pink, outlined in ink. */
+    .ornament-band {
+        background-color: var(--color-rani);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg stroke='%2316120f' stroke-width='1.2'%3E%3Cpath d='M3 12c3-5 8-5 11 0-3 5-8 5-11 0z' fill='%2324272c'/%3E%3Cpath d='M34 12c3-5 8-5 11 0-3 5-8 5-11 0z' fill='%2324272c'/%3E%3Cg fill='%23f7c531' transform='translate(24 12)'%3E%3Cellipse rx='2.6' ry='6.6'/%3E%3Cellipse rx='2.6' ry='6.6' transform='rotate(60)'/%3E%3Cellipse rx='2.6' ry='6.6' transform='rotate(120)'/%3E%3C/g%3E%3Ccircle cx='24' cy='12' r='2.4' fill='%23ffffff'/%3E%3C/g%3E%3Ccircle cx='1' cy='4' r='1.2' fill='%23ffffff'/%3E%3Ccircle cx='47' cy='20' r='1.2' fill='%23ffffff'/%3E%3C/svg%3E");
+        background-size: auto 100%;
+        background-repeat: repeat-x;
+        background-position: center;
+        border-block: 2px solid var(--color-ink);
+    }
+
+    /* Chrome hood band: flat painted chrome with one hard sign-painter highlight stripe. */
+    .hood {
+        background:
+            linear-gradient(180deg, transparent 0 22%, rgb(255 255 255 / 0.75) 22% 30%, transparent 30%),
+            var(--color-chrome);
+        border-bottom: 2px solid var(--color-ink);
+    }
+
+    /* Hatch laid over a picture when a panel sits on top of it: pattern, not a tint. */
+    .hatch-ink {
+        background: repeating-linear-gradient(-45deg, rgb(22 18 15 / 0.62) 0 5px, transparent 5px 11px);
+    }
+
+    /* A white enamel plate with an ink outline and a soft, offset shadow. */
+    .plate {
+        background: var(--color-plate);
+        border: 2px solid var(--color-ink);
+        border-radius: var(--radius-plate);
+        box-shadow: 0 6px 18px -8px rgb(22 18 15 / 0.35);
+    }
+
+    /* Painted buttons. Pressing inverts the plate; disabled is hatched, not faded. */
+    .btn-paint {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        padding: 0.625rem 1.25rem;
+        border: 2px solid var(--color-ink);
+        border-radius: var(--radius-control);
+        font-weight: 700;
+        line-height: 1.1;
+        text-decoration: none;
+        transition: transform 120ms var(--ease-out-expo), background-color 120ms, color 120ms;
+        cursor: pointer;
+    }
+
+    .btn-paint:hover {
+        filter: saturate(1.15) brightness(1.04);
+    }
+
+    /* Pressing sinks the plate into the page (inset shadow below), keeping its colour. */
+    .btn-paint:active {
+        transform: translateY(1px);
+    }
+
+    .btn-paint:disabled,
+    .btn-paint[aria-disabled="true"] {
+        cursor: not-allowed;
+        transform: none;
+        color: var(--color-ink-soft);
+        background: repeating-linear-gradient(-45deg, var(--color-tin) 0 6px, var(--color-tin-deep) 6px 9px);
+    }
+
+    .btn-marigold { background: var(--color-marigold); color: var(--color-ink); }
+    .btn-rani { background: var(--color-rani); color: #ffffff; }
+    .btn-rani:hover { background: var(--color-rani-deep); }
+    .btn-plate { background: var(--color-plate); color: var(--color-ink); }
+    .btn-ghost-field { background: transparent; color: var(--color-field-ink); border-color: var(--color-field-ink); }
+
+    /* Reserved: hazard tape across the plate (pattern carries the state, not tint alone). */
+    .tape {
+        background: repeating-linear-gradient(-45deg, var(--color-marigold) 0 14px, var(--color-ink) 14px 28px);
+        border-block: 2px solid var(--color-ink);
+    }
+
+    /* Handed over: the painted stamp. */
+    .stamp {
+        border: 3px double var(--color-rani);
+        color: var(--color-rani);
+        border-radius: 0.5rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        background: rgb(255 255 255 / 0.86);
+        rotate: -9deg;
+        white-space: nowrap;
+    }
+
+    .stamp-land {
+        animation: stamp-land 520ms var(--ease-out-expo) both;
+    }
+
+    /* Category chips */
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        min-height: 2.25rem;
+        padding: 0.375rem 0.875rem;
+        border: 2px solid var(--color-ink);
+        border-radius: 999px;
+        background: var(--color-plate);
+        font-weight: 600;
+        font-size: 0.875rem;
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+    .chip[aria-current="true"] {
+        background: var(--color-ink);
+        color: var(--color-marigold);
+    }
+
+    /* Loading skeleton for images */
+    .skeleton-tin {
+        background: repeating-linear-gradient(-45deg, var(--color-tin) 0 10px, #ecebe5 10px 20px);
+    }
+}
+
+@keyframes stamp-land {
+    0% { opacity: 0; scale: 1.6; filter: blur(2px); }
+    60% { opacity: 1; scale: 0.96; filter: blur(0); }
+    100% { opacity: 1; scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stamp-land { animation: none; }
+    .btn-paint { transition: none; }
+}
+
+[x-cloak] { display: none !important; }
+
+/* ---- Motion -------------------------------------------------------------
+ * One grammar: things are painted on (clip wipes), hung (swing settle),
+ * taped, lifted and stamped. Content is visible by default; hidden start
+ * states apply only with JS (.js on <html>) and without reduced motion.
+ */
+
+@keyframes paint-wipe {
+    from { clip-path: inset(-12% 100% -12% -3%); }
+    to { clip-path: inset(-12% -4% -12% -3%); }
+}
+
+@keyframes shade-drop {
+    from { text-shadow: 0 0 0 transparent, 0 0 0 transparent; }
+}
+
+@keyframes rise-in {
+    from { opacity: 0; translate: 0 12px; }
+}
+
+@keyframes hang-in {
+    0% { opacity: 0; transform: translateY(-30px) rotate(-5deg); }
+    55% { opacity: 1; transform: translateY(3px) rotate(1.2deg); }
+    100% { opacity: 1; transform: none; }
+}
+
+@keyframes tape-in {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes lift-in {
+    from { opacity: 0; transform: translateY(16px) rotate(-6deg) scale(0.96); }
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+}
+
+@keyframes sign-flip {
+    from { opacity: 0; transform: perspective(900px) rotateX(-16deg) translateY(20px); }
+}
+
+@keyframes nudge {
+    0%, 100% { translate: 0; }
+    20% { translate: -6px; }
+    40% { translate: 5px; }
+    60% { translate: -3px; }
+    80% { translate: 2px; }
+}
+
+@keyframes drop-down {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Page-to-page continuity (cross-document View Transitions; ignored where unsupported). */
+    @view-transition { navigation: auto; }
+
+    ::view-transition-old(root) { animation: 160ms ease-in both fade-out; }
+    ::view-transition-new(root) { animation: 260ms var(--ease-out-expo) both fade-in; }
+    ::view-transition-group(auth-plate),
+    ::view-transition-group(wordmark) { animation-duration: 420ms; animation-timing-function: var(--ease-out-expo); }
+
+    .vt-wordmark { view-transition-name: wordmark; }
+    .vt-auth-plate { view-transition-name: auth-plate; }
+
+    /* Focal entrance: the headline is painted on, then its letter shade drops in. */
+    .js .m-paint {
+        animation:
+            paint-wipe 820ms var(--ease-out-expo) 120ms both,
+            shade-drop 380ms var(--ease-out-expo) 780ms both;
+    }
+
+    .js .m-rise { animation: rise-in 560ms var(--ease-out-expo) var(--d, 0ms) both; }
+
+    /* A tin sign hung on its nail: swings in from the top edge and settles. */
+    .js .m-hang {
+        transform-origin: 50% 0;
+        animation: hang-in 950ms var(--ease-out-expo) 360ms both;
+    }
+
+    /* Demo states and scroll-revealed objects act out their own mechanism. */
+    .anim-tape { animation: tape-in 460ms var(--ease-out-expo) both; }
+    .anim-lift { animation: lift-in 420ms var(--ease-out-expo) both; }
+    .anim-fade { animation: fade-in 240ms ease-out both; }
+    .anim-nudge { animation: nudge 320ms ease-out 1; }
+    .anim-drop { animation: drop-down 220ms var(--ease-out-expo) both; }
+
+    .js [data-reveal-list] > * { opacity: 0; }
+    .js [data-reveal-list].is-revealed > * {
+        opacity: 1;
+        animation: sign-flip 560ms var(--ease-out-expo) calc(min(var(--i, 0), 7) * 55ms) both;
+    }
+
+    .js [data-reveal] :is(.r-tape, .r-lift, .r-stamp) { opacity: 0; }
+    .js [data-reveal].is-revealed .r-tape { opacity: 1; animation: tape-in 520ms var(--ease-out-expo) 120ms both; }
+    .js [data-reveal].is-revealed .r-lift { opacity: 1; animation: lift-in 480ms var(--ease-out-expo) 220ms both; }
+    .js [data-reveal].is-revealed .r-stamp { opacity: 1; animation: stamp-land 520ms var(--ease-out-expo) 320ms both; }
+
+    .field-input { transition: box-shadow 160ms var(--ease-out-expo), border-color 160ms; }
+}
+
+@keyframes fade-out {
+    to { opacity: 0; }
+}
+
+/* ---- Delight: controls behave like fresh enamel -------------------------- */
+
+@layer components {
+    /* A sign-painter's highlight glints across a painted control on hover. */
+    .btn-paint,
+    .chip {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+    }
+
+    .btn-paint::before,
+    .chip::before {
+        content: "";
+        position: absolute;
+        inset: -20% auto -20% 0;
+        width: 38%;
+        z-index: -1;
+        background: linear-gradient(100deg, transparent 0 30%, rgb(255 255 255 / 0.55) 30% 55%, transparent 55% 62%, rgb(255 255 255 / 0.35) 62% 70%, transparent 70%);
+        transform: translateX(-160%) skewX(-18deg);
+        pointer-events: none;
+    }
+
+    .btn-paint > svg:last-child:not(:first-child) {
+        transition: transform 260ms var(--ease-out-expo);
+    }
+
+    /* Painted text links: a marigold brush stroke draws in under the link. */
+    .link-paint {
+        background-image: linear-gradient(transparent 62%, rgb(247 197 49 / 0.55) 62% 92%, transparent 92%);
+        background-repeat: no-repeat;
+        background-size: 0% 100%;
+        transition: background-size 380ms var(--ease-out-expo);
+    }
+
+    .link-paint:hover,
+    .link-paint:focus-visible {
+        background-size: 100% 100%;
+    }
+
+    /* Listing plates: the ornament strip rolls when you point at the plate. */
+    .plate .ornament-band {
+        transition: background-position 700ms var(--ease-out-expo);
+    }
+
+    .plate:hover .ornament-band {
+        background-position: 96px center;
+    }
+
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .btn-paint:hover::before,
+    .chip:hover::before {
+        animation: glint 720ms var(--ease-out-expo) 1;
+    }
+
+    .btn-paint:hover > svg:last-child:not(:first-child) {
+        transform: translateX(4px);
+    }
+
+    /* Auth background doodles draw themselves once, stroke by stroke. */
+    .js .doodle :is(path, circle, rect, ellipse) {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: doodle-draw 1800ms var(--ease-out-expo) var(--d, 0ms) forwards;
+    }
+}
+
+@keyframes glint {
+    from { transform: translateX(-160%) skewX(-18deg); }
+    to { transform: translateX(360%) skewX(-18deg); }
+}
+
+@keyframes doodle-draw {
+    to { stroke-dashoffset: 0; }
+}
+
+/* ---- Scroll-linked motion (only where the browser supports it) ------------- */
+
+@keyframes progress-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes band-roll { from { background-position: 0 center; } to { background-position: 480px center; } }
+@keyframes sign-scrub {
+    from { clip-path: inset(-12% 100% -12% -3%); }
+    to { clip-path: inset(-12% -4% -12% -3%); }
+}
+
+.scroll-tape { display: none; }
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        /* Hazard-tape progress under the hood band: how far down the board you are. */
+        .scroll-tape {
+            display: block;
+            position: fixed;
+            inset: 4rem 0 auto 0;
+            height: 6px;
+            z-index: 39;
+            transform-origin: 0 50%;
+            border-bottom: 1px solid var(--color-ink);
+            animation: progress-fill linear both;
+            animation-timeline: scroll(root);
+        }
+
+        /* Ornament bands roll sideways as the page scrolls past them. */
+        .ornament-band.roll {
+            animation: band-roll linear both;
+            animation-timeline: view();
+        }
+
+        /* Section signs are painted on as they arrive, scrubbed by the scroll. */
+        .js .sign-scroll {
+            animation: sign-scrub linear both;
+            animation-timeline: view();
+            animation-range: entry 20% cover 38%;
+        }
+    }
+}
+
+/* ---- Revision: bold hood band, livelier painted buttons, picker, loading ---- */
+
+@layer components {
+    /* Hood band: graphite fading to lamp-black with a faint marigold glow top-right, over the painted rani/marigold rule. The bottom stays pure ink so the logo tab joins seamlessly. */
+    .hood {
+        background:
+            radial-gradient(120% 140% at 100% 0%, rgb(247 197 49 / 0.16), transparent 55%),
+            linear-gradient(180deg, #2c2e33, var(--color-ink) 92%);
+        color: #ffffff;
+        border-bottom: 0;
+        box-shadow: inset 0 -4px 0 var(--color-rani), inset 0 -7px 0 var(--color-marigold);
+    }
+
+    /* Buttons pop up off the plate on hover: lift, deeper shadow, fresher colour. */
+    .btn-paint {
+        transition:
+            translate 280ms var(--ease-out-expo),
+            box-shadow 280ms var(--ease-out-expo),
+            background-color 220ms ease,
+            color 160ms ease,
+            filter 220ms ease;
+    }
+
+    .btn-paint:hover {
+        filter: none;
+        box-shadow: 0 8px 14px -8px rgb(22 18 15 / 0.5);
+    }
+
+    .btn-marigold:hover { background: #ffd65a; }
+    .btn-plate:hover { background: var(--color-tin); }
+    .btn-ghost-field:hover { background: rgb(255 255 255 / 0.12); }
+
+    .btn-paint:active {
+        box-shadow: inset 0 3px 7px -1px rgb(22 18 15 / 0.45);
+    }
+
+    .chip {
+        transition: translate 260ms var(--ease-out-expo), background-color 200ms ease, color 160ms ease, box-shadow 260ms var(--ease-out-expo);
+    }
+
+    .chip:not([aria-current="true"]):hover {
+        background: var(--color-marigold);
+        box-shadow: 0 8px 14px -8px rgb(22 18 15 / 0.5);
+    }
+
+    /* Board is loading in place. */
+    #fresh.is-loading ul,
+    #fresh.is-loading nav[aria-label="Pages"] {
+        opacity: 0.45;
+        filter: saturate(0.6);
+        transition: opacity 160ms ease, filter 160ms ease;
+    }
+
+}
+
+@keyframes pop-open {
+    from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .btn-paint:hover { translate: 0 -1.5px; }
+    .btn-paint:active { translate: 0 1px; }
+    .chip:not([aria-current="true"]):hover { translate: 0 -1px; }
+
+    /* Slower, more deliberate glint. */
+    .btn-paint:hover::before,
+    .chip:hover::before {
+        animation: glint 1150ms var(--ease-out-expo) 1;
+    }
+
+    .anim-pop { animation: pop-open 220ms var(--ease-out-expo) both; }
+}
+
+@layer components {
+    /* Demo step buttons: a tin pill grows in behind the label on hover; press sinks it. */
+    .step-btn {
+        isolation: isolate;
+    }
+
+    .step-btn > span,
+    .step-btn {
+        transition: translate 260ms var(--ease-out-expo), scale 160ms var(--ease-out-expo), color 200ms ease;
+    }
+
+    .step-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: var(--color-tin-deep);
+        opacity: 0;
+        transform: scale(0.55);
+        transition: opacity 220ms ease, transform 320ms var(--ease-out-expo);
+    }
+
+    .step-btn:not(.is-current):hover::before,
+    .step-btn:not(.is-current):focus-visible::before {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .step-btn:not(.is-current):hover { translate: 0 -1px; }
+    .step-btn:active { scale: 0.94; }
+}
+
+@layer components {
+    /* Text fields on the board: the same tin pill grows in on hover and while focused. */
+    .field-pill {
+        isolation: isolate;
+    }
+
+    .field-pill::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        border-radius: inherit;
+        background: var(--color-tin-deep);
+        opacity: 0;
+        transform: scale(0.55);
+        transition: opacity 220ms ease, transform 320ms var(--ease-out-expo);
+        pointer-events: none;
+    }
+
+    .field-pill:hover::before,
+    .field-pill:focus-within::before {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    .field-pill > .field-icon {
+        z-index: 1;
+        transition: rotate 320ms var(--ease-out-expo), scale 320ms var(--ease-out-expo), color 200ms ease;
+    }
+
+    .field-pill:focus-within > .field-icon {
+        color: var(--color-ink);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* The magnifier leans in while you type. */
+    .field-pill:focus-within > .field-icon {
+        rotate: -14deg;
+        scale: 1.12;
+    }
+}
+
+@layer components {
+    /* Quiet controls (nav links, menu items, inline toggles): the same pill grows in on hover/focus. */
+    .pill {
+        isolation: isolate;
+    }
+
+    .pill::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: var(--color-tin-deep);
+        opacity: 0;
+        transform: scale(0.55);
+        transition: opacity 220ms ease, transform 320ms var(--ease-out-expo);
+        pointer-events: none;
+    }
+
+    .pill:hover::before,
+    .pill:focus-visible::before {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    /* On the black hood band the pill is a soft light tint. */
+    .pill-dark::before {
+        background: rgb(255 255 255 / 0.16);
+    }
+
+    /*
+     * Painted links (revised): on hover a marigold plate fills in behind the
+     * words and the text turns ink, so it stays readable on green, white or black.
+     */
+    .link-paint {
+        border-radius: 0.3em;
+        padding-inline: 0.18em;
+        margin-inline: -0.18em;
+        background-image: linear-gradient(var(--color-marigold), var(--color-marigold));
+        background-position: left center;
+        background-repeat: no-repeat;
+        background-size: 0% 100%;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+        transition: background-size 380ms var(--ease-out-expo), color 200ms ease, text-decoration-color 200ms ease;
+    }
+
+    .link-paint:hover,
+    .link-paint:focus-visible {
+        background-size: 100% 100%;
+        color: var(--color-ink) !important;
+        text-decoration-color: transparent;
+    }
+
+    /* On marigold text (the graphite hero) the fill is white enamel instead of marigold. */
+    .link-paint-plate {
+        background-image: linear-gradient(var(--color-plate), var(--color-plate));
+    }
+
+    /* Hood pills that also get the painted buttons' glint sweep on hover (e.g. the account link). */
+    .pill-glint {
+        overflow: hidden;
+    }
+
+    .pill-glint::after {
+        content: "";
+        position: absolute;
+        inset: -20% auto -20% 0;
+        width: 38%;
+        background: linear-gradient(100deg, transparent 0 30%, rgb(255 255 255 / 0.5) 30% 55%, transparent 55% 62%, rgb(255 255 255 / 0.3) 62% 70%, transparent 70%);
+        transform: translateX(-160%) skewX(-18deg);
+        pointer-events: none;
+    }
+}
+
+@layer components {
+    /* Wordmark: riveted name plate with a sign-painter's glint. */
+    .wordmark-plate {
+        isolation: isolate;
+        transition: rotate 420ms var(--ease-out-expo), translate 420ms var(--ease-out-expo);
+    }
+
+    /* Four painted rivets in the plate corners. */
+    .wordmark-plate::after {
+        content: "";
+        position: absolute;
+        inset: 3px;
+        z-index: 2;
+        pointer-events: none;
+        background:
+            radial-gradient(circle, var(--color-ink) 1.2px, transparent 1.6px) top left / 6px 6px no-repeat,
+            radial-gradient(circle, var(--color-ink) 1.2px, transparent 1.6px) top right / 6px 6px no-repeat,
+            radial-gradient(circle, var(--color-ink) 1.2px, transparent 1.6px) bottom left / 6px 6px no-repeat,
+            radial-gradient(circle, var(--color-ink) 1.2px, transparent 1.6px) bottom right / 6px 6px no-repeat;
+        opacity: 0.55;
+    }
+
+    .wordmark-plate::before {
+        content: "";
+        position: absolute;
+        inset: -20% auto -20% 0;
+        width: 40%;
+        z-index: 1;
+        background: linear-gradient(100deg, transparent 0 30%, rgb(255 255 255 / 0.6) 30% 55%, transparent 55% 62%, rgb(255 255 255 / 0.35) 62% 70%, transparent 70%);
+        transform: translateX(-180%) skewX(-18deg);
+        pointer-events: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    a:hover > .wordmark .wordmark-plate,
+    a:focus-visible > .wordmark .wordmark-plate {
+        rotate: -2deg;
+        translate: 0 -1px;
+    }
+
+    a:hover > .wordmark .wordmark-plate::before,
+    a:focus-visible > .wordmark .wordmark-plate::before {
+        animation: glint 1150ms var(--ease-out-expo) 1;
+    }
+}
+
+@layer components {
+    /*
+     * Hood tab: the black navbar dips into a rounded tab under the logo, and the
+     * painted marigold/rani rule curls down around it (clip keeps only the part
+     * from the navbar's rule downward).
+     */
+    .hood-tab {
+        position: relative;
+        isolation: isolate;
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+        /* Sit the logo in the middle of navbar + dipped tab, with room for the cap. */
+        padding-top: 14px;
+    }
+
+    .hood-tab::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0 -16px -14px -16px;
+        background: var(--color-ink);
+        border-radius: 0 0 20px 20px;
+        box-shadow: 0 0 0 3px var(--color-marigold), 0 0 0 7px var(--color-rani);
+        clip-path: inset(calc(100% - 21px) -12px -12px -12px);
+        pointer-events: none;
+    }
+
+    .wordmark-hat {
+        rotate: -14deg;
+        transform-origin: 70% 80%;
+        transition: rotate 480ms var(--ease-out-expo), translate 480ms var(--ease-out-expo);
+    }
+}
+
+@keyframes hat-drop {
+    0% { opacity: 0; translate: -6px -26px; rotate: -50deg; }
+    70% { opacity: 1; translate: 0 2px; rotate: -10deg; }
+    100% { opacity: 1; translate: 0 0; rotate: -14deg; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* backwards, not both: a held fill would override the hover position below. */
+    .js .wordmark-hat { animation: hat-drop 900ms var(--ease-out-expo) 250ms backwards; }
+}
+
+@layer components {
+    /*
+     * Hood tab (gentle): ::before is the black tab body with a straight bottom whose
+     * painted bands are offset shadows (3px marigold, then 4px rani); it covers the
+     * navbar rule underneath. The .hood-shoulder SVGs are long soft S-curves (two
+     * 20.7px arcs over 36px) carrying the navbar stripe down into that bottom edge.
+     */
+    .hood-tab::before {
+        inset: 0 -6px -14px -6px;
+        /* Clear inside the bar so the hood gradient shows behind the logo; ink only over the rule and the dip. */
+        background: linear-gradient(transparent calc(100% - 21px), var(--color-ink) 0);
+        border-radius: 0;
+        box-shadow: 0 3px 0 var(--color-marigold), 0 7px 0 var(--color-rani);
+        clip-path: none;
+    }
+
+    .hood-tab::after {
+        content: none;
+    }
+
+    .hood-shoulder {
+        position: absolute;
+        top: calc(100% - 8px);
+        width: 36.5px;
+        height: 30px;
+        pointer-events: none;
+    }
+
+    .hood-shoulder.is-left { left: -42px; }
+    .hood-shoulder.is-right { right: -42px; transform: scaleX(-1); }
+
+    /* The logo (and its falling cap) paints above the shoulders; view-transition-name gives it its own stacking context. */
+    .hood-tab > .wordmark { z-index: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /*
+     * Hover: the cap tips off the corner and falls, bouncing to rest below the plate.
+     * The tip starts first; the drop follows with gravity (ease-in) and two bounces
+     * (linear() easing). Leaving the logo uses the base transition, so it hops back on.
+     */
+    a:hover > .wordmark .wordmark-hat,
+    a:focus-visible > .wordmark .wordmark-hat {
+        translate: 10px 40px;
+        rotate: -48deg;
+        transition:
+            rotate 520ms cubic-bezier(0.5, 0, 0.75, 0),
+            translate 760ms linear(0, 0.063, 0.25 25%, 0.563, 1 50%, 0.9 57%, 0.86 62%, 0.9 67%, 1 75%, 0.975 81%, 1 87%, 1) 90ms;
+    }
+}
+
+/* Scroll progress along the navbar edge (path geometry set by app.js). */
+.hood-progress {
+    display: none;
+}
+
+@keyframes hazard-slide {
+    to { transform: translateX(18px); }
+}
+
+@keyframes hood-progress-draw {
+    to { stroke-dashoffset: 0; }
+}
+
+@supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .hood-progress {
+            display: block;
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 96px;
+            overflow: visible;
+            pointer-events: none;
+        }
+
+        /* Hazard tape along the navbar edge: black base, yellow stripes, revealed by the mask path. */
+        /* Same tape as before: diagonal 14px yellow/black stripes between 2px ink edges. */
+        .hood-progress-tape {
+            fill: none;
+            stroke: var(--color-ink);
+            stroke-width: 4;
+        }
+
+        .hood-progress-stripes {
+            fill: none;
+            stroke: url(#hood-hazard);
+            stroke-width: 2;
+        }
+
+        /* Stripes slide forward with the scroll (browser-driven, same timeline as the tape):
+           one 18px stripe pair per iteration, 120 iterations over the page, so they move
+           faster than the tape front. */
+        .hazard-slide {
+            animation: hazard-slide linear 120 both;
+            animation-timeline: scroll(root);
+        }
+
+        .hood-progress-path {
+            fill: none;
+            stroke: #ffffff;
+            stroke-width: 6;
+            stroke-linecap: butt;
+            stroke-dasharray: 1;
+            stroke-dashoffset: 1;
+            animation: hood-progress-draw linear both;
+            animation-timeline: scroll(root);
+        }
+    }
+}
+
+/* ---- F6 cart motion ------------------------------------------------------- */
+
+@keyframes row-leave {
+    to { opacity: 0; translate: 24px 0; }
+}
+
+@keyframes total-flash {
+    0% { background: rgb(247 197 49 / 0.7); }
+    100% { background: transparent; }
+}
+
+#fresh .plate [data-swap] { min-height: 2.5rem; }
+.cart-row.is-leaving { pointer-events: none; opacity: 0.45; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .cart-row.is-leaving { animation: row-leave 220ms var(--ease-out-expo) forwards; }
+    .cart-total.is-updated { border-radius: 0.4rem; animation: total-flash 900ms ease-out 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .pill-glint:hover::after,
+    .pill-glint:focus-visible::after {
+        animation: glint 1150ms var(--ease-out-expo) 1;
+    }
+}
+
+/* ---- Icons that turn and colour up (inspired by soft toggle buttons) ---- */
+
+@keyframes icon-arrive {
+    from { rotate: -135deg; scale: 0.4; opacity: 0; }
+    60% { scale: 1.15; opacity: 1; }
+    to { rotate: 0deg; scale: 1; }
+}
+
+/* Marigold paint sweeps across the rose button from left to right while the text darkens. */
+@keyframes colour-up {
+    from {
+        background-color: var(--color-rani);
+        background-image: linear-gradient(var(--color-marigold), var(--color-marigold));
+        background-repeat: no-repeat;
+        background-size: 0% 100%;
+        color: #ffffff;
+    }
+    to {
+        background-color: var(--color-rani);
+        background-image: linear-gradient(var(--color-marigold), var(--color-marigold));
+        background-repeat: no-repeat;
+        background-size: 100% 100%;
+        color: var(--color-ink);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Hover turns the icon a quarter turn (Remove ×, the navbar cart). */
+    .icon-turn svg { transition: rotate 320ms var(--ease-out-expo); }
+    .icon-turn:hover svg,
+    .icon-turn:focus-visible svg { rotate: 90deg; }
+
+    /* Just added: the button colours up from rose to marigold and the + turns into a check. */
+    /* backwards fill: once done, the normal marigold button (and its hover) takes over. */
+    .is-swapped .cart-added { animation: pop-open 220ms var(--ease-out-expo) both, colour-up 850ms cubic-bezier(0.45, 0, 0.25, 1) backwards; }
+    .is-swapped .cart-added svg { animation-duration: 700ms; animation-delay: 150ms; }
+    .is-swapped .cart-added svg { animation: icon-arrive 520ms var(--ease-out-expo) both; }
 }

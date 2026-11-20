@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\OrderStatus;
+use App\Exceptions\InvalidOrderTransition;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
+
+class Order extends Model
+{
+    use HasFactory;
+
+    /** Mirror the database defaults so new models are consistent before refresh. */
+    protected $attributes = ['status' => 'pending_payment', 'handover_attempts' => 0];
+
+    /** Status and handover fields change only through transitionTo() and services. */
+    protected $fillable = ['number', 'payment_id', 'buyer_id', 'seller_id', 'subtotal', 'commission_amount'];
+
+    protected $hidden = ['handover_code_hash'];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => OrderStatus::class,
+            'subtotal' => 'decimal:2',
+            'commission_amount' => 'decimal:2',
+            'handover_locked_at' => 'datetime',
+            'handed_over_at' => 'datetime',
+            'completed_at' => 'datetime',
+            'cancelled_at' => 'datetime',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        // F8: the first history row records the status the order was created in.
+        static::created(function (Order $order) {
+            $order->statusHistories()->create([
+                'from_status' => null,
+                'to_status' => $order->status,
+            ]);
+        });
+    }
+
+    // ---- Relationships ----------------------------------------------------
+
+    public function payment(): BelongsTo
+    {
+        return $this->belongsTo(Payment::class);
+    }
+
+    public function buyer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'buyer_id');
+    }
+
+    public function seller(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'seller_id');
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(OrderStatusHistory::class)->orderBy('created_at')->orderBy('id');
+    }
+
+    public function meetup(): HasOne
+    {
+        return $this->hasOne(Meetup::class);
+    }
+
+    // ---- Status rules (F8) ------------------------------------------------
+
+    /**
+     * Move the order to $to if the lifecycle allows it, stamp the matching
+     * timestamp and record a history row, all in one transaction.
+     *
+     * @throws InvalidOrderTransition
+     */
+    public function transitionTo(OrderStatus $to, ?User $by = null, ?string $note = null): void
+    {
+        $from = $this->status;
+
+        if (! $from->canTransitionTo($to)) {
+            throw InvalidOrderTransition::between($from, $to);
+        }
+
+        DB::transaction(function () use ($from, $to, $by, $note) {
+            $this->status = $to;
+
+            match ($to) {
+                OrderStatus::HandedOver => $this->handed_over_at = now(),
+                OrderStatus::Completed => $this->completed_at = now(),
+                OrderStatus::Cancelled => [$this->cancelled_at, $this->cancellation_reason] = [now(), $note],
+                default => null,
+            };
+
+            $this->save();
+
+            $this->statusHistories()->create([
+                'from_status' => $from,
+                'to_status' => $to,
+                'changed_by' => $by?->id,
+                'note' => $note,
+            ]);
+        });
+    }
+
+    public function isHandoverLocked(): bool
+    {
+        return $this->handover_locked_at !== null;
+    }
+}

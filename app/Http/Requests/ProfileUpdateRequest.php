@@ -24,6 +24,7 @@ class ProfileUpdateRequest extends FormRequest
                 'lowercase',
                 'email',
                 'max:255',
+                User::universityEmailRule(),
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
         ];

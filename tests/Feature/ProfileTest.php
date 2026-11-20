@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Payment;
 use App\Models\User;
 
 test('profile page is displayed', function () {
@@ -19,7 +20,7 @@ test('profile information can be updated', function () {
         ->actingAs($user)
         ->patch('/profile', [
             'name' => 'Test User',
-            'email' => 'test@example.com',
+            'email' => 'test@g.bracu.ac.bd',
         ]);
 
     $response
@@ -29,7 +30,7 @@ test('profile information can be updated', function () {
     $user->refresh();
 
     $this->assertSame('Test User', $user->name);
-    $this->assertSame('test@example.com', $user->email);
+    $this->assertSame('test@g.bracu.ac.bd', $user->email);
     $this->assertNull($user->email_verified_at);
 });
 
@@ -82,4 +83,29 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect('/profile');
 
     $this->assertNotNull($user->fresh());
+});
+
+test('email cannot be changed to a non-university address', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->from('/profile')
+        ->patch('/profile', ['name' => $user->name, 'email' => 'me@gmail.com'])
+        ->assertSessionHasErrors('email');
+
+    expect($user->fresh()->email)->not->toBe('me@gmail.com');
+});
+
+test('an account with payments is kept and the student is told why', function () {
+    $user = User::factory()->create();
+    Payment::factory()->create(['user_id' => $user->id]);
+
+    $this->actingAs($user)
+        ->from('/profile')
+        ->delete('/profile', ['password' => 'password'])
+        ->assertRedirect('/profile')
+        ->assertSessionHasErrorsIn('userDeletion', ['password' => "This account has payments or orders, so it can't be deleted."]);
+
+    $this->assertAuthenticated();
+    expect($user->fresh())->not->toBeNull();
 });

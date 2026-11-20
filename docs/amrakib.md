@@ -1,0 +1,749 @@
+# Development log: G.M. Araf Mahfuz Rakib (branch `amrakib`)
+
+This is my personal log of how I built my part of CampusTrade. It is written so that I can re-read it later and explain each step: what was built, why, which files, how a request moves through Laravel's MVC, which commands were run, what went wrong, and what to study.
+
+Facts come from `git log`, the commits and the files in the repository. Anything I could not verify from those is marked **assumption**. Commands in this log were run on my machine. No passwords, keys or `.env` values are recorded here.
+
+My SRS module: **Buying Flow**, which covers F6 Shopping Cart, F7 Checkout and Payment, F8 Order Tracking, F9 Offers and Negotiation, and F10 Meetup and Handover Code.
+
+## Contents
+
+1. [Repository start](#1-repository-start)
+2. [Laravel scaffold](#2-laravel-scaffold)
+3. [Database design (ERD)](#3-database-design-erd)
+4. [Migrations, models, factories, seeders and tests](#4-migrations-models-factories-seeders-and-tests)
+5. [Product context and design system](#5-product-context-and-design-system)
+6. [Landing page](#6-landing-page)
+7. [Publishing to GitHub](#7-publishing-to-github)
+8. [Team rules, ignore files and this log](#8-team-rules-ignore-files-and-this-log)
+9. [Animations and login/register redesign](#9-animations-and-loginregister-redesign)
+10. [Glossary](#glossary)
+
+---
+
+## 1. Repository start
+
+**Date / commits:** 2026-11-20, `9ef7f06` Initial commit, `19b60a1` Add SRS, `e127001` and `552ac8c` remove and ignore Zone.Identifier files.
+
+**What:** The GitHub repository was created with a README, a `.gitignore`, and the SRS (`docs/SRS.md`, the original `.docx`, and the MVC diagram `docs/media/image1.png`).
+
+**Why:** The SRS is the contract for the whole project; every later decision points back to it.
+
+**Problems:** `*Zone.Identifier` files are extra files Windows attaches to downloaded files. They were committed by accident, then deleted and ignored. (**Assumption:** the files came in when the SRS files were copied from a download or from WSL.)
+
+**Concepts to review:** `.gitignore` patterns; why you never commit OS or editor junk files.
+
+---
+
+## 2. Laravel scaffold
+
+**Date / commit:** 2026-11-20, `8bc1cdc`. Supports: the project setup every feature needs (SRS 4.1).
+
+> Note: SRS Section 5 lists "project setup, migrations, seed data" as **Arnab's** Sprint 1 task. Entries 2–4 were done on my branch before we noticed this, and the team should agree on how it is credited.
+
+**What was built**
+- A Laravel 12 application inside the existing repo, keeping `docs/` and `README.md`.
+- Laravel Breeze (Blade version, Pest tests): login, register, password reset, email verification, profile pages.
+- PostgreSQL connection (port 5433 on my machine), Tailwind CSS 4, daisyUI 5 and Alpine.js.
+- Tests run against a separate PostgreSQL database `campustrade_test`.
+
+**Why it was done this way**
+- `composer create-project` needs an empty folder, but the repo already had files. So the project was created in a temporary folder and copied in, leaving out `vendor/`, `.env` and the SQLite file.
+- **Tailwind 4 instead of 3.** Breeze installs Tailwind 3, but daisyUI 5 only works with Tailwind 4. In Tailwind 4 the "config" is a `@theme` block inside `resources/css/app.css`, not `tailwind.config.js`.
+- **Tests on PostgreSQL, not SQLite.** Later steps rely on PostgreSQL-only features (exclusion constraints, row locks), which SQLite cannot test.
+- Rejected: Docker/Sail (the team runs without Docker), and keeping Tailwind 3 (it would block daisyUI 5).
+
+**Files**
+- `composer.json`, `package.json`: PHP and JavaScript dependencies.
+- `app/Http/Controllers/Auth/*`, `resources/views/auth/*`: Breeze's login, register and related controllers and views.
+- `routes/web.php`, `routes/auth.php`: URL → controller mappings.
+- `resources/css/app.css`, `vite.config.js`: Tailwind 4 + daisyUI through the Vite plugin.
+- `phpunit.xml`: tests use `DB_CONNECTION=pgsql`, `DB_DATABASE=campustrade_test`.
+- `.env.example`: every setting with an empty password; `.env` (git-ignored) holds the real values.
+- `README.md`: setup steps for teammates.
+
+**Commands**
+```
+composer create-project laravel/laravel:^12.0 <temp folder>
+composer install
+composer require laravel/breeze --dev
+php artisan breeze:install blade --pest
+npm uninstall tailwindcss autoprefixer postcss
+npm install -D tailwindcss@^4 daisyui@^5
+php artisan key:generate
+php artisan migrate
+php artisan test          # 25 Breeze tests passed
+npm run build
+php artisan serve         # /, /login, /register returned 200
+```
+
+**Problems and fixes**
+- The database `campustrade` did not exist on the server, so it was created, along with `campustrade_test`.
+- `php` was not on the Git Bash PATH (it comes from Laravel Herd), so PHP commands were run in PowerShell.
+
+**Concepts to review:** what `composer` and `npm` each install; `.env` vs `.env.example`; `php artisan`; Vite; Breeze; why tests use a separate database.
+
+---
+
+## 3. Database design (ERD)
+
+**Date / commits:** 2026-11-20, `4619800` (ERD proposal), `5ffe49c` (sync with implemented columns). Supports: F1–F20.
+
+**What:** `docs/ERD.md` has Mermaid diagrams of every table and relationship, a table-to-feature map, and the PostgreSQL rules for F7 and F11.
+
+**Why / key decisions**
+- The SRS lists 23 entities. Four were missing and were added:
+  - `order_status_histories` (F8 needs every status change time-stamped)
+  - `admin_actions` (F19 audit log)
+  - `wallet_transactions` (F20 needs a ledger, not only a balance)
+  - `listing_views` (F5 needs viewing history)
+- **One checkout = one payment + one order per seller.** Meetups, handover codes, reviews and wallet credits all belong to a single seller, so a multi-seller cart must split into one order per seller.
+- **`pending_payment` order state.** The SRS lifecycle starts at Placed, but an order must exist while SSLCommerz is processing the payment.
+- Approved defaults (ERD section 8):
+  - an order completes when the buyer confirms, or automatically 24 h after handover
+  - rentals and services are paid through SSLCommerz
+  - rental deposits are refunded to the renter's wallet
+  - the trust score is a Bayesian average
+  - listings are single-unit
+  - rental dates count both the first and last day
+  - coupons apply to the whole checkout
+  - commission is 5 % (config)
+
+**Files:** `docs/ERD.md`.
+
+**Concepts to review:** primary key, foreign key, one-to-many vs one-to-one, polymorphic relationships, why a ledger table beats a single balance column.
+
+---
+
+## 4. Migrations, models, factories, seeders and tests
+
+**Date / commits:** 2026-11-20:
+- `cd310b6`: schema
+- `80ec122`: models
+- `115604d`: factories, seeders, tests
+
+Supports: all features at the data level. The parts directly in my module:
+- `cart_items` (F6)
+- `payments` and `Listing::lockForCheckout` (F7)
+- `orders` and `Order::transitionTo` (F8)
+- `offers` (F9)
+- `meetups` and the handover-code columns (F10)
+
+**What was built**
+- **4 migrations** (one per module) creating 23 tables, plus columns added to the default `users` table.
+- **19 enums** in `app/Enums` (e.g. `OrderStatus`, `ListingStatus`), each a fixed list of allowed values.
+- **26 Eloquent models** in `app/Models` with relationships and status rules.
+- **Factories** for every model, plus `CategorySeeder` and `DemoSeeder` (13 users, 24 listings, orders, a rental, offers, a chat, reports, coupons).
+- **Tests:** `tests/Feature/Database/*` (constraints, order lifecycle, rental overlap) and `tests/Concurrency/CheckoutLockTest.php`.
+- `config/campustrade.php`: the business numbers (commission, 15-minute hold, 30-day expiry, 48-hour offers, 5 handover attempts).
+
+**Why / key decisions**
+- **F11 no double-booking is enforced by PostgreSQL itself.** A generated `period daterange` column plus `EXCLUDE USING gist (listing_id WITH =, period WITH &&) WHERE (status <> 'cancelled')`. Even two requests at the same moment cannot both succeed. Needs the `btree_gist` extension.
+- **F7 no double-selling uses row locking.** `Listing::lockForCheckout($ids)` runs `SELECT ... FOR UPDATE` in id order inside a transaction. A second buyer waits, then sees the item as reserved. Ordering by id prevents deadlocks.
+- **F8 lifecycle rules live in the model.** `OrderStatus::allowedTransitions()` lists the legal moves, and `Order::transitionTo()` refuses anything else (`InvalidOrderTransition`) and writes a history row.
+- **CHECK constraints** as a safety net:
+  - money is never negative
+  - a wallet balance never goes below 0
+  - a listing has at most 5 images
+  - ratings are 1–5
+  - a buyer is never also the seller
+- **Partial unique indexes:**
+  - one open offer per buyer per listing
+  - one booking per service slot per date
+- **Append-only audit log:** a trigger rejects UPDATE and DELETE on `admin_actions`.
+- **Security:** `role`, `trust_score` and the suspension fields are not mass-assignable, so a form cannot make someone an admin.
+- Rejected: native PostgreSQL ENUM types (hard to change later); checking overlaps only in PHP (race conditions).
+
+**Files (one line each)**
+- `database/migrations/2026_11_20_100001_create_listing_tables.php`: categories, listings (with full-text `search_vector`), images, wanted requests, views.
+- `.../100002_create_buying_tables.php`: cart_items, coupons, payments, offers, orders, order_items, order_status_histories, meetups. **(My module.)**
+- `.../100003_create_rental_and_service_tables.php`: rentals (exclusion constraint), service slots and bookings, wishlists.
+- `.../100004_create_trust_and_payout_tables.php`: conversations, messages, notifications, reviews, reports, admin_actions, wallets, wallet_transactions, payout_requests.
+- `app/Models/Order.php`: `transitionTo()`, history on create. **(My module, F8.)**
+- `app/Models/Listing.php`: `scopeActive`, `scopeSearch`, `hasActiveOrder`, `lockForCheckout`.
+- `app/Models/Rental.php`: inclusive day count, overlap-violation detection.
+- `app/Models/User.php`: roles, suspension, `recalculateTrustScore()`.
+- `app/Exceptions/InvalidOrderTransition.php`: the error for an illegal status change.
+- `app/Providers/AppServiceProvider.php`: morph map (`'order'` instead of a class name) and strict models in development.
+- `database/factories/*`, `database/seeders/*`: fake and demo data.
+
+**Commands**
+```
+php artisan migrate:fresh --seed     # rebuild every table and load demo data
+php artisan migrate:rollback         # proves the down() methods work
+php artisan test                     # 56 tests passed at this stage
+php artisan test --testsuite=Concurrency
+vendor/bin/pint                      # code formatter
+```
+
+**Problems and fixes**
+- **Function already exists on re-run.** `migrate:fresh` drops tables but not functions, so the trigger function now uses `CREATE OR REPLACE`.
+- **Factory overrides arrived too late.** A factory state read `listing_id` before `create([...])` overrides were applied, so a Factory object was passed into a query. Fix: make state values lazy closures.
+- **Date and time glued together.** Concatenating a date object with a time string gave an invalid value. Fix: `Carbon::parse($date)->setTimeFromTimeString($time)`.
+- **Wrong error for end before start.** The generated `daterange` raised its own error before the CHECK could report the problem. Fix: `CASE WHEN end_date >= start_date THEN daterange(...) END`.
+- **Dates one day off.** The app was in UTC, so rental dates came out a day early. Fix: `APP_TIMEZONE=Asia/Dhaka`.
+- **Rows invisible to the second session.** The lock test needs data committed for real, because a second database session cannot see rows inside RefreshDatabase's rolled-back transaction. It lives in its own `Concurrency` suite and cleans up after itself.
+
+**Concepts to review:** migrations (`up`/`down`); Eloquent relationships (`belongsTo`, `hasMany`, `morphTo`); enums and casts; mass assignment and `$fillable`; factories vs seeders; transactions; `SELECT ... FOR UPDATE`; exclusion constraints and GiST; partial indexes; triggers; Pest tests.
+
+---
+
+## 5. Product context and design system
+
+**Date / commits:** 2026-11-20, `6d0a5a3` (PRODUCT.md, DESIGN.md, docs/DESIGN.md) and `efa9659` (tokens, font, components). Supports: the UI of every feature (SRS 3.3, NFR-4).
+
+**What was built**
+- `PRODUCT.md`: users, purpose, positioning and brand rules:
+  - students from any university
+  - university-neutral pages
+  - no invented user counts or reviews
+  - guests may browse, an account is needed to act
+- **Design direction "Rickshaw Enamel"**, chosen from options on a decision page. Every listing is a hand-painted enamel tin plate:
+  - one font, Bricolage Grotesque (self-hosted in `resources/fonts`)
+  - palette: ink, tin, bottle green, rani pink, marigold, cobalt
+  - radius: 0.875rem plates, 0.625rem controls
+  - Tailwind's 4px spacing steps
+- Shared components:
+  - `.plate`, `.btn-paint` (inverts when pressed; disabled is hatched)
+  - `.chip`, `.ornament-band`, `.tape` (reserved), `.stamp` (handed over), `.sign-paint` (painted titles)
+  - Blade components `<x-listing-plate>`, `<x-icon>`, `<x-wordmark>`
+  - layout `<x-site-layout>`
+
+**Why**
+- The brief asked for a distinctive, polished UI rather than a template. I picked the direction from candidates drawn from students' own world, to avoid the default "white page with blue buttons".
+- States are shown by **pattern, not just colour** (tape, hatching, stamp), so they stay readable on low-end phones and for colour-blind users.
+- Light theme only, because it is used on phones outdoors and in bright classrooms.
+
+**Files**
+- `resources/css/app.css`: `@theme` tokens, daisyUI `campustrade` theme, world components.
+- `resources/js/app.js`: Alpine component `handoverDemo`.
+- `app/View/Components/SiteLayout.php` and `resources/views/layouts/site.blade.php`: public layout (nav, mobile menu, footer).
+- `resources/views/components/*.blade.php`: listing plate, icons, wordmark.
+- `DESIGN.md` (full system), `docs/DESIGN.md` (short team summary).
+
+**Concepts to review:** Tailwind 4 `@theme`; daisyUI themes; Blade components (anonymous vs class-based); `@props`; slots; Alpine `x-data`, `x-show`, `@click`.
+
+---
+
+## 6. Landing page
+
+**Date / commits:** 2026-11-20, `4befe0e` (page) and `8491a47` (seeded images, demo data cleanup). Supports: entry point for everyone. It previews F6 (cart), F7 (15-minute reservation), F10 (handover code), F11 (booked dates) and F13 (slots). Its simple search overlaps Arnab's F2.
+
+**What was built**
+- **Opening screen:** a working search (keyword + category) over real listings.
+- **Hero demo:** the newest listing plays Available → Reserved 15:00 → handover code → "Handed over" stamp once, and every step is also a button.
+- **Fresh on campus:** real listings with category chips, pagination and empty states.
+- **Three ways to trade:**
+  - real rental booked dates
+  - real tutoring slots
+  - a cart preview
+- **Safer than a group chat:** shown as tape, a code plate, a notice plate and a stamp.
+- Seeded listings got painted placeholder images, one drawn object per listing.
+
+**How a request flows through MVC**
+1. The browser sends `GET /?q=calculator&category=electronics`.
+2. `routes/web.php` maps `/` to `LandingController` (single-action controller, named route `home`).
+3. Laravel builds `LandingSearchRequest` (a Form Request) and validates `q` (max 100 chars) and `category` (must exist). On failure it redirects to the clean home page with an error, never back to the same bad URL, which avoids a redirect loop.
+4. The controller asks the **model** for data:
+   - `Listing::active()->with([...])->search($terms)->paginate(8)`
+   - the newest sale listing for the demo
+   - a rent listing with upcoming bookings
+   - a service listing with this week's slots
+
+   `with([...])` eager-loads relations to avoid the N+1 query problem.
+5. It returns `view('landing', [...])`. The **Blade view** only displays the data, using `<x-site-layout>` and `<x-listing-plate>`.
+6. The HTML reaches the browser. Alpine.js runs the demo animation; it needs no server calls.
+
+**Files**
+- `app/Http/Controllers/LandingController.php`: gathers listings and examples for the page.
+- `app/Http/Requests/LandingSearchRequest.php`: validates the search; `terms()` and `category()` helpers.
+- `routes/web.php`: `Route::get('/', LandingController::class)->name('home')`.
+- `resources/views/landing.blade.php`: the page.
+- `resources/views/welcome.blade.php`: deleted (the old Breeze page).
+- `tests/Feature/LandingPageTest.php`: 6 tests (search, category filter, empty states, bad category, signed-in greeting).
+- `database/seeders/DemoSeeder.php`: painted SVG placeholders; `database/factories/UserFactory.php`: plain first and last names.
+
+**Commands**
+```
+npm run build
+php artisan serve                    # open http://127.0.0.1:8000
+php artisan test --filter=LandingPage
+php artisan migrate:fresh --seed     # regenerates the placeholder images
+php artisan storage:link             # serves storage/app/public at /storage
+```
+
+**Problems and fixes**
+- **Fixes from the design review** ("fix", then "ship" after the fixes):
+  - headings changed to painted caps
+  - pictures matched to each listing (a mouse had been drawn as a calculator)
+  - an honest caption ("The timer and code are a demonstration")
+  - a full painted frame around the hero on large screens
+  - prices aligned across each row
+  - a two-column board on phones
+- **University name in seed data.** A seeded title named a real university ("BRAC University hoodie"), which broke the university-neutral rule. Renamed.
+- **Fake names with titles.** Faker added prefixes ("Miss", "Prof.") to fake names, and the plate shows only the first word. Fixed with `firstName() . ' ' . lastName()`.
+- **Garbled file encoding.** PowerShell 5.1 re-saved `app.js` with a byte-order mark and garbled characters. Fixed, and files are now edited with tools that keep UTF-8 intact.
+
+**Concepts to review:** routes and named routes; single-action controllers (`__invoke`); Form Requests (`rules`, `messages`, `$redirectRoute`); query scopes; eager loading and N+1; pagination (`withQueryString`); Blade `@foreach`, `@if`, `@guest`; feature tests (`$this->get('/')->assertSee(...)`).
+
+---
+
+## 7. Publishing to GitHub
+
+**Date:** 2026-11-20. No new commit. `amrakib` and `main` both point to `8491a47`.
+
+**What:** The `amrakib` branch was pushed to GitHub, then `main` was fast-forwarded to it and pushed.
+
+**Why:** Faculty can see the work on `main` and the `amrakib` branch.
+
+**Checks done first:**
+- `git fetch` showed GitHub `main` had no new commits, so a fast-forward was safe.
+- `.env` and the database password are in no commit.
+
+**Commands**
+```
+git fetch origin
+git push -u origin amrakib
+git checkout main
+git merge --ff-only amrakib
+git push origin main
+git checkout amrakib
+```
+
+**Concepts to review:** branches; fast-forward merge vs merge commit; pull requests (a visible merge record for faculty, an option for next time); `git push -u`.
+
+---
+
+## 8. Team rules, ignore files and this log
+
+**Date / commits:** 2026-11-20:
+- `d2e6d6c`: `CONTRIBUTING.md`
+- the commit that added this file
+
+**What**
+- `CONTRIBUTING.md`: shared, tool-neutral rules for all teammates (stack, MVC structure, security, transactions, UI, workflow).
+- `docs/amrakib.md`: this log. I update it after every feature.
+
+**Concepts to review:** `.gitignore` in subfolders; why per-machine files should not be committed.
+
+---
+
+## 9. Animations and login/register redesign
+
+**Date / commit:** 2026-11-20, "Add motion and redesign login and register pages". Supports: UI polish (NFR-4); shows F7 and F10 in motion.
+
+**What was built**
+- **Landing motion:**
+  - the headline is painted on (a clip-path wipe), then its letter shade drops in
+  - the text and search rise in one after another
+  - the demo plate swings in like a tin sign being hung
+- **Demo motion:**
+  - a sliding ink marker between the four steps
+  - the tape wipes across, the code plate lifts, the stamp lands
+- **Scroll motion:** listing plates flip up like signs, and the safety objects act out their job once.
+- **Login and register redesigned:**
+  - a framed green panel (tape, code, stamp) beside a white form plate with a painted heading
+  - a show/hide password toggle (`<x-password-input>`) and an animated focus ring
+  - an error nudge and a "Logging in…" state
+- **Shared form components restyled.** The forgot, reset, verify and confirm pages got headings.
+- **Page transitions:** View Transitions morph the form plate between login and register (Chrome and Edge).
+
+**Why**
+- The pages lacked animation and the login page looked bland.
+- The motion follows the design world (painted, hung, taped, lifted, stamped) rather than generic fades.
+- Rules followed:
+  - hover never moves an element
+  - content stays visible if JavaScript fails (hidden start states need the `.js` class on `<html>`)
+  - `prefers-reduced-motion` removes the movement but keeps the state changes
+
+**Files**
+- `resources/css/app.css`: the Motion section at the end.
+- `resources/js/app.js`: `revealOnScroll()`.
+- `resources/views/layouts/guest.blade.php` and `app/View/Components/GuestLayout.php` (`title` prop; `heading` and `intro` slots).
+- `resources/views/auth/*.blade.php`.
+- `resources/views/components/password-input.blade.php` (new) and the restyled form components.
+
+**How it flows (MVC):** unchanged. Breeze's `AuthenticatedSessionController` and `RegisteredUserController` still handle login and register. Only the views changed, so the Breeze tests still pass (62 passed).
+
+**Commands:** `npm run build`, `php artisan test`, `vendor/bin/pint`, and the design tool's `motion-capture` (frames of each animation, normal and reduced motion).
+
+**Problems**
+- **The capture tool can't record everything.** It cannot capture page-load animations or page-to-page transitions.
+- **The demo was off-screen in the capture.** At its 1000px viewport the demo is below the fold, so it scrolls with ArrowDown first.
+- **The stamp text wrapped.** Fixed with `white-space: nowrap`.
+- **The motion review didn't finish.** It needs rerunning.
+
+**Next task:** an artistic illustrated background for the login and register pages, based on a reference image: thin line-art campus objects (towers, columns, books, bicycles, microscopes, tea cups, handshakes, market stalls) in muted pink, green and yellow on the tin ground.
+
+**Concepts to review:** `@keyframes` and `animation`; `clip-path`; transform vs layout properties; `prefers-reduced-motion`; IntersectionObserver; View Transitions; Alpine `:class`, `:style`, `@submit`; Blade component slots and props.
+
+---
+
+## 10. Illustrated auth background, scroll motion and button delight
+
+**Date / commit:** 2026-11-20, "Add illustrated auth background, scroll motion and painted controls".
+
+**What was built**
+- **`<x-campus-doodles>`:** hand-drawn SVG line art behind the login and register pages, in muted palette colours, based on my reference image:
+  - towers, columns, books, bicycles
+  - microscopes, tea cups, handshakes, market stalls
+
+  Each object draws itself once on load (stroke-dashoffset animation, `pathLength="1"`).
+- **Scroll-linked motion on the landing page** (CSS scroll-driven animations, Chrome and Edge only; other browsers keep the IntersectionObserver reveals):
+  - a hazard-tape progress bar under the nav
+  - section headings painted on as you scroll
+  - ornament bands that roll sideways
+  - the hero receding as you leave it
+  - the Buy, Rent and Book demos rising in sequence
+- **Painted controls:**
+  - buttons and chips get a sign-painter's highlight glint on hover, and button arrows nudge forward
+  - buttons sink slightly when pressed
+  - text links get a marigold brush-stroke underline that draws in
+  - listing plates roll their ornament strip on hover
+
+**Why:** I found plain colour or position changes and basic scrolling too plain. Each effect uses the design world's materials (paint, enamel, tape) rather than generic effects.
+
+**Files**
+- `resources/css/app.css`: the "Delight" and "Scroll-linked motion" sections.
+- `resources/views/components/campus-doodles.blade.php` (new).
+- `resources/views/layouts/guest.blade.php`, `layouts/site.blade.php`, `landing.blade.php`, `auth/login.blade.php`, `auth/register.blade.php`.
+
+**Problems:** the motion reviewer hit the usage limit again, so the motion has no independent verdict yet.
+
+**Concepts to review:** CSS scroll-driven animations (`animation-timeline: scroll()` / `view()`, `animation-range`); `@supports`; SVG `pathLength` and `stroke-dashoffset`; CSS pseudo-elements (`::before`).
+
+---
+
+## 11. Category picker, in-place filtering, bold navbar, livelier buttons
+
+**Date / commit:** 2026-11-20, "Filter listings in place, painted category picker, bold navbar". Committed locally; **not pushed until I test and approve** (new rule).
+
+**User feedback:**
+- the native category menu looked bad
+- choosing a category reloaded the whole page
+- the navbar looked muted
+- the button animation was too fast; colour change and a pop-up are welcome
+
+**What was built**
+- **`<x-category-select>`:** a painted dropdown (Alpine listbox) with arrow keys, Enter and Esc. Picking a category applies it straight away.
+- **In-place filtering.** Chips, search, pagination and "Clear" load only the listings board, with no full reload:
+  - JavaScript `fetch`es the same URL with the header `X-Fragment: fresh`
+  - `LandingController` then returns only `partials/landing-fresh.blade.php`
+  - the new HTML replaces the old board with a View Transition
+  - the URL updates with `history.pushState`, so Back works (`popstate`)
+  - any error falls back to a normal page load
+- **Navbar:** lamp-black with a painted pink and yellow rule underneath.
+- **Buttons:** a slower glint (1.15 s), plus a colour change, a 3px lift and a deeper shadow on hover; they press down on click. Chips turn marigold and lift on hover.
+
+**How it flows (MVC)**
+1. A chip is clicked, and `app.js` intercepts it.
+2. `GET /?category=electronics` is sent with the `X-Fragment` header.
+3. The route goes to `LandingController`, and `LandingSearchRequest` validates the input.
+4. The model query runs (`Listing::active()->...->paginate()`).
+5. The controller returns only the partial view, which is the "View" for that request.
+6. The browser swaps that piece of the page.
+
+The server still renders all the HTML (pure MVC, no SPA framework).
+
+**Problems and fixes**
+- **A blank strip appeared above the navbar.** The new button CSS was written outside Tailwind's `@layer`, so it overrode `sr-only` on the hidden "Skip to content" link, which then took up 44px. Fixed by moving the rules into `@layer components`. Lesson: rules outside a layer beat every layered rule, including utilities.
+- **Motion capture couldn't run** on the landing page any more, because scroll-linked animations never "rest". Screenshots were used instead.
+
+**Test:** `tests/Feature/LandingPageTest.php` gained a fragment test (63 tests pass).
+
+**Follow-up fixes after I tested:**
+- **Lifted chips were cut off at the top.** The scrolling chip row clips its content, so it now has vertical padding.
+- **The dropdown appeared under the text below it.** Entrance animations give each element its own stacking context, so the search form now has `relative z-20`.
+- **The demo step buttons had no hover animation.** They now grow a tin pill behind the label (`.step-btn::before`, scale 0.55 to 1), lift 1px, and press to 94%.
+
+**Deferred to a teammate:** sorting (newest, price low→high, price high→low) belongs to **F2 Search, Filter and Sort (Arnab, Sprint 2)** and was left for his browse page, to avoid another overlap.
+
+**Listings per page (added later, my choice):**
+- **What:** a "Show 8 / 16 / 24" control beside the listing count. It loads in place like the chips and keeps the search and category.
+- **Validation:** `LandingSearchRequest::PER_PAGE_OPTIONS` and the rule `in:8,16,24` mean only those values are accepted. Anything else redirects with an error, so nobody can request 500 rows.
+- **Where it's used:** the controller passes `$request->perPage()` to `paginate()`, and every board link carries `per_page` (left out when it's the default 8).
+- **Tests:** 2 new (65 total).
+
+**Concepts to review:** `fetch` and request headers; `history.pushState` / `popstate`; partial views; the `Vary` header; CSS cascade layers (`@layer`); ARIA listbox pattern.
+
+---
+
+## 12. Logo, navbar tab and curving scroll line
+
+**Date / commits:** 2026-11-20, `38f35bf` … `ec53b40` (local; pushed only after I test and approve).
+
+**What was built**
+- **Logo:** the riveted "Campus | Trade" plate with a painted graduation cap on its corner, inspired by a reference image I supplied (its stacked text style was not copied).
+  - The cap drops onto the sign when the page loads.
+  - On hover the cap tilts left and slides down, the plate tilts, and a glint sweeps across it.
+- **Navbar:** lamp-black, with a painted rule (3px marigold over 4px rani). Under the logo it dips into a tab, and the rule bends down around the tab in soft S-curves.
+- **Scroll-progress line:** a yellow line that follows the navbar edge and its curves, filling as you scroll.
+
+**How the curve works**
+- **Tab body:** `.hood-tab::before` is a black box with a straight bottom. Its painted bands are offset box-shadows.
+- **The bends:** two `.hood-shoulder` SVGs, each drawn with two circular arcs (radius 20.68px over 36px, a 21px drop).
+- **Why arcs:** the colour bands are parallel copies (offsets) of the curve, and an offset of a circular arc is another circular arc. So yellow and pink stay parallel the whole way round.
+- **The progress line:** an SVG path built in `app.js` (`layoutHoodProgress()`) from the logo tab's measured position, rebuilt on resize. It fills with `stroke-dashoffset` driven by `animation-timeline: scroll(root)`.
+
+**Problems and fixes**
+- **The first bends were too tight.** The tab's corner radius made its sides start curving before the shoulder joined them, leaving a dark wedge. The gentle S-curve design replaced it.
+- **A 1px yellow sliver showed inside the tab.** The tab fill now covers the navbar rule completely.
+- **A stray yellow line on phones.** A patterned band under the navbar swallowed the rule's pink half; the band was removed.
+- **The curve was cut off at the left edge on phones.** The navbar got more left padding.
+- **Files changed outside the edits.** Mid-task, part of the tab CSS and the shoulder SVGs were changed outside my edits (not explained). The section was rebuilt as one consistent block.
+
+**Concepts to review:** SVG arcs (`A rx ry rotation large-arc sweep x y`); offset curves; `getBoundingClientRect`; `ResizeObserver`; CSS `box-shadow` offsets; `pathLength` with `stroke-dasharray`.
+
+---
+
+## 13. F6 Shopping Cart (my Sprint 1 feature)
+
+**Date / commits:** 2026-11-20, `ff143cf` (service), `583e402` (controller), `29a1425` (UI), plus this log. Design: `docs/design/f6-shopping-cart.md`. Supports **F6** (SRS FR-6) and prepares **F7** checkout.
+
+**What was built**
+- **Adding items:** students add sale items to a cart from the landing board, and remove them on `/cart`.
+- **Refusals,** each with a clear message:
+  - their own item
+  - a sold or reserved item
+  - a rent or service listing
+  - a suspended student
+
+  Adding the same item twice keeps one copy.
+- **The cart page:**
+  - items grouped by seller, because F7 makes one order and one meetup per seller
+  - a subtotal per seller, and a total recalculated on the server after every change
+  - items that sell while in the cart stay listed with hazard tape and are left out of the total
+- **Navbar:** a cart icon with a live count, on desktop and phones.
+- **No page reloads:** adding and removing update in place; the forms still work without JavaScript.
+
+**Why it is built this way**
+- **The rules live in one service class** (`CartService`), so the controller stays thin (SRS 4.2) and F7 can reuse them.
+- **Money is in whole poisha** (Tk × 100) as integers, so totals are exact. Floating-point money can be off by fractions.
+- **In-place updates use server-rendered HTML fragments** (the `X-Fragment: cart` header), the same idea as the landing filters. The server stays the only place totals are calculated, which is pure MVC. Rejected: a JSON API with totals in JavaScript (logic in two places), and full page reloads.
+
+**How a click flows through MVC**
+1. "Add to cart" submits a form to `POST /cart` with `listing_id`. JavaScript sends it with the header `X-Fragment: cart`.
+2. The route is `cart.store`, behind the `auth` middleware, so guests go to login.
+3. `AddToCartRequest` checks that `listing_id` exists.
+4. `CartController@store` calls `CartService::add()`, which checks the rules. If one fails it throws `CartRefusal`, and the controller turns that into a 422 response with the message, or a normal validation error without JavaScript.
+5. The **Model** `CartItem` row is created through `$user->cartItems()`.
+6. The **View** `cart/partials/added.blade.php` returns the new button and the new count. JavaScript replaces the matching elements by id.
+
+   Removing works the same way: `DELETE /cart/{cartItem}`, checked by **Policy** `CartItemPolicy::delete` (only the owner), returning the recalculated cart board.
+
+**Files**
+- `app/Services/CartService.php`: the add, remove, count and summary rules.
+- `app/Services/CartSummary.php`: the grouped totals, plus `money()` formatting.
+- `app/Exceptions/CartRefusal.php`: the refusal messages.
+- `app/Http/Controllers/CartController.php`: index, store and destroy, with full-page and fragment answers.
+- `app/Http/Requests/AddToCartRequest.php`: input validation.
+- `app/Policies/CartItemPolicy.php`: only you can remove your own items.
+- `app/Models/CartItem.php`: `isAvailable()`.
+- `app/Providers/AppServiceProvider.php`: a view composer that gives the navbar its cart count.
+- `resources/views/components/add-to-cart.blade.php`: the button and its states.
+- `resources/views/cart/*`: the page, the board, and the count and response fragments.
+- `resources/js/app.js`: the in-place submit and the swap by id.
+- `resources/css/app.css`: row slide-out, total highlight, badge pop.
+- `routes/web.php`: the three cart routes.
+- Tests in `tests/Feature/Cart/`: 23 cart tests (90 in the whole suite).
+
+**Commands:** `php artisan test --filter=Cart`, `php artisan test`, `npm run build`, `vendor/bin/pint`.
+
+**Problems and fixes**
+- **Test users were missing a column.** Strict models refused to read the `suspended_at` column on users made by the factory, inside requests. The factory now sets it to null.
+- **The count included sold-out sellers.** "3 items from 4 sellers" counted a seller whose only item had sold. A test was written first, then the count fixed.
+- **The cart was too wide on phones.** Long titles widened the cart past the screen; fixed with `minmax(0,1fr)` and two-line titles.
+- **Apostrophes are escaped.** Blade turns `'` into an HTML entity, so the test compares escaped text.
+
+**Concepts to review:** service classes; custom exceptions; Form Requests vs business rules; Policies and `Gate::authorize`; view composers; Blade components with props; `fetch` with `FormData` and `_method=DELETE`; integer money; testing with `actingAs` and `withHeader`.
+
+**Independent review and fixes (commit `e0e0439`).** A fresh code review found no critical problems and four important ones, all fixed:
+- **Out-of-order responses:** cart requests now run one at a time, so a stale total can't appear.
+- **Redirects and failures:** the browser follows redirects and reloads on an expired session. A failed input check on an in-place request returns a 422 fragment instead of a full page, and removing an already-removed item counts as done.
+- **Keyboard and screen readers:** focus stays on the new button or the next Remove button, and a polite live region announces adds and removals.
+- **Navbar count:** the cart link's name includes the count for screen readers.
+
+That brings the suite to 94 tests.
+
+**Deferred minors:**
+- the float step in the poisha conversion
+- the price conversion repeated in the view
+- an unused category lookup
+- reserved items worded as "no longer available"
+- non-focusable sold and reserved labels
+- a few extra refusal and concurrency tests
+- the no-JavaScript refusal message appearing in the hero
+
+**Next:** I will test F6, then the project moves to a new GitHub repository.
+
+---
+
+## 14. Calmer colours and a gradient navbar
+
+**What:** the bright bottle-green, rani pink and cobalt were replaced with calmer colours. Marigold yellow stays as the accent. The navbar now has a gradient.
+
+| Token | Before | After |
+|---|---|---|
+| `field` (hero and closing band) | bottle green `#0b6e4f` | graphite `#24272c` |
+| `rani` (primary buttons, ornament) | `#d3105a` | muted rose `#b9475f` (hover `#963a4e`) |
+| `cobalt` (links, focus) | `#1a3fa0` | slate blue `#3b5a8f` |
+| `tin` (page ground) | green-grey `#edf0ec` | warm off-white `#f6f5f1` |
+| `marigold` | `#f7c531` | unchanged |
+
+**Why:** I found the green "too funky" and wanted a simpler look. A palette generator suggested "bottle ink and yellow" (off-white ground, yellow accent) for a shop. The token values follow that idea.
+
+**Files:**
+- `resources/css/app.css` (tokens, daisyUI theme, hood gradient, tab, ornament data-URIs)
+- `resources/views/layouts/site.blade.php` and `guest.blade.php` (shoulder SVG colours, `theme-color`)
+- `resources/views/components/wordmark.blade.php` (logo colours)
+- `database/seeders/DemoSeeder.php` (listing picture colours; Electronics now uses a sand ground so it stands out on the graphite hero)
+- `DESIGN.md` and `docs/DESIGN.md`
+
+**How it works (MVC):** view layer only. Almost every colour is a CSS variable in `@theme`, so changing one value recolours every page. Colours hard-coded inside SVGs (the logo, tab shoulders, ornament tiles) had to be changed by hand.
+
+**Navbar gradient:** `.hood` stacks two backgrounds: a vertical graphite-to-ink `linear-gradient`, and a faint marigold `radial-gradient` glow in the top-right corner. The bottom edge stays pure ink, so the dipped logo tab and its curved shoulders still join without a seam. The tab body (`.hood-tab::before`) is now transparent inside the bar and ink only below it, so the gradient shows behind the logo.
+
+**Commands:** `npm run build`, `php artisan test` (94 passing), `vendor/bin/pint --test`.
+
+**Problems:**
+- **Interrupted live-mode script.** An interrupted design-preview tool had left a `<script src="localhost:8400/live.js">` tag in both layouts. The layouts were restored from git.
+- **Demo pictures kept the old green.** They are SVG files saved in `storage/` when the database is seeded. They were recoloured in place, so no database reset was needed. The seeder now uses the new colours too.
+
+**Dark mode (decision):** not now. The design is built on ink outlines and ink shadows (borders, sign-paint headings, the tab). A dark mode would need every ink use split into "outline" and "text" tokens, and every page checked twice. It is also not in the SRS. Revisit after Sprint 4 if there is time.
+
+**Concepts to review:** CSS custom properties (design tokens); layered backgrounds (`radial-gradient` over `linear-gradient`); colour contrast (WCAG AA 4.5:1 for text; muted rose with white text is about 5:1).
+
+**Follow-up (review pass):** on short pages like the cart, the footer stopped halfway up the screen. `<body>` is now a flex column and `<main>` grows (`flex-1`), so the footer sits at the bottom. The flash message box got `w-full`, because in a flex column `mx-auto` would otherwise shrink it to its text. A suspected faded "Reserved" tape on the login panel was only a screenshot taken mid-animation; it is fine.
+
+**Falling cap (hover):** hovering the logo now makes the cap tip off its corner and fall, bouncing to rest below the plate. It uses CSS transitions rather than a keyframe animation, so leaving the logo makes it hop back on smoothly instead of snapping. The bounce is the `linear()` easing function; browsers without it use the plain transition. Two fixes were needed:
+- The load-in animation used `fill-mode: both`, which keeps its last frame and overrides the hover position. It now uses `backwards`.
+- The tab's left shoulder was painted over the fallen cap: `view-transition-name` gives the logo its own stacking context, so the cap's `z-index` could not escape it. The logo itself now gets `z-index: 1` inside the tab.
+
+---
+
+## 15. F7 Checkout (my Sprint 2 feature)
+
+**Date / commits:** 2026-11-20, branch `amrakib`. Design: `docs/design/f7-checkout.md`. Implements **F7** (SRS FR-7) on top of the F6 cart.
+
+**What was built**
+- **Review page and "Pay":** the buyer reviews the selected cart items and clicks Pay. The server re-checks every item, reserves them for 15 minutes, creates one payment and one order per seller, then sends the buyer to the gateway.
+- **Payment callbacks:** the gateway sends the buyer back to success, fail or cancel URLs. A paid payment places the orders and sells the items. A failed or cancelled one frees the items.
+- **Scheduled release:** the command `checkout:release-expired` runs every minute and frees holds that were never paid.
+- **Gateway switch:** `PAYMENT_GATEWAY=fake` uses a built-in test page with Pay, Fail and Cancel buttons. `PAYMENT_GATEWAY=sslcommerz` uses the SSLCommerz sandbox. An unknown value throws, so a typo cannot silently pick one.
+
+**Why it is built this way**
+- **Prices are checked twice.** `CheckoutService::start(User, array $listingIds, int $expectedTotal)` refuses if a price changed since the review page, so the buyer never pays an amount they did not see.
+- **One lock, in a fixed order.** All listings are locked in a single `Listing::lockForCheckout()` call (`SELECT ... FOR UPDATE`, sorted by id) before anything is written. Two buyers racing for the same item queue up, and the second one sees it reserved. The fixed order prevents deadlocks.
+- **Callbacks are stateless.** The gateway's redirect is a cross-site POST, and browsers drop `SameSite=Lax` session cookies on those. So the callback routes use no session, cookies or CSRF, and find the payment by its `tran_id` instead of by "who is logged in".
+- **Never trust the redirect alone.** A success counts only after the gateway's validation call confirms the status, the `tran_id`, the amount and the currency.
+- **Idempotent callbacks.** The gateway may call twice, and the buyer may refresh. The payment row is locked with `lockForUpdate()` and its status is checked first, so the second call does nothing.
+- **A gateway error never loses a real payment.** If validation fails because the gateway is down, the payment stays `initiated` and can be settled later.
+- **Late payments.** If the money arrives after the hold expired and all items are still free, NEW orders are created. Cancelled orders are never revived (the F8 status rule). If any item was taken meanwhile, the payment is recorded as refund due.
+
+**How a click flows through MVC**
+1. `GET /checkout` (`CheckoutController@create`) shows the review page from `CartService::summary()`.
+2. `POST /checkout` is checked by a Form Request, then `CheckoutService::start()` runs inside `DB::transaction()`: expire old holds, lock listings, validate, reserve, create `Payment`, `Order`s and `OrderItem`s.
+3. The controller asks the **gateway interface** (`PaymentGateway`) for a redirect URL and sends the buyer there.
+4. The gateway calls the callback route (`PaymentCallbackController`), which hands the payload to `CheckoutService` to verify and finish or release.
+5. Every order status change goes through `Order::transitionTo()`.
+6. Views only display data: the review page, the fake gateway page and the result page.
+
+**The gateway interface:** `PaymentGateway` declares `start(Payment, User): string` (returns the gateway URL to send the buyer to) and `validate(string $valId): array`. `FakeGateway` and `SslcommerzGateway` both implement it, and a service-provider binding picks one from `PAYMENT_GATEWAY`. Tests use the fake and `Http::fake()`, so they never contact SSLCommerz.
+
+**The scheduler:** `routes/console.php` defines `checkout:release-expired` and schedules it `->everyMinute()->withoutOverlapping()`. `withoutOverlapping()` skips a run if the previous one is still going. In production a server cron runs `php artisan schedule:run` every minute. For demos, run `php artisan schedule:work` in a second terminal. `releaseExpired()` only touches `initiated` checkout payments, so rental and service payments are left alone, and it returns how many it really changed.
+
+**Files**
+- `app/Services/CheckoutService.php`: start, cancel, `releaseExpired()`. `PaymentCallbackService.php`: verify and settle callbacks.
+- `app/Services/Payments/*`: the gateway interface and its two drivers.
+- `app/Exceptions/CheckoutRefusal.php`: refusal messages.
+- `app/Http/Controllers/CheckoutController.php`, `PaymentCallbackController.php`, and the fake gateway page controller.
+- `resources/views/checkout/*`: review, result and fake gateway pages.
+- `routes/web.php`, `routes/console.php`, `config/campustrade.php`, `.env.example`.
+- Tests in `tests/Feature/Checkout/`.
+
+**Commands:** `php artisan test --filter=Checkout`, `php artisan checkout:release-expired`, `php artisan schedule:work`, `php artisan test`, `vendor/bin/pint`.
+
+**Problems and fixes (from review)**
+- **Changed prices:** the first version trusted the review page. It now compares an expected total.
+- **Deadlock risk:** locks were taken per item. They are now taken once in id order.
+- **Lost payments:** a gateway error during validation used to fail the payment. It now leaves it `initiated`.
+- **Revived orders:** a late payment first re-opened cancelled orders. It now creates new ones.
+- **Cookies on callbacks:** the session did not survive the cross-site return, so the callbacks became stateless.
+
+**Concepts to review:** row locks and lock ordering; idempotency; SameSite cookies and CSRF exemptions; interfaces and service-container bindings; the Laravel scheduler (`schedule:run` vs `schedule:work`); `Http::fake()`; `travel()` for time in tests.
+
+---
+
+## 16. Code audit fixes
+
+**What and why:** I audited the whole repository and fixed the five most important findings.
+
+1. **University-only sign-up.** The allowed domains were in the config but never checked, so a Gmail address could register.
+   - `User::hasUniversityEmail()` checks the email's domain against `campustrade.allowed_email_domains`, and `User::universityEmailRule()` uses it for sign-up and for profile email changes. Without the profile check, someone could switch to Gmail after joining.
+   - The list now covers 14 Bangladeshi universities. An entry like `*.uiu.ac.bd` allows `uiu.ac.bd` and any subdomain, such as `bscse.uiu.ac.bd`. Entries without `*.` must match exactly, so `x.northsouth.edu` and `evilnorthsouth.edu` are refused.
+   - The list can be changed through `CAMPUSTRADE_EMAIL_DOMAINS` in `.env`. `.env.example` has the full list.
+2. **Deleting an account after buying.** Payments and orders keep their user (`restrictOnDelete`), so the delete failed with an error page after the student had already been logged out.
+   - Now the database error (SQLSTATE 23503, a foreign-key violation) becomes a message under the password field ("This account has payments or orders, so it can't be deleted."), and the student is logged back in.
+   - The delete runs in its own transaction so PostgreSQL can roll it back cleanly.
+   - Logging out must happen before the delete. Logging out saves the user (it refreshes the "remember me" token), which would re-create a deleted row.
+3. **One money helper.** Turning a price like `"1800.50"` into poisha (`180050`) was written in five places. Now there is one: `CartSummary::poisha()`, used by the cart, checkout and payment callbacks, and by the cart page through `CartSummary::moneyFromDecimal()`.
+4. **Deadlock risk when releasing holds.** `CheckoutService::cancel()` now locks the items in id order (`Listing::lockForCheckout`) before putting them back on sale, like checkout does. Two transactions can no longer wait on each other.
+5. **Tests.**
+   - Allowed and refused emails: a listed domain, a second domain, a subdomain where allowed, the base domain of a subdomain rule, Gmail, a subdomain where not allowed, and a lookalike domain.
+   - Profile email change to Gmail is refused.
+   - An account with a payment is kept, and the student is told why.
+
+**A flaky test, fixed:** "filters listings by keyword and category" failed now and then. The landing hero shows the newest sale listing; when the "Desk lamp" was created a second after the textbook, it appeared in the hero and the "don't see Desk lamp" check failed. The test now makes the lamp a day older.
+
+**Files:** `app/Models/User.php`, `config/campustrade.php`, `.env.example`, `app/Http/Controllers/Auth/RegisteredUserController.php`, `app/Http/Requests/ProfileUpdateRequest.php`, `app/Http/Controllers/ProfileController.php`, `app/Services/{CartSummary,CartService,CheckoutService,PaymentCallbackService}.php`, `resources/views/cart/partials/board.blade.php`, and tests in `tests/Feature/{Auth/RegistrationTest,ProfileTest,LandingPageTest}.php`.
+
+**Commands:** `php artisan test` (169 passed), `vendor/bin/pint`.
+
+**Concepts to review:** custom validation rules (closures); foreign-key actions (`restrictOnDelete`, `cascadeOnDelete`); SQLSTATE codes; savepoints (a transaction inside a transaction); why time-based ordering makes tests flaky.
+
+---
+
+## Glossary
+
+- **MVC:** Model–View–Controller. Models hold data and rules, Views render HTML, Controllers connect a request to both.
+- **Route:** a line in `routes/web.php` mapping a URL and HTTP method to a controller.
+- **Controller:** a class handling a request; should stay thin.
+- **Form Request:** a class that validates and authorizes input before the controller runs.
+- **Policy:** a class answering "may this user do this to this record?"
+- **Service class:** a plain class holding multi-step business logic (e.g. checkout).
+- **Eloquent / Model:** Laravel's ORM; one class per table, with relationships.
+- **Migration:** a PHP file that creates or changes tables; `up()` applies, `down()` reverts.
+- **Factory:** generates fake model data for tests and seeding.
+- **Seeder:** fills the database with starting or demo data.
+- **Scope:** a reusable query piece on a model, e.g. `Listing::active()`.
+- **Eager loading (`with`):** loading related rows in one extra query instead of one per row (avoids N+1).
+- **Mass assignment / `$fillable`:** which columns `create([...])` may set; protects `role` and similar fields.
+- **Cast:** converts a column to a PHP type, e.g. a string to an enum or a date.
+- **Enum (PHP):** a fixed set of named values, e.g. `OrderStatus::Placed`.
+- **Morph map / polymorphic relation:** one column pair (`*_type`, `*_id`) pointing at different tables.
+- **Blade component:** reusable view piece, used as `<x-name>`; props via `@props`.
+- **Alpine.js:** small JavaScript library for interactivity written in HTML attributes (`x-data`, `x-show`).
+- **Vite:** builds CSS and JS into `public/build`.
+- **Pest:** the testing framework; `php artisan test` runs it.
+- **RefreshDatabase:** wraps each test in a transaction that is rolled back.
+- **Transaction:** a group of queries that all succeed or all fail (`DB::transaction`).
+- **Row lock (`SELECT ... FOR UPDATE`):** stops other transactions changing a row until you commit.
+- **Deadlock:** two transactions each waiting for the other's lock; avoided by locking in a fixed order.
+- **CHECK constraint:** a rule the database enforces on every row (e.g. `balance >= 0`).
+- **Exclusion constraint / GiST / `btree_gist`:** PostgreSQL feature rejecting rows whose values overlap, e.g. two rental date ranges.
+- **daterange:** PostgreSQL type for a range of dates; `'[]'` means both ends included.
+- **Partial unique index:** uniqueness only for rows matching a condition (e.g. not cancelled).
+- **Generated column:** a column PostgreSQL computes from other columns.
+- **tsvector / full-text search:** PostgreSQL's indexed word search, used by `Listing::search()`.
+- **Trigger:** a database function that runs automatically on insert, update or delete.
+- **SQLSTATE 23P01:** the PostgreSQL error code for an exclusion-constraint violation.
+
+**Navbar alignment and account link:** the links looked too low because they were centred in the whole 64px bar, which includes the 7px painted rule at the bottom. Each right-hand group now has a 7px bottom margin, so it centres in the dark band you actually see; the logo tab is untouched. The Dashboard link changed from a big white button to a dark outlined pill with a marigold circle showing the account holder's initial, matching the other links' height.
+
+**Hover polish:** painted buttons now lift 1.5px instead of 3px (chips 1px), with a smaller shadow. The Dashboard pill got the same glint sweep as the Search button (`.pill-glint`, a white sheen on `::after`). "Go to your dashboard" got the painted-link hover; because the text is marigold, its fill is white enamel instead (`.link-paint-plate`).
+
+**Press and icon motion (inspired by a soft "neumorphic" button GIF I shared):** the soft grey look itself wasn't copied: its low-contrast edges make buttons hard to see, and it clashes with the outlined enamel style. Its motion was borrowed instead:
+- **Press:** a pressed button now sinks into the page with an inset shadow and keeps its colour, instead of flipping to black.
+- **Add to cart:** the button has a + icon. When the item is added, marigold paint sweeps across the rose "In cart" button from left to right over 0.85 s (an animated `background-size`, so it colours gradually instead of snapping) while the text darkens and the check turns into place. `swapFragments` adds `is-swapped` to each freshly swapped element, so this plays only after a real add, not on every page load.
+- **Remove:** the × spins a quarter turn as it turns red on hover.
+- **Navbar cart icon:** turns marigold on hover.
