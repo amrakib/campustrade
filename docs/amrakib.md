@@ -1,0 +1,364 @@
+# Development log: G.M. Araf Mahfuz Rakib (branch `amrakib`)
+
+This is my personal log of how I built my part of CampusTrade. It is written so that I can re-read it later and explain each step: what was built, why, which files, how a request moves through Laravel's MVC, which commands were run, what went wrong, and what to study.
+
+Facts come from `git log`, the commits and the files in the repository. Anything I could not verify from those is marked **assumption**. Commands in this log were run on my machine. No passwords, keys or `.env` values are recorded here.
+
+My SRS module: **Buying Flow**, which covers F6 Shopping Cart, F7 Checkout and Payment, F8 Order Tracking, F9 Offers and Negotiation, and F10 Meetup and Handover Code.
+
+## Contents
+
+1. [Repository start](#1-repository-start)
+2. [Laravel scaffold](#2-laravel-scaffold)
+3. [Database design (ERD)](#3-database-design-erd)
+4. [Migrations, models, factories, seeders and tests](#4-migrations-models-factories-seeders-and-tests)
+5. [Product context and design system](#5-product-context-and-design-system)
+6. [Landing page](#6-landing-page)
+7. [Publishing to GitHub](#7-publishing-to-github)
+8. [Team rules, ignore files and this log](#8-team-rules-ignore-files-and-this-log)
+9. [Glossary](#glossary)
+
+---
+
+## 1. Repository start
+
+**Date / commits:** 2026-11-20, `9ef7f06` Initial commit, `19b60a1` Add SRS, `e127001` and `552ac8c` remove and ignore Zone.Identifier files.
+
+**What:** The GitHub repository was created with a README, a `.gitignore`, and the SRS (`docs/SRS.md`, the original `.docx`, and the MVC diagram `docs/media/image1.png`).
+
+**Why:** The SRS is the contract for the whole project; every later decision points back to it.
+
+**Problems:** `*Zone.Identifier` files are extra files Windows attaches to downloaded files. They were committed by accident, then deleted and ignored. (**Assumption:** the files came in when the SRS files were copied from a download or from WSL.)
+
+**Concepts to review:** `.gitignore` patterns; why you never commit OS or editor junk files.
+
+---
+
+## 2. Laravel scaffold
+
+**Date / commit:** 2026-11-20, `8bc1cdc`. Supports: the project setup every feature needs (SRS 4.1).
+
+> Note: SRS Section 5 lists "project setup, migrations, seed data" as **Arnab's** Sprint 1 task. Entries 2–4 were done on my branch before we noticed this, and the team should agree on how it is credited.
+
+**What was built**
+- A Laravel 12 application inside the existing repo, keeping `docs/` and `README.md`.
+- Laravel Breeze (Blade version, Pest tests): login, register, password reset, email verification, profile pages.
+- PostgreSQL connection (port 5433 on my machine), Tailwind CSS 4, daisyUI 5 and Alpine.js.
+- Tests run against a separate PostgreSQL database `campustrade_test`.
+
+**Why it was done this way**
+- `composer create-project` needs an empty folder, but the repo already had files. So the project was created in a temporary folder and copied in, leaving out `vendor/`, `.env` and the SQLite file.
+- **Tailwind 4 instead of 3.** Breeze installs Tailwind 3, but daisyUI 5 only works with Tailwind 4. In Tailwind 4 the "config" is a `@theme` block inside `resources/css/app.css`, not `tailwind.config.js`.
+- **Tests on PostgreSQL, not SQLite.** Later steps rely on PostgreSQL-only features (exclusion constraints, row locks), which SQLite cannot test.
+- Rejected: Docker/Sail (the team runs without Docker), and keeping Tailwind 3 (it would block daisyUI 5).
+
+**Files**
+- `composer.json`, `package.json`: PHP and JavaScript dependencies.
+- `app/Http/Controllers/Auth/*`, `resources/views/auth/*`: Breeze's login, register and related controllers and views.
+- `routes/web.php`, `routes/auth.php`: URL → controller mappings.
+- `resources/css/app.css`, `vite.config.js`: Tailwind 4 + daisyUI through the Vite plugin.
+- `phpunit.xml`: tests use `DB_CONNECTION=pgsql`, `DB_DATABASE=campustrade_test`.
+- `.env.example`: every setting with an empty password; `.env` (git-ignored) holds the real values.
+- `README.md`: setup steps for teammates.
+
+**Commands**
+```
+composer create-project laravel/laravel:^12.0 <temp folder>
+composer install
+composer require laravel/breeze --dev
+php artisan breeze:install blade --pest
+npm uninstall tailwindcss autoprefixer postcss
+npm install -D tailwindcss@^4 daisyui@^5
+php artisan key:generate
+php artisan migrate
+php artisan test          # 25 Breeze tests passed
+npm run build
+php artisan serve         # /, /login, /register returned 200
+```
+
+**Problems and fixes**
+- The database `campustrade` did not exist on the server, so it was created, along with `campustrade_test`.
+- `php` was not on the Git Bash PATH (it comes from Laravel Herd), so PHP commands were run in PowerShell.
+
+**Concepts to review:** what `composer` and `npm` each install; `.env` vs `.env.example`; `php artisan`; Vite; Breeze; why tests use a separate database.
+
+---
+
+## 3. Database design (ERD)
+
+**Date / commits:** 2026-11-20, `4619800` (ERD proposal), `5ffe49c` (sync with implemented columns). Supports: F1–F20.
+
+**What:** `docs/ERD.md` has Mermaid diagrams of every table and relationship, a table-to-feature map, and the PostgreSQL rules for F7 and F11.
+
+**Why / key decisions**
+- The SRS lists 23 entities. Four were missing and were added:
+  - `order_status_histories` (F8 needs every status change time-stamped)
+  - `admin_actions` (F19 audit log)
+  - `wallet_transactions` (F20 needs a ledger, not only a balance)
+  - `listing_views` (F5 needs viewing history)
+- **One checkout = one payment + one order per seller.** Meetups, handover codes, reviews and wallet credits all belong to a single seller, so a multi-seller cart must split into one order per seller.
+- **`pending_payment` order state.** The SRS lifecycle starts at Placed, but an order must exist while SSLCommerz is processing the payment.
+- Approved defaults (ERD section 8):
+  - an order completes when the buyer confirms, or automatically 24 h after handover
+  - rentals and services are paid through SSLCommerz
+  - rental deposits are refunded to the renter's wallet
+  - the trust score is a Bayesian average
+  - listings are single-unit
+  - rental dates count both the first and last day
+  - coupons apply to the whole checkout
+  - commission is 5 % (config)
+
+**Files:** `docs/ERD.md`.
+
+**Concepts to review:** primary key, foreign key, one-to-many vs one-to-one, polymorphic relationships, why a ledger table beats a single balance column.
+
+---
+
+## 4. Migrations, models, factories, seeders and tests
+
+**Date / commits:** 2026-11-20:
+- `cd310b6`: schema
+- `80ec122`: models
+- `115604d`: factories, seeders, tests
+
+Supports: all features at the data level. The parts directly in my module:
+- `cart_items` (F6)
+- `payments` and `Listing::lockForCheckout` (F7)
+- `orders` and `Order::transitionTo` (F8)
+- `offers` (F9)
+- `meetups` and the handover-code columns (F10)
+
+**What was built**
+- **4 migrations** (one per module) creating 23 tables, plus columns added to the default `users` table.
+- **19 enums** in `app/Enums` (e.g. `OrderStatus`, `ListingStatus`), each a fixed list of allowed values.
+- **26 Eloquent models** in `app/Models` with relationships and status rules.
+- **Factories** for every model, plus `CategorySeeder` and `DemoSeeder` (13 users, 24 listings, orders, a rental, offers, a chat, reports, coupons).
+- **Tests:** `tests/Feature/Database/*` (constraints, order lifecycle, rental overlap) and `tests/Concurrency/CheckoutLockTest.php`.
+- `config/campustrade.php`: the business numbers (commission, 15-minute hold, 30-day expiry, 48-hour offers, 5 handover attempts).
+
+**Why / key decisions**
+- **F11 no double-booking is enforced by PostgreSQL itself.** A generated `period daterange` column plus `EXCLUDE USING gist (listing_id WITH =, period WITH &&) WHERE (status <> 'cancelled')`. Even two requests at the same moment cannot both succeed. Needs the `btree_gist` extension.
+- **F7 no double-selling uses row locking.** `Listing::lockForCheckout($ids)` runs `SELECT ... FOR UPDATE` in id order inside a transaction. A second buyer waits, then sees the item as reserved. Ordering by id prevents deadlocks.
+- **F8 lifecycle rules live in the model.** `OrderStatus::allowedTransitions()` lists the legal moves, and `Order::transitionTo()` refuses anything else (`InvalidOrderTransition`) and writes a history row.
+- **CHECK constraints** as a safety net:
+  - money is never negative
+  - a wallet balance never goes below 0
+  - a listing has at most 5 images
+  - ratings are 1–5
+  - a buyer is never also the seller
+- **Partial unique indexes:**
+  - one open offer per buyer per listing
+  - one booking per service slot per date
+- **Append-only audit log:** a trigger rejects UPDATE and DELETE on `admin_actions`.
+- **Security:** `role`, `trust_score` and the suspension fields are not mass-assignable, so a form cannot make someone an admin.
+- Rejected: native PostgreSQL ENUM types (hard to change later); checking overlaps only in PHP (race conditions).
+
+**Files (one line each)**
+- `database/migrations/2026_11_20_100001_create_listing_tables.php`: categories, listings (with full-text `search_vector`), images, wanted requests, views.
+- `.../100002_create_buying_tables.php`: cart_items, coupons, payments, offers, orders, order_items, order_status_histories, meetups. **(My module.)**
+- `.../100003_create_rental_and_service_tables.php`: rentals (exclusion constraint), service slots and bookings, wishlists.
+- `.../100004_create_trust_and_payout_tables.php`: conversations, messages, notifications, reviews, reports, admin_actions, wallets, wallet_transactions, payout_requests.
+- `app/Models/Order.php`: `transitionTo()`, history on create. **(My module, F8.)**
+- `app/Models/Listing.php`: `scopeActive`, `scopeSearch`, `hasActiveOrder`, `lockForCheckout`.
+- `app/Models/Rental.php`: inclusive day count, overlap-violation detection.
+- `app/Models/User.php`: roles, suspension, `recalculateTrustScore()`.
+- `app/Exceptions/InvalidOrderTransition.php`: the error for an illegal status change.
+- `app/Providers/AppServiceProvider.php`: morph map (`'order'` instead of a class name) and strict models in development.
+- `database/factories/*`, `database/seeders/*`: fake and demo data.
+
+**Commands**
+```
+php artisan migrate:fresh --seed     # rebuild every table and load demo data
+php artisan migrate:rollback         # proves the down() methods work
+php artisan test                     # 56 tests passed at this stage
+php artisan test --testsuite=Concurrency
+vendor/bin/pint                      # code formatter
+```
+
+**Problems and fixes**
+- **Function already exists on re-run.** `migrate:fresh` drops tables but not functions, so the trigger function now uses `CREATE OR REPLACE`.
+- **Factory overrides arrived too late.** A factory state read `listing_id` before `create([...])` overrides were applied, so a Factory object was passed into a query. Fix: make state values lazy closures.
+- **Date and time glued together.** Concatenating a date object with a time string gave an invalid value. Fix: `Carbon::parse($date)->setTimeFromTimeString($time)`.
+- **Wrong error for end before start.** The generated `daterange` raised its own error before the CHECK could report the problem. Fix: `CASE WHEN end_date >= start_date THEN daterange(...) END`.
+- **Dates one day off.** The app was in UTC, so rental dates came out a day early. Fix: `APP_TIMEZONE=Asia/Dhaka`.
+- **Rows invisible to the second session.** The lock test needs data committed for real, because a second database session cannot see rows inside RefreshDatabase's rolled-back transaction. It lives in its own `Concurrency` suite and cleans up after itself.
+
+**Concepts to review:** migrations (`up`/`down`); Eloquent relationships (`belongsTo`, `hasMany`, `morphTo`); enums and casts; mass assignment and `$fillable`; factories vs seeders; transactions; `SELECT ... FOR UPDATE`; exclusion constraints and GiST; partial indexes; triggers; Pest tests.
+
+---
+
+## 5. Product context and design system
+
+**Date / commits:** 2026-11-20, `6d0a5a3` (PRODUCT.md, DESIGN.md, docs/DESIGN.md) and `efa9659` (tokens, font, components). Supports: the UI of every feature (SRS 3.3, NFR-4).
+
+**What was built**
+- `PRODUCT.md`: users, purpose, positioning and brand rules:
+  - students from any university
+  - university-neutral pages
+  - no invented user counts or reviews
+  - guests may browse, an account is needed to act
+- **Design direction "Rickshaw Enamel"**, chosen from options on a decision page. Every listing is a hand-painted enamel tin plate:
+  - one font, Bricolage Grotesque (self-hosted in `resources/fonts`)
+  - palette: ink, tin, bottle green, rani pink, marigold, cobalt
+  - radius: 0.875rem plates, 0.625rem controls
+  - Tailwind's 4px spacing steps
+- Shared components:
+  - `.plate`, `.btn-paint` (inverts when pressed; disabled is hatched)
+  - `.chip`, `.ornament-band`, `.tape` (reserved), `.stamp` (handed over), `.sign-paint` (painted titles)
+  - Blade components `<x-listing-plate>`, `<x-icon>`, `<x-wordmark>`
+  - layout `<x-site-layout>`
+
+**Why**
+- The brief asked for a distinctive, polished UI rather than a template. I picked the direction from candidates drawn from students' own world, to avoid the default "white page with blue buttons".
+- States are shown by **pattern, not just colour** (tape, hatching, stamp), so they stay readable on low-end phones and for colour-blind users.
+- Light theme only, because it is used on phones outdoors and in bright classrooms.
+
+**Files**
+- `resources/css/app.css`: `@theme` tokens, daisyUI `campustrade` theme, world components.
+- `resources/js/app.js`: Alpine component `handoverDemo`.
+- `app/View/Components/SiteLayout.php` and `resources/views/layouts/site.blade.php`: public layout (nav, mobile menu, footer).
+- `resources/views/components/*.blade.php`: listing plate, icons, wordmark.
+- `DESIGN.md` (full system), `docs/DESIGN.md` (short team summary).
+
+**Concepts to review:** Tailwind 4 `@theme`; daisyUI themes; Blade components (anonymous vs class-based); `@props`; slots; Alpine `x-data`, `x-show`, `@click`.
+
+---
+
+## 6. Landing page
+
+**Date / commits:** 2026-11-20, `4befe0e` (page) and `8491a47` (seeded images, demo data cleanup). Supports: entry point for everyone. It previews F6 (cart), F7 (15-minute reservation), F10 (handover code), F11 (booked dates) and F13 (slots). Its simple search overlaps Arnab's F2.
+
+**What was built**
+- **Opening screen:** a working search (keyword + category) over real listings.
+- **Hero demo:** the newest listing plays Available → Reserved 15:00 → handover code → "Handed over" stamp once, and every step is also a button.
+- **Fresh on campus:** real listings with category chips, pagination and empty states.
+- **Three ways to trade:**
+  - real rental booked dates
+  - real tutoring slots
+  - a cart preview
+- **Safer than a group chat:** shown as tape, a code plate, a notice plate and a stamp.
+- Seeded listings got painted placeholder images, one drawn object per listing.
+
+**How a request flows through MVC**
+1. The browser sends `GET /?q=calculator&category=electronics`.
+2. `routes/web.php` maps `/` to `LandingController` (single-action controller, named route `home`).
+3. Laravel builds `LandingSearchRequest` (a Form Request) and validates `q` (max 100 chars) and `category` (must exist). On failure it redirects to the clean home page with an error, never back to the same bad URL, which avoids a redirect loop.
+4. The controller asks the **model** for data:
+   - `Listing::active()->with([...])->search($terms)->paginate(8)`
+   - the newest sale listing for the demo
+   - a rent listing with upcoming bookings
+   - a service listing with this week's slots
+
+   `with([...])` eager-loads relations to avoid the N+1 query problem.
+5. It returns `view('landing', [...])`. The **Blade view** only displays the data, using `<x-site-layout>` and `<x-listing-plate>`.
+6. The HTML reaches the browser. Alpine.js runs the demo animation; it needs no server calls.
+
+**Files**
+- `app/Http/Controllers/LandingController.php`: gathers listings and examples for the page.
+- `app/Http/Requests/LandingSearchRequest.php`: validates the search; `terms()` and `category()` helpers.
+- `routes/web.php`: `Route::get('/', LandingController::class)->name('home')`.
+- `resources/views/landing.blade.php`: the page.
+- `resources/views/welcome.blade.php`: deleted (the old Breeze page).
+- `tests/Feature/LandingPageTest.php`: 6 tests (search, category filter, empty states, bad category, signed-in greeting).
+- `database/seeders/DemoSeeder.php`: painted SVG placeholders; `database/factories/UserFactory.php`: plain first and last names.
+
+**Commands**
+```
+npm run build
+php artisan serve                    # open http://127.0.0.1:8000
+php artisan test --filter=LandingPage
+php artisan migrate:fresh --seed     # regenerates the placeholder images
+php artisan storage:link             # serves storage/app/public at /storage
+```
+
+**Problems and fixes**
+- **Fixes from the design review** ("fix", then "ship" after the fixes):
+  - headings changed to painted caps
+  - pictures matched to each listing (a mouse had been drawn as a calculator)
+  - an honest caption ("The timer and code are a demonstration")
+  - a full painted frame around the hero on large screens
+  - prices aligned across each row
+  - a two-column board on phones
+- **University name in seed data.** A seeded title named a real university ("BRAC University hoodie"), which broke the university-neutral rule. Renamed.
+- **Fake names with titles.** Faker added prefixes ("Miss", "Prof.") to fake names, and the plate shows only the first word. Fixed with `firstName() . ' ' . lastName()`.
+- **Garbled file encoding.** PowerShell 5.1 re-saved `app.js` with a byte-order mark and garbled characters. Fixed, and files are now edited with tools that keep UTF-8 intact.
+
+**Concepts to review:** routes and named routes; single-action controllers (`__invoke`); Form Requests (`rules`, `messages`, `$redirectRoute`); query scopes; eager loading and N+1; pagination (`withQueryString`); Blade `@foreach`, `@if`, `@guest`; feature tests (`$this->get('/')->assertSee(...)`).
+
+---
+
+## 7. Publishing to GitHub
+
+**Date:** 2026-11-20. No new commit. `amrakib` and `main` both point to `8491a47`.
+
+**What:** The `amrakib` branch was pushed to GitHub, then `main` was fast-forwarded to it and pushed.
+
+**Why:** Faculty can see the work on `main` and the `amrakib` branch.
+
+**Checks done first:**
+- `git fetch` showed GitHub `main` had no new commits, so a fast-forward was safe.
+- `.env` and the database password are in no commit.
+
+**Commands**
+```
+git fetch origin
+git push -u origin amrakib
+git checkout main
+git merge --ff-only amrakib
+git push origin main
+git checkout amrakib
+```
+
+**Concepts to review:** branches; fast-forward merge vs merge commit; pull requests (a visible merge record for faculty, an option for next time); `git push -u`.
+
+---
+
+## 8. Team rules, ignore files and this log
+
+**Date / commits:** 2026-11-20:
+- `d2e6d6c`: `CONTRIBUTING.md`
+- the commit that added this file
+
+**What**
+- `CONTRIBUTING.md`: shared, tool-neutral rules for all teammates (stack, MVC structure, security, transactions, UI, workflow).
+
+- `docs/amrakib.md`: this log. I update it after every feature.
+
+**Concepts to review:** `.gitignore` in subfolders; why per-machine files should not be committed.
+
+---
+
+## Glossary
+
+- **MVC:** Model–View–Controller. Models hold data and rules, Views render HTML, Controllers connect a request to both.
+- **Route:** a line in `routes/web.php` mapping a URL and HTTP method to a controller.
+- **Controller:** a class handling a request; should stay thin.
+- **Form Request:** a class that validates and authorizes input before the controller runs.
+- **Policy:** a class answering "may this user do this to this record?"
+- **Service class:** a plain class holding multi-step business logic (e.g. checkout).
+- **Eloquent / Model:** Laravel's ORM; one class per table, with relationships.
+- **Migration:** a PHP file that creates or changes tables; `up()` applies, `down()` reverts.
+- **Factory:** generates fake model data for tests and seeding.
+- **Seeder:** fills the database with starting or demo data.
+- **Scope:** a reusable query piece on a model, e.g. `Listing::active()`.
+- **Eager loading (`with`):** loading related rows in one extra query instead of one per row (avoids N+1).
+- **Mass assignment / `$fillable`:** which columns `create([...])` may set; protects `role` and similar fields.
+- **Cast:** converts a column to a PHP type, e.g. a string to an enum or a date.
+- **Enum (PHP):** a fixed set of named values, e.g. `OrderStatus::Placed`.
+- **Morph map / polymorphic relation:** one column pair (`*_type`, `*_id`) pointing at different tables.
+- **Blade component:** reusable view piece, used as `<x-name>`; props via `@props`.
+- **Alpine.js:** small JavaScript library for interactivity written in HTML attributes (`x-data`, `x-show`).
+- **Vite:** builds CSS and JS into `public/build`.
+- **Pest:** the testing framework; `php artisan test` runs it.
+- **RefreshDatabase:** wraps each test in a transaction that is rolled back.
+- **Transaction:** a group of queries that all succeed or all fail (`DB::transaction`).
+- **Row lock (`SELECT ... FOR UPDATE`):** stops other transactions changing a row until you commit.
+- **Deadlock:** two transactions each waiting for the other's lock; avoided by locking in a fixed order.
+- **CHECK constraint:** a rule the database enforces on every row (e.g. `balance >= 0`).
+- **Exclusion constraint / GiST / `btree_gist`:** PostgreSQL feature rejecting rows whose values overlap, e.g. two rental date ranges.
+- **daterange:** PostgreSQL type for a range of dates; `'[]'` means both ends included.
+- **Partial unique index:** uniqueness only for rows matching a condition (e.g. not cancelled).
+- **Generated column:** a column PostgreSQL computes from other columns.
+- **tsvector / full-text search:** PostgreSQL's indexed word search, used by `Listing::search()`.
+- **Trigger:** a database function that runs automatically on insert, update or delete.
+- **SQLSTATE 23P01:** the PostgreSQL error code for an exclusion-constraint violation.
