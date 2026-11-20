@@ -6,7 +6,7 @@
 <x-site-layout title="Your payment">
     <section class="mx-auto max-w-3xl px-4 py-10 sm:px-6 md:py-14" aria-labelledby="result-title">
         @if ($payment->status === PaymentStatus::Paid && $placed->isNotEmpty())
-            <h1 id="result-title" class="sign-paint text-5xl md:text-6xl">Order placed</h1>
+            <h1 id="result-title" class="sign-paint text-4xl md:text-5xl">Order placed</h1>
             <p class="mt-4 text-ink-soft">Thank you. Each seller below will arrange a meetup with you.</p>
             <ul class="mt-8 flex flex-col gap-6" aria-label="Your orders">
                 @foreach ($placed as $order)
@@ -29,7 +29,7 @@
             </ul>
             <a href="{{ route('home') }}#fresh" class="btn-paint btn-rani mt-8">Keep browsing <x-icon name="arrow-right" /></a>
         @elseif ($payment->status === PaymentStatus::Paid)
-            <h1 id="result-title" class="sign-paint text-5xl md:text-6xl">Sold before you paid</h1>
+            <h1 id="result-title" class="sign-paint text-4xl md:text-5xl">Sold before you paid</h1>
             <div class="plate mt-8 flex flex-col gap-3 px-6 py-8" role="status">
                 <p class="text-lg font-bold">Your payment of {{ CartSummary::moneyFromDecimal($payment->amount) }} arrived after the items were sold, so no order was placed. A refund is due to you.</p>
                 @foreach ($cancelled->pluck('cancellation_reason')->filter()->unique() as $reason)
@@ -38,14 +38,14 @@
                 <a href="{{ route('cart.index') }}" class="btn-paint btn-plate mt-2 self-start">Back to your cart</a>
             </div>
         @elseif ($payment->status === PaymentStatus::Initiated)
-            <h1 id="result-title" class="sign-paint text-5xl md:text-6xl">One moment</h1>
+            <h1 id="result-title" class="sign-paint text-4xl md:text-5xl">One moment</h1>
             <div class="plate mt-8 flex flex-col gap-3 px-6 py-8" role="status">
                 <p class="text-lg font-bold">We're still confirming your payment.</p>
                 <p class="text-ink-soft">This usually takes a few seconds. Reload in a moment to see the result.</p>
                 <a href="{{ route('checkout.result', $payment->tran_id) }}" class="btn-paint btn-marigold mt-2 self-start">Reload</a>
             </div>
         @else
-            <h1 id="result-title" class="sign-paint text-5xl md:text-6xl">Not paid</h1>
+            <h1 id="result-title" class="sign-paint text-4xl md:text-5xl">Not paid</h1>
             <div class="plate mt-8 flex flex-col gap-3 px-6 py-8" role="status">
                 <p class="text-lg font-bold">Your payment didn't go through. The items are back on the board.</p>
                 <p class="text-ink-soft">You can try again from your cart.</p>

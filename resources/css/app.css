@@ -1040,3 +1040,46 @@
     .is-swapped .cart-added svg { animation-duration: 700ms; animation-delay: 150ms; }
     .is-swapped .cart-added svg { animation: icon-arrive 520ms var(--ease-out-expo) both; }
 }
+
+/* ---- Navbar text links: one link look with the cart icon ---- */
+
+@layer components {
+    /* Text turns marigold on hover (like the cart icon); the current page stays marigold with an underline. */
+    .nav-link {
+        transition: color 300ms ease;
+    }
+
+    .nav-link:hover,
+    .nav-link:focus-visible,
+    .nav-link[aria-current="page"] {
+        color: var(--color-marigold);
+    }
+
+    .nav-link::after {
+        content: "";
+        position: absolute;
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: 0.3rem;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--color-marigold);
+        transform: scaleX(0);
+        transform-origin: left;
+        pointer-events: none;
+    }
+
+    .nav-link[aria-current="page"]::after {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes nav-underline-draw {
+    from { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .nav-link[aria-current="page"]::after {
+        animation: nav-underline-draw 420ms var(--ease-out-expo) 150ms both;
+    }
+}

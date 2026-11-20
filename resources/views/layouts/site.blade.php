@@ -19,10 +19,10 @@
             <a href="{{ route('home') }}" class="hood-tab shrink-0" aria-label="CampusTrade home"><x-wordmark class="vt-wordmark" /><svg class="hood-shoulder is-left" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#b9475f" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg><svg class="hood-shoulder is-right" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#b9475f" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg></a>
 
             <ul class="mb-[7px] hidden items-center gap-1 md:flex">
-                <li><a href="{{ route('home') }}#fresh" class="rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">Browse</a></li>
-                <li><a href="{{ route('home') }}#how" class="rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">How it works</a></li>
+                <li><a href="{{ route('home') }}#fresh" class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">Browse</a></li>
+                <li><a href="{{ route('home') }}#how" class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">How it works</a></li>
                 @auth
-                    <li><a href="{{ route('orders.index') }}" class="rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">Orders</a></li>
+                    <li><a href="{{ route('orders.index') }}" @if (request()->routeIs('orders.*')) aria-current="page" @endif class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">Orders</a></li>
                 @endauth
             </ul>
 
@@ -68,7 +68,7 @@
                 <li><a @click="open = false" href="{{ route('home') }}#fresh" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative">Browse</a></li>
                 <li><a @click="open = false" href="{{ route('home') }}#how" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative">How it works</a></li>
                 @auth
-                    <li><a href="{{ route('orders.index') }}" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative">Orders</a></li>
+                    <li><a href="{{ route('orders.index') }}" @if (request()->routeIs('orders.*')) aria-current="page" @endif class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Orders</a></li>
                 @endauth
                 @auth
                     <li><a href="{{ route('dashboard') }}" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative">Dashboard</a></li>
