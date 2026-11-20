@@ -103,8 +103,12 @@
                             {{ $gone }} {{ Str::plural('item', $gone) }} {{ $gone === 1 ? 'is' : 'are' }} no longer available and {{ $gone === 1 ? "isn't" : "aren't" }} counted. Remove {{ $gone === 1 ? 'it' : 'them' }} when you like.
                         </p>
                     @endif
-                    <span class="btn-paint btn-plate h-12 w-full text-base" aria-disabled="true">Checkout</span>
-                    <p class="-mt-2 text-center text-sm text-ink-soft">Checkout opens soon. Your cart is saved until then.</p>
+                    @if ($summary->availableCount > 0)
+                        <a href="{{ route('checkout.show') }}" class="btn-paint btn-marigold h-12 w-full text-base">Checkout</a>
+                    @else
+                        <span class="btn-paint btn-plate h-12 w-full text-base" aria-disabled="true">Checkout</span>
+                        <p class="-mt-2 text-center text-sm text-ink-soft">Nothing here can be bought right now.</p>
+                    @endif
                 </div>
             </aside>
         </div>

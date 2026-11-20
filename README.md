@@ -36,6 +36,19 @@ php artisan serve             # in another, then open http://localhost:8000
 
 `.env` holds secrets and is never committed. Keep `.env.example` up to date when adding settings.
 
+### Checkout (F7)
+
+Unpaid checkouts hold their items for 15 minutes. A scheduled command frees them every minute, so for
+demos run the scheduler beside the server in a third terminal:
+
+```bash
+php artisan schedule:work
+```
+
+`PAYMENT_GATEWAY` in `.env` picks the payment driver: `fake` (default, a local test page with Pay, Fail
+and Cancel) or `sslcommerz` (sandbox). Put the sandbox `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWORD`
+only in `.env`, never in committed files.
+
 ### Demo accounts (after seeding)
 
 All seeded accounts use the password `password`.

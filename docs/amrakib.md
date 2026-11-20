@@ -322,7 +322,6 @@ git checkout amrakib
 
 **What**
 - `CONTRIBUTING.md`: shared, tool-neutral rules for all teammates (stack, MVC structure, security, transactions, UI, workflow).
-
 - `docs/amrakib.md`: this log. I update it after every feature.
 
 **Concepts to review:** `.gitignore` in subfolders; why per-machine files should not be committed.
@@ -619,6 +618,59 @@ That brings the suite to 94 tests.
 **Falling cap (hover):** hovering the logo now makes the cap tip off its corner and fall, bouncing to rest below the plate. It uses CSS transitions rather than a keyframe animation, so leaving the logo makes it hop back on smoothly instead of snapping. The bounce is the `linear()` easing function; browsers without it use the plain transition. Two fixes were needed:
 - The load-in animation used `fill-mode: both`, which keeps its last frame and overrides the hover position. It now uses `backwards`.
 - The tab's left shoulder was painted over the fallen cap: `view-transition-name` gives the logo its own stacking context, so the cap's `z-index` could not escape it. The logo itself now gets `z-index: 1` inside the tab.
+
+---
+
+## 15. F7 Checkout (my Sprint 2 feature)
+
+**Date / commits:** 2026-11-20, branch `amrakib`. Design: `docs/design/f7-checkout.md`. Implements **F7** (SRS FR-7) on top of the F6 cart.
+
+**What was built**
+- **Review page and "Pay":** the buyer reviews the selected cart items and clicks Pay. The server re-checks every item, reserves them for 15 minutes, creates one payment and one order per seller, then sends the buyer to the gateway.
+- **Payment callbacks:** the gateway sends the buyer back to success, fail or cancel URLs. A paid payment places the orders and sells the items. A failed or cancelled one frees the items.
+- **Scheduled release:** the command `checkout:release-expired` runs every minute and frees holds that were never paid.
+- **Gateway switch:** `PAYMENT_GATEWAY=fake` uses a built-in test page with Pay, Fail and Cancel buttons. `PAYMENT_GATEWAY=sslcommerz` uses the SSLCommerz sandbox. An unknown value throws, so a typo cannot silently pick one.
+
+**Why it is built this way**
+- **Prices are checked twice.** `CheckoutService::start(User, array $listingIds, int $expectedTotal)` refuses if a price changed since the review page, so the buyer never pays an amount they did not see.
+- **One lock, in a fixed order.** All listings are locked in a single `Listing::lockForCheckout()` call (`SELECT ... FOR UPDATE`, sorted by id) before anything is written. Two buyers racing for the same item queue up, and the second one sees it reserved. The fixed order prevents deadlocks.
+- **Callbacks are stateless.** The gateway's redirect is a cross-site POST, and browsers drop `SameSite=Lax` session cookies on those. So the callback routes use no session, cookies or CSRF, and find the payment by its `tran_id` instead of by "who is logged in".
+- **Never trust the redirect alone.** A success counts only after the gateway's validation call confirms the status, the `tran_id`, the amount and the currency.
+- **Idempotent callbacks.** The gateway may call twice, and the buyer may refresh. The payment row is locked with `lockForUpdate()` and its status is checked first, so the second call does nothing.
+- **A gateway error never loses a real payment.** If validation fails because the gateway is down, the payment stays `initiated` and can be settled later.
+- **Late payments.** If the money arrives after the hold expired and all items are still free, NEW orders are created. Cancelled orders are never revived (the F8 status rule). If any item was taken meanwhile, the payment is recorded as refund due.
+
+**How a click flows through MVC**
+1. `GET /checkout` (`CheckoutController@create`) shows the review page from `CartService::summary()`.
+2. `POST /checkout` is checked by a Form Request, then `CheckoutService::start()` runs inside `DB::transaction()`: expire old holds, lock listings, validate, reserve, create `Payment`, `Order`s and `OrderItem`s.
+3. The controller asks the **gateway interface** (`PaymentGateway`) for a redirect URL and sends the buyer there.
+4. The gateway calls the callback route (`PaymentCallbackController`), which hands the payload to `CheckoutService` to verify and finish or release.
+5. Every order status change goes through `Order::transitionTo()`.
+6. Views only display data: the review page, the fake gateway page and the result page.
+
+**The gateway interface:** `PaymentGateway` declares `start(Payment, User): string` (returns the gateway URL to send the buyer to) and `validate(string $valId): array`. `FakeGateway` and `SslcommerzGateway` both implement it, and a service-provider binding picks one from `PAYMENT_GATEWAY`. Tests use the fake and `Http::fake()`, so they never contact SSLCommerz.
+
+**The scheduler:** `routes/console.php` defines `checkout:release-expired` and schedules it `->everyMinute()->withoutOverlapping()`. `withoutOverlapping()` skips a run if the previous one is still going. In production a server cron runs `php artisan schedule:run` every minute. For demos, run `php artisan schedule:work` in a second terminal. `releaseExpired()` only touches `initiated` checkout payments, so rental and service payments are left alone, and it returns how many it really changed.
+
+**Files**
+- `app/Services/CheckoutService.php`: start, cancel, `releaseExpired()`. `PaymentCallbackService.php`: verify and settle callbacks.
+- `app/Services/Payments/*`: the gateway interface and its two drivers.
+- `app/Exceptions/CheckoutRefusal.php`: refusal messages.
+- `app/Http/Controllers/CheckoutController.php`, `PaymentCallbackController.php`, and the fake gateway page controller.
+- `resources/views/checkout/*`: review, result and fake gateway pages.
+- `routes/web.php`, `routes/console.php`, `config/campustrade.php`, `.env.example`.
+- Tests in `tests/Feature/Checkout/`.
+
+**Commands:** `php artisan test --filter=Checkout`, `php artisan checkout:release-expired`, `php artisan schedule:work`, `php artisan test`, `vendor/bin/pint`.
+
+**Problems and fixes (from review)**
+- **Changed prices:** the first version trusted the review page. It now compares an expected total.
+- **Deadlock risk:** locks were taken per item. They are now taken once in id order.
+- **Lost payments:** a gateway error during validation used to fail the payment. It now leaves it `initiated`.
+- **Revived orders:** a late payment first re-opened cancelled orders. It now creates new ones.
+- **Cookies on callbacks:** the session did not survive the cross-site return, so the callbacks became stateless.
+
+**Concepts to review:** row locks and lock ordering; idempotency; SameSite cookies and CSRF exemptions; interfaces and service-container bindings; the Laravel scheduler (`schedule:run` vs `schedule:work`); `Http::fake()`; `travel()` for time in tests.
 
 ---
 
