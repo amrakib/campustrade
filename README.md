@@ -61,7 +61,7 @@ Suites: `Unit`, `Feature` (wrapped in transactions with RefreshDatabase) and `Co
 (commits real rows so a second database session can test the F7 checkout row lock; it cleans up after itself).
 The database rules (F11 exclusion constraint, CHECKs, partial unique indexes) are covered in `tests/Feature/Database`.
 
-See [docs/ERD.md](docs/ERD.md) for the schema.
+See [docs/ERD.md](docs/ERD.md) for the schema and [docs/DESIGN.md](docs/DESIGN.md) for the design system.
 
 ## Stack
 

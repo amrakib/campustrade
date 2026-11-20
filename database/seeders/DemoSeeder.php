@@ -54,7 +54,7 @@ class DemoSeeder extends Seeder
         ['Study desk lamp with USB port', 'Furniture', 'sale', 'good', 650, 'Three brightness levels, flexible neck.', 'Hall A'],
         ['Foldable study table', 'Furniture', 'sale', 'fair', 1300, 'Fits on a hostel bed. One small scratch on top.', 'Hall B'],
         ['Plastic chair (set of 2)', 'Furniture', 'sale', 'good', 800, 'Sturdy, stackable. Moving out, must go this week.', 'Main gate'],
-        ['BRAC University hoodie (M)', 'Clothing', 'sale', 'like_new', 700, 'Navy blue, worn twice.', 'Cafeteria'],
+        ['Navy zip hoodie (M)', 'Clothing', 'sale', 'like_new', 700, 'Warm fleece lining, worn twice.', 'Cafeteria'],
         ['Formal blazer, black (L)', 'Clothing', 'sale', 'good', 1600, 'Bought for presentations, dry cleaned.', 'Main gate'],
         ['Badminton racket pair with shuttles', 'Sports & Outdoors', 'sale', 'good', 1100, 'Yonex rackets plus a tube of six shuttles.', 'Sports complex'],
         ['Engineering drawing set', 'Stationery', 'sale', 'good', 450, 'Compass, set squares and protractor in a hard case.', 'CSE building'],
@@ -69,16 +69,17 @@ class DemoSeeder extends Seeder
         ['Phone screen protector fitting', 'Repairs & Services', 'service', null, 150, 'Bubble free fitting, bring your own protector.', 'Cafeteria'],
     ];
 
+    /** [enamel ground, medallion, object fill] per category, from the site palette. */
     private const CATEGORY_COLORS = [
-        'Textbooks' => ['#E8F0FE', '#1A56DB'],
-        'Electronics' => ['#E6F6F4', '#0F766E'],
-        'Furniture' => ['#FDF2E6', '#B45309'],
-        'Clothing' => ['#FCE8F3', '#BE185D'],
-        'Sports & Outdoors' => ['#EAF7E8', '#15803D'],
-        'Stationery' => ['#F3E8FF', '#7E22CE'],
-        'Musical Instruments' => ['#FFF1E6', '#C2410C'],
-        'Tutoring' => ['#E0F2FE', '#0369A1'],
-        'Repairs & Services' => ['#F1F5F9', '#334155'],
+        'Textbooks' => ['#1A3FA0', '#F7C531', '#FFFFFF'],
+        'Electronics' => ['#0B6E4F', '#F7C531', '#FFFFFF'],
+        'Furniture' => ['#F7C531', '#D3105A', '#FFFFFF'],
+        'Clothing' => ['#D3105A', '#F7C531', '#FFFFFF'],
+        'Sports & Outdoors' => ['#0B6E4F', '#D3105A', '#FFFFFF'],
+        'Stationery' => ['#1A3FA0', '#D3105A', '#FFFFFF'],
+        'Musical Instruments' => ['#D3105A', '#0B6E4F', '#F7C531'],
+        'Tutoring' => ['#F7C531', '#1A3FA0', '#FFFFFF'],
+        'Repairs & Services' => ['#16120F', '#F7C531', '#FFFFFF'],
     ];
 
     public function run(): void
@@ -376,18 +377,78 @@ class DemoSeeder extends Seeder
         Coupon::factory()->expired()->create(['code' => 'EID2026', 'created_by' => $admin->id]);
     }
 
+    /**
+     * Placeholder photo for a seeded listing, painted in the site's enamel style:
+     * a saturated category ground, a scalloped medallion and the listing's object
+     * drawn in ink outline. Stand-ins until students upload real photos.
+     */
     private function placeholderSvg(string $title, string $category): string
     {
-        [$bg, $fg] = self::CATEGORY_COLORS[$category] ?? ['#F1F5F9', '#334155'];
-        $initials = e(Str::of($title)->explode(' ')->take(2)->map(fn ($w) => Str::upper(Str::substr($w, 0, 1)))->implode(''));
-        $label = e($category);
+        [$ground, $medallion, $fill] = self::CATEGORY_COLORS[$category] ?? ['#16120F', '#F7C531', '#FFFFFF'];
+        $ink = '#16120F';
+        $label = e($title);
+
+        $petals = collect(range(0, 11))->map(function (int $i) use ($medallion, $ink) {
+            $angle = deg2rad($i * 30);
+            $x = round(400 + 172 * cos($angle), 1);
+            $y = round(300 + 172 * sin($angle), 1);
+
+            return "<circle cx=\"{$x}\" cy=\"{$y}\" r=\"44\" fill=\"{$medallion}\" stroke=\"{$ink}\" stroke-width=\"8\"/>";
+        })->implode('');
+
+        // Draw the listing's own object; fall back to the category's when no drawing fits.
+        $key = self::LISTING_PICTOGRAMS[$title] ?? $category;
+        $object = str_replace(['{fill}', '{ground}', '{ink}'], [$fill, $ground, $ink], self::PICTOGRAMS[$key] ?? self::PICTOGRAMS['Textbooks']);
 
         return <<<SVG
-            <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-              <rect width="800" height="600" fill="{$bg}"/>
-              <text x="400" y="320" font-family="system-ui, sans-serif" font-size="160" font-weight="700" fill="{$fg}" text-anchor="middle">{$initials}</text>
-              <text x="400" y="420" font-family="system-ui, sans-serif" font-size="32" fill="{$fg}" opacity="0.7" text-anchor="middle">{$label}</text>
+            <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="{$label}">
+              <rect width="800" height="600" fill="{$ground}"/>
+              <rect x="22" y="22" width="756" height="556" rx="28" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>
+              {$petals}
+              <circle cx="400" cy="300" r="172" fill="{$medallion}" stroke="{$ink}" stroke-width="8"/>
+              <circle cx="400" cy="300" r="146" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round"/>
+              <g stroke="{$ink}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">{$object}</g>
             </svg>
             SVG;
     }
+
+    /** Seeded listings whose object differs from their category's default drawing. */
+    private const LISTING_PICTOGRAMS = [
+        'Logitech M331 silent mouse' => 'mouse',
+        'Xiaomi 20000 mAh power bank' => 'powerbank',
+        'Arduino Uno starter kit' => 'board',
+        'Study desk lamp with USB port' => 'lamp',
+        'Foldable study table' => 'table',
+        'Engineering drawing set' => 'setsquare',
+        'DSLR camera Canon 1300D with kit lens' => 'camera',
+        'Camping tent (4 person)' => 'tent',
+        'Projector for club events' => 'projector',
+        'Python and DSA tutoring' => 'laptop',
+        'Laptop cleaning and thermal paste' => 'laptop',
+        'Phone screen protector fitting' => 'phone',
+    ];
+
+    /** Drawn objects, centred on (400, 300): category defaults plus per-listing drawings. */
+    private const PICTOGRAMS = [
+        'mouse' => '<rect x="340" y="176" width="120" height="208" rx="60" fill="{fill}"/><path d="M340 262h120M400 176v86" fill="none"/><rect x="391" y="200" width="18" height="34" rx="9" fill="#F7C531"/>',
+        'powerbank' => '<rect x="330" y="186" width="140" height="224" rx="22" fill="{fill}"/><rect x="358" y="226" width="84" height="124" rx="10" fill="#F7C531"/><path d="M406 244l-26 46h40l-26 46" fill="none"/><rect x="380" y="410" width="40" height="16" rx="4" fill="{ink}"/>',
+        'board' => '<rect x="284" y="206" width="232" height="168" rx="14" fill="{fill}"/><rect x="356" y="256" width="88" height="66" rx="6" fill="{ink}"/><g fill="#F7C531"><circle cx="314" cy="232" r="9"/><circle cx="344" cy="232" r="9"/><circle cx="374" cy="232" r="9"/><circle cx="404" cy="232" r="9"/><circle cx="434" cy="232" r="9"/><circle cx="464" cy="232" r="9"/><circle cx="314" cy="348" r="9"/><circle cx="344" cy="348" r="9"/><circle cx="374" cy="348" r="9"/></g><rect x="470" y="324" width="36" height="34" rx="4" fill="#D3105A"/>',
+        'lamp' => '<path d="M320 420h160" fill="none"/><rect x="330" y="404" width="140" height="22" rx="8" fill="{fill}"/><path d="M400 404V300l-46-60" fill="none"/><path d="M286 228l76-52 46 66-76 52z" fill="#F7C531"/><circle cx="400" cy="300" r="12" fill="{fill}"/>',
+        'table' => '<rect x="266" y="236" width="268" height="36" rx="8" fill="{fill}"/><path d="M300 272l-22 140M500 272l22 140M330 272l70 100 70-100" fill="none"/>',
+        'setsquare' => '<path d="M286 410V196l214 214z" fill="{fill}"/><path d="M326 370v-80l80 80z" fill="#F7C531"/><path d="M286 250h18M286 300h18M286 350h18" fill="none" stroke-width="6"/>',
+        'camera' => '<path d="M350 214l22-32h56l22 32" fill="{fill}"/><rect x="276" y="212" width="248" height="168" rx="22" fill="{fill}"/><circle cx="400" cy="296" r="60" fill="#F7C531"/><circle cx="400" cy="296" r="28" fill="{ink}"/><circle cx="484" cy="246" r="9" fill="{ink}" stroke="none"/>',
+        'tent' => '<path d="M254 404 400 186l146 218z" fill="{fill}"/><path d="M400 186 356 404h88z" fill="#F7C531"/><path d="M232 404h336" fill="none"/>',
+        'projector' => '<rect x="266" y="236" width="268" height="124" rx="22" fill="{fill}"/><circle cx="338" cy="298" r="42" fill="#F7C531"/><circle cx="338" cy="298" r="17" fill="{ink}"/><path d="M412 280h92M412 314h92" fill="none"/><path d="M300 360v34M500 360v34" fill="none"/>',
+        'laptop' => '<rect x="298" y="186" width="204" height="146" rx="12" fill="{fill}"/><rect x="320" y="206" width="160" height="104" rx="6" fill="#F7C531"/><path d="M256 340h288l-22 42H278z" fill="{fill}"/><path d="M346 238l-18 18 18 18M454 238l18 18-18 18" fill="none" stroke-width="6"/>',
+        'phone' => '<rect x="344" y="168" width="112" height="236" rx="22" fill="{fill}"/><rect x="360" y="198" width="80" height="166" rx="6" fill="#F7C531"/><path d="M386 384h28" fill="none"/>',
+        'Textbooks' => '<rect x="292" y="320" width="216" height="52" rx="8" fill="{fill}"/><rect x="306" y="268" width="196" height="52" rx="8" fill="#F7C531"/><rect x="284" y="216" width="226" height="52" rx="8" fill="{fill}"/><path d="M318 216v52M318 320v52M478 268v52" fill="none"/>',
+        'Electronics' => '<rect x="322" y="186" width="156" height="228" rx="20" fill="{fill}"/><rect x="344" y="208" width="112" height="50" rx="8" fill="#F7C531"/><g fill="{ink}" stroke="none"><circle cx="360" cy="290" r="11"/><circle cx="400" cy="290" r="11"/><circle cx="440" cy="290" r="11"/><circle cx="360" cy="330" r="11"/><circle cx="400" cy="330" r="11"/><circle cx="440" cy="330" r="11"/><circle cx="360" cy="370" r="11"/><circle cx="400" cy="370" r="11"/><circle cx="440" cy="370" r="11"/></g>',
+        'Furniture' => '<path d="M338 330 326 424M462 330l12 94M350 330v60M450 330v60" fill="none"/><rect x="332" y="176" width="136" height="124" rx="16" fill="{fill}"/><rect x="314" y="296" width="172" height="36" rx="10" fill="{fill}"/>',
+        'Clothing' => '<path d="M334 186 372 172c10 22 46 22 56 0l38 14 54 52-38 36-16-16v158H334V258l-16 16-38-36z" fill="{fill}"/><path d="M372 172c10 22 46 22 56 0" fill="none"/>',
+        'Sports & Outdoors' => '<g transform="rotate(-32 400 300)"><ellipse cx="400" cy="244" rx="70" ry="92" fill="{fill}"/><path d="M400 152v184M352 196h96M340 244h120M352 292h96" fill="none" stroke-width="5"/><rect x="390" y="336" width="20" height="104" rx="8" fill="#F7C531"/></g>',
+        'Stationery' => '<g transform="rotate(-38 400 300)"><rect x="262" y="270" width="226" height="60" rx="6" fill="{fill}"/><path d="M488 270l64 30-64 30z" fill="#F7C531"/><rect x="236" y="270" width="30" height="60" rx="8" fill="#D3105A"/></g>',
+        'Musical Instruments' => '<g transform="rotate(-30 400 300)"><rect x="388" y="132" width="24" height="150" rx="6" fill="{fill}"/><rect x="380" y="112" width="40" height="34" rx="8" fill="{fill}"/><path d="M400 260c-40 0-58 22-50 48 6 18-34 22-34 62 0 40 40 58 84 58s84-18 84-58c0-40-40-44-34-62 8-26-10-48-50-48z" fill="{fill}"/><circle cx="400" cy="340" r="20" fill="{ink}"/></g>',
+        'Tutoring' => '<path d="M322 286v58c22 26 134 26 156 0v-58" fill="{fill}"/><path d="M400 202l150 58-150 58-150-58z" fill="{fill}"/><path d="M528 268v76" fill="none"/><circle cx="528" cy="352" r="12" fill="#D3105A"/>',
+        'Repairs & Services' => '<g transform="rotate(-40 400 300)"><rect x="352" y="282" width="196" height="40" rx="20" fill="{fill}"/><circle cx="324" cy="302" r="58" fill="{fill}"/><rect x="262" y="288" width="58" height="28" fill="{ground}" stroke="none"/><path d="M266 288h52v28h-52" fill="none"/></g>',
+    ];
 }
