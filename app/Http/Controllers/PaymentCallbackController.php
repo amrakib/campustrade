@@ -30,7 +30,7 @@ class PaymentCallbackController extends Controller
     public function ipn(Request $request): Response
     {
         $this->callbacks->handle(
-            (string) $request->input('tran_id'),
+            $this->text($request, 'tran_id'),
             $request->input('status') === 'VALID' ? 'success' : 'fail',
             $request->all(),
         );
@@ -38,9 +38,15 @@ class PaymentCallbackController extends Controller
         return response('OK');
     }
 
+    /** A string input, or '' when missing or sent as an array (these routes have no session to validate against). */
+    private function text(Request $request, string $key): string
+    {
+        return is_string($v = $request->input($key)) ? $v : '';
+    }
+
     private function finish(Request $request, string $outcome): RedirectResponse
     {
-        $payment = $this->callbacks->handle((string) $request->input('tran_id'), $outcome, $request->all());
+        $payment = $this->callbacks->handle($this->text($request, 'tran_id'), $outcome, $request->all());
 
         return $payment
             ? redirect()->route('checkout.result', $payment->tran_id, 303)

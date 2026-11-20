@@ -218,3 +218,46 @@ it('cart Checkout button stays disabled when nothing is available', function () 
     $this->actingAs($this->buyer)->get(route('cart.index'))
         ->assertDontSee('href="'.route('checkout.show').'"', false);
 });
+
+it('after starting a checkout the buyer can go back and pay again', function () {
+    $first = ($this->payment)();
+
+    $this->actingAs($this->buyer)->get(route('checkout.show'))
+        ->assertOk()
+        ->assertSee('Calculus textbook')
+        ->assertSee('name="expected_total" value="255000"', false);
+    $this->actingAs($this->buyer)->get(route('cart.index'))->assertSee('href="'.route('checkout.show').'"', false);
+
+    ($this->post)([$this->a->id, $this->b->id], 255000)->assertRedirect();
+
+    $second = Payment::where('id', '!=', $first->id)->firstOrFail();
+    expect($first->fresh()->status)->toBe(PaymentStatus::Cancelled)
+        ->and($second->status)->toBe(PaymentStatus::Initiated)
+        ->and($this->a->fresh()->status)->toBe(ListingStatus::Reserved)
+        ->and($second->orders()->with('items')->get()->flatMap->items->pluck('listing_id')->sort()->values()->all())
+        ->toBe([$this->a->id, $this->b->id]);
+});
+
+it('an item another buyer is holding is still not available at checkout', function () {
+    $rival = User::factory()->create();
+    app(CartService::class)->add($rival, $this->a);
+    app(CheckoutService::class)->start($rival, [$this->a->id], 180000);
+
+    $this->actingAs($this->buyer)->get(route('checkout.show'))
+        ->assertDontSee('name="listing_ids[]" value="'.$this->a->id.'"', false);
+});
+
+it('array tran_id or val_id input does not crash a callback', function () {
+    $this->post(route('payments.success'), ['tran_id' => ['x']])->assertRedirect(route('home'));
+
+    $payment = ($this->payment)();
+    $this->post(route('payments.success'), ['tran_id' => $payment->tran_id, 'val_id' => ['x']])->assertRedirect();
+    $this->post(route('payments.ipn'), ['tran_id' => ['x']])->assertOk();
+});
+
+it('refuses the fake gateway driver in production', function () {
+    config(['services.sslcommerz.driver' => 'fake']);
+    app()->detectEnvironment(fn () => 'production');
+
+    app(PaymentGateway::class);
+})->throws(InvalidArgumentException::class, 'fake');

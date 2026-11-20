@@ -40,9 +40,14 @@ return [
     'trust_score_prior_weight' => 5,
 
     // Registration: allowed university email domains (comma separated).
+    // "*.uiu.ac.bd" allows uiu.ac.bd itself and any subdomain (e.g. bscse.uiu.ac.bd).
     'allowed_email_domains' => array_filter(array_map(
         'trim',
-        explode(',', (string) env('CAMPUSTRADE_EMAIL_DOMAINS', 'g.bracu.ac.bd,bracu.ac.bd'))
+        explode(',', (string) env('CAMPUSTRADE_EMAIL_DOMAINS', implode(',', [
+            'g.bracu.ac.bd', 'northsouth.edu', 'iub.edu.bd', 'std.ewubd.edu', 'student.aiub.edu',
+            '*.uiu.ac.bd', 'diu.edu.bd', 's.diu.edu.bd', 'aust.edu', '*.du.ac.bd', '*.buet.ac.bd',
+            'iut-dhaka.edu', '*.mist.ac.bd', '*.bup.edu.bd', 'ulab.edu.bd',
+        ])))
     )),
 
 ];

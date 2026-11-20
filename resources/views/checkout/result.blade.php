@@ -2,8 +2,6 @@
 @php
     use App\Enums\PaymentStatus;
     use App\Services\CartSummary;
-
-    $money = fn ($decimal) => CartSummary::money((int) round(((float) $decimal) * 100));
 @endphp
 <x-site-layout title="Your payment">
     <section class="mx-auto max-w-3xl px-4 py-10 sm:px-6 md:py-14" aria-labelledby="result-title">
@@ -22,7 +20,7 @@
                             @foreach ($order->items as $item)
                                 <li class="flex items-baseline justify-between gap-4 px-5 py-3">
                                     <span class="min-w-0 break-words font-semibold">{{ $item->title }}</span>
-                                    <span class="numerals shrink-0 font-extrabold">{{ $money($item->price) }}</span>
+                                    <span class="numerals shrink-0 font-extrabold">{{ CartSummary::moneyFromDecimal($item->price) }}</span>
                                 </li>
                             @endforeach
                         </ul>
@@ -33,7 +31,7 @@
         @elseif ($payment->status === PaymentStatus::Paid)
             <h1 id="result-title" class="sign-paint m-paint text-5xl md:text-6xl">Sold before you paid</h1>
             <div class="plate mt-8 flex flex-col gap-3 px-6 py-8" role="status">
-                <p class="text-lg font-bold">Your payment of {{ $money($payment->amount) }} arrived after the items were sold, so no order was placed. A refund is due to you.</p>
+                <p class="text-lg font-bold">Your payment of {{ CartSummary::moneyFromDecimal($payment->amount) }} arrived after the items were sold, so no order was placed. A refund is due to you.</p>
                 @foreach ($cancelled->pluck('cancellation_reason')->filter()->unique() as $reason)
                     <p class="text-ink-soft">{{ $reason }}</p>
                 @endforeach

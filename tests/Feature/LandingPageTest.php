@@ -19,7 +19,7 @@ it('shows active listings to guests with a working search', function () {
 it('filters listings by keyword and category', function () {
     $books = Category::factory()->create(['name' => 'Textbooks', 'slug' => 'textbooks']);
     Listing::factory()->create(['title' => 'Discrete Mathematics by Rosen', 'category_id' => $books->id]);
-    Listing::factory()->create(['title' => 'Desk lamp']);
+    Listing::factory()->create(['title' => 'Desk lamp', 'created_at' => now()->subDay()]); // older, so the hero showcase (newest sale) is never the lamp
 
     $this->get('/?q=mathematics')
         ->assertOk()

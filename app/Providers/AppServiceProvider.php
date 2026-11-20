@@ -25,7 +25,9 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(PaymentGateway::class, fn () => match ($driver = config('services.sslcommerz.driver')) {
             'sslcommerz' => new SslcommerzGateway,
-            'fake' => new FakeGateway,
+            'fake' => $this->app->isProduction()
+                ? throw new InvalidArgumentException('The fake payment driver cannot be used in production.')
+                : new FakeGateway,
             default => throw new InvalidArgumentException("Unknown payment gateway driver [{$driver}]."),
         });
     }

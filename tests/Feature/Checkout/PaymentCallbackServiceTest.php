@@ -200,3 +200,41 @@ it('late success never frees an item another buyer has since reserved', function
         ->and($held->status)->toBe(ListingStatus::Reserved)
         ->and($held->reserved_until->equalTo($until))->toBeTrue();
 });
+
+it('a paid callback on a payment replaced by a second checkout records a refund and leaves the new hold alone', function () {
+    $second = app(CheckoutService::class)->start($this->buyer, $this->listings->pluck('id')->all(), 255000);
+    expect($this->payment->fresh()->status)->toBe(PaymentStatus::Cancelled);
+    $until = $this->listings[0]->fresh()->reserved_until;
+
+    $payment = ($this->success)();
+
+    expect($payment->status)->toBe(PaymentStatus::Paid)
+        ->and($payment->orders->every(fn ($o) => $o->status === OrderStatus::Cancelled
+            && $o->cancellation_reason === 'Items were sold before your payment arrived; refund due'))->toBeTrue()
+        ->and($second->fresh()->status)->toBe(PaymentStatus::Initiated);
+    foreach ($this->listings as $listing) {
+        $held = $listing->fresh();
+        expect($held->status)->toBe(ListingStatus::Reserved)->and($held->reserved_until->equalTo($until))->toBeTrue();
+    }
+});
+
+it('a paid callback on a cancelled payment with the items still free places fresh orders', function () {
+    app(PaymentCallbackService::class)->handle($this->payment->tran_id, 'cancel', []);
+
+    $payment = ($this->success)();
+
+    expect($payment->status)->toBe(PaymentStatus::Paid)
+        ->and($payment->orders->where('status', OrderStatus::Placed))->toHaveCount(2)
+        ->and($this->listings->every(fn ($l) => $l->fresh()->status === ListingStatus::Sold))->toBeTrue();
+});
+
+it('a paid callback on a failed payment with an item sold meanwhile records a refund due', function () {
+    app(PaymentCallbackService::class)->handle($this->payment->tran_id, 'fail', []);
+    $this->listings[0]->forceFill(['status' => ListingStatus::Sold])->save();
+
+    $payment = ($this->success)();
+
+    expect($payment->status)->toBe(PaymentStatus::Paid)
+        ->and($payment->orders->every(fn ($o) => $o->status === OrderStatus::Cancelled
+            && $o->cancellation_reason === 'Items were sold before your payment arrived; refund due'))->toBeTrue();
+});

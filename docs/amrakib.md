@@ -674,6 +674,35 @@ That brings the suite to 94 tests.
 
 ---
 
+## 16. Code audit fixes
+
+**What and why:** I audited the whole repository and fixed the five most important findings.
+
+1. **University-only sign-up.** The allowed domains were in the config but never checked, so a Gmail address could register.
+   - `User::hasUniversityEmail()` checks the email's domain against `campustrade.allowed_email_domains`, and `User::universityEmailRule()` uses it for sign-up and for profile email changes. Without the profile check, someone could switch to Gmail after joining.
+   - The list now covers 14 Bangladeshi universities. An entry like `*.uiu.ac.bd` allows `uiu.ac.bd` and any subdomain, such as `bscse.uiu.ac.bd`. Entries without `*.` must match exactly, so `x.northsouth.edu` and `evilnorthsouth.edu` are refused.
+   - The list can be changed through `CAMPUSTRADE_EMAIL_DOMAINS` in `.env`. `.env.example` has the full list.
+2. **Deleting an account after buying.** Payments and orders keep their user (`restrictOnDelete`), so the delete failed with an error page after the student had already been logged out.
+   - Now the database error (SQLSTATE 23503, a foreign-key violation) becomes a message under the password field ("This account has payments or orders, so it can't be deleted."), and the student is logged back in.
+   - The delete runs in its own transaction so PostgreSQL can roll it back cleanly.
+   - Logging out must happen before the delete. Logging out saves the user (it refreshes the "remember me" token), which would re-create a deleted row.
+3. **One money helper.** Turning a price like `"1800.50"` into poisha (`180050`) was written in five places. Now there is one: `CartSummary::poisha()`, used by the cart, checkout and payment callbacks, and by the cart page through `CartSummary::moneyFromDecimal()`.
+4. **Deadlock risk when releasing holds.** `CheckoutService::cancel()` now locks the items in id order (`Listing::lockForCheckout`) before putting them back on sale, like checkout does. Two transactions can no longer wait on each other.
+5. **Tests.**
+   - Allowed and refused emails: a listed domain, a second domain, a subdomain where allowed, the base domain of a subdomain rule, Gmail, a subdomain where not allowed, and a lookalike domain.
+   - Profile email change to Gmail is refused.
+   - An account with a payment is kept, and the student is told why.
+
+**A flaky test, fixed:** "filters listings by keyword and category" failed now and then. The landing hero shows the newest sale listing; when the "Desk lamp" was created a second after the textbook, it appeared in the hero and the "don't see Desk lamp" check failed. The test now makes the lamp a day older.
+
+**Files:** `app/Models/User.php`, `config/campustrade.php`, `.env.example`, `app/Http/Controllers/Auth/RegisteredUserController.php`, `app/Http/Requests/ProfileUpdateRequest.php`, `app/Http/Controllers/ProfileController.php`, `app/Services/{CartSummary,CartService,CheckoutService,PaymentCallbackService}.php`, `resources/views/cart/partials/board.blade.php`, and tests in `tests/Feature/{Auth/RegistrationTest,ProfileTest,LandingPageTest}.php`.
+
+**Commands:** `php artisan test` (169 passed), `vendor/bin/pint`.
+
+**Concepts to review:** custom validation rules (closures); foreign-key actions (`restrictOnDelete`, `cascadeOnDelete`); SQLSTATE codes; savepoints (a transaction inside a transaction); why time-based ordering makes tests flaky.
+
+---
+
 ## Glossary
 
 - **MVC:** Model–View–Controller. Models hold data and rules, Views render HTML, Controllers connect a request to both.

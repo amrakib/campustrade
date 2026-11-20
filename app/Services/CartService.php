@@ -4,9 +4,11 @@ namespace App\Services;
 
 use App\Enums\ListingStatus;
 use App\Enums\ListingType;
+use App\Enums\PaymentStatus;
 use App\Exceptions\CartRefusal;
 use App\Models\CartItem;
 use App\Models\Listing;
+use App\Models\OrderItem;
 use App\Models\User;
 
 /** F6 Shopping Cart: the rules for what may go in a cart, and the totals. */
@@ -58,12 +60,19 @@ class CartService
             ->oldest()
             ->get();
 
+        // Items held by the buyer's own open checkout stay buyable, so "go back and pay again" works.
+        $held = OrderItem::query()
+            ->whereIn('listing_id', $items->pluck('listing_id'))
+            ->whereHas('order.payment', fn ($q) => $q->where('user_id', $user->id)->where('status', PaymentStatus::Initiated))
+            ->pluck('listing_id');
+        $items->each(fn (CartItem $item) => $item->heldByBuyer = $held->contains($item->listing_id));
+
         $groups = $items
             ->groupBy(fn (CartItem $item) => $item->listing->user_id)
             ->map(fn ($sellerItems) => [
                 'seller' => $sellerItems->first()->listing->seller,
                 'items' => $sellerItems->values(),
-                'subtotal' => $sellerItems->filter->isAvailable()->sum(fn (CartItem $item) => self::poisha($item->listing->price)),
+                'subtotal' => $sellerItems->filter->isAvailable()->sum(fn (CartItem $item) => CartSummary::poisha($item->listing->price)),
             ])
             ->sortBy(fn (array $group) => $group['seller']->name)
             ->values();
@@ -75,11 +84,5 @@ class CartService
             availableCount: $items->filter->isAvailable()->count(),
             availableSellerCount: $groups->filter(fn (array $group) => $group['items']->contains->isAvailable())->count(),
         );
-    }
-
-    /** "1800.50" → 180050. Prices are numeric(10,2) strings, so this is exact. */
-    private static function poisha(?string $price): int
-    {
-        return (int) round(((float) $price) * 100);
     }
 }

@@ -31,7 +31,11 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('status', CheckoutRefusal::empty()->getMessage());
         }
 
-        return view('checkout.show', ['summary' => $summary]);
+        $groups = $summary->groups
+            ->map(fn (array $group) => [...$group, 'items' => $group['items']->filter->isAvailable()->values()])
+            ->reject(fn (array $group) => $group['items']->isEmpty());
+
+        return view('checkout.show', ['summary' => $summary, 'groups' => $groups]);
     }
 
     public function store(CheckoutRequest $request, PaymentGateway $gateway): RedirectResponse

@@ -27,6 +27,18 @@ final class CartSummary
         return $this->itemCount === 0;
     }
 
+    /** A numeric(10,2) string such as "1800.50" → 180050. The one place prices become integer poisha. */
+    public static function poisha(string|float|null $decimal): int
+    {
+        return (int) round(((float) $decimal) * 100);
+    }
+
+    /** A numeric(10,2) string such as "1800.50" → "Tk 1,800.50". */
+    public static function moneyFromDecimal(string|float|null $decimal): string
+    {
+        return self::money(self::poisha($decimal));
+    }
+
     /** 180050 → "Tk 1,800.50", 75000 → "Tk 750". */
     public static function money(int $poisha): string
     {

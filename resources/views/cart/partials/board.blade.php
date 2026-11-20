@@ -65,7 +65,7 @@
                                     </div>
 
                                     <div class="flex shrink-0 flex-col items-end gap-2">
-                                        <p class="numerals text-lg font-extrabold {{ $available ? '' : 'text-ink-soft line-through' }}">{{ CartSummary::money((int) round(((float) $listing->price) * 100)) }}</p>
+                                        <p class="numerals text-lg font-extrabold {{ $available ? '' : 'text-ink-soft line-through' }}">{{ CartSummary::moneyFromDecimal($listing->price) }}</p>
                                         <form method="POST" action="{{ route('cart.destroy', $item) }}" data-cart-form x-data="{ busy: false }" @submit="busy = true" @cart-done="busy = false">
                                             @csrf
                                             @method('DELETE')

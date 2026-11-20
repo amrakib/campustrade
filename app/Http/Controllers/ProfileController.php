@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
@@ -48,9 +50,21 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        // Log out first: logging out saves the user, which would re-create a deleted row.
         Auth::logout();
 
-        $user->delete();
+        try {
+            DB::transaction(fn () => $user->delete()); // own savepoint, so a refused delete rolls back cleanly
+        } catch (QueryException $e) {
+            // 23503: payments and orders keep their user (restrictOnDelete), so money records survive.
+            if ($e->getCode() !== '23503') {
+                throw $e;
+            }
+
+            Auth::login($user);
+
+            return back()->withErrors(['password' => "This account has payments or orders, so it can't be deleted."], 'userDeletion');
+        }
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

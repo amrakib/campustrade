@@ -14,6 +14,9 @@ class CartItem extends Model
 
     protected $fillable = ['listing_id'];
 
+    /** Set by CartService::summary: the buyer's own open checkout is holding this listing, so they may pay again. */
+    public bool $heldByBuyer = false;
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -28,6 +31,7 @@ class CartItem extends Model
     public function isAvailable(): bool
     {
         return $this->listing->type === ListingType::Sale
-            && $this->listing->status === ListingStatus::Active;
+            && ($this->listing->status === ListingStatus::Active
+                || ($this->heldByBuyer && $this->listing->status === ListingStatus::Reserved));
     }
 }

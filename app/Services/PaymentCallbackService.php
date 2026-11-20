@@ -33,7 +33,7 @@ class PaymentCallbackService
         match ($outcome) {
             'fail' => $this->checkout->cancel($payment, PaymentStatus::Failed, 'Payment failed'),
             'cancel' => $this->checkout->cancel($payment, PaymentStatus::Cancelled, 'Payment cancelled'),
-            'success' => $this->success($payment, (string) ($payload['val_id'] ?? '')),
+            'success' => $this->success($payment, is_string($v = $payload['val_id'] ?? null) ? $v : ''),
             default => throw new InvalidArgumentException("Unknown payment outcome [{$outcome}]."),
         };
 
@@ -42,8 +42,8 @@ class PaymentCallbackService
 
     private function success(Payment $payment, string $valId): void
     {
-        // Already settled: skip the gateway round trip.
-        if (! in_array($payment->status, [PaymentStatus::Initiated, PaymentStatus::Expired], true)) {
+        // Already settled: skip the gateway round trip. Expired, failed and cancelled still take the late path.
+        if ($payment->status === PaymentStatus::Paid) {
             return;
         }
 
@@ -56,10 +56,9 @@ class PaymentCallbackService
             return;
         }
 
-        $poisha = fn ($v) => (int) round((float) $v * 100);
         $verified = in_array($result['status'] ?? '', ['VALID', 'VALIDATED'], true)
             && ($result['tran_id'] ?? null) === $payment->tran_id
-            && $poisha($result['amount'] ?? 0) === $poisha($payment->amount)
+            && CartSummary::poisha($result['amount'] ?? 0) === CartSummary::poisha($payment->amount)
             && ($result['currency'] ?? null) === 'BDT';
 
         if (! $verified) {
@@ -69,19 +68,19 @@ class PaymentCallbackService
             return;
         }
 
-        DB::transaction(function () use ($payment, $valId, $result, $poisha) {
+        DB::transaction(function () use ($payment, $valId, $result) {
             $locked = Payment::query()->lockForUpdate()->find($payment->id);
-            $late = $locked->status === PaymentStatus::Expired;
-            if (! $late && $locked->status !== PaymentStatus::Initiated) {
+            if ($locked->status === PaymentStatus::Paid) {
                 return; // a duplicate callback got here first
             }
+            $late = $locked->status !== PaymentStatus::Initiated;
 
             $orders = $locked->orders()->with('items')->get();
             $listings = Listing::lockForCheckout($orders->flatMap->items->pluck('listing_id')->all());
             $wanted = $late ? ListingStatus::Active : ListingStatus::Reserved;
             $free = $listings->every(fn (Listing $l) => $l->status === $wanted)
                 // A late payment gets orders at today's prices, so they must still add up to what was paid.
-                && (! $late || $listings->sum(fn (Listing $l) => $poisha($l->price)) === $poisha($locked->amount));
+                && (! $late || $listings->sum(fn (Listing $l) => CartSummary::poisha($l->price)) === CartSummary::poisha($locked->amount));
 
             $locked->forceFill([
                 'status' => PaymentStatus::Paid,

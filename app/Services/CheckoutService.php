@@ -53,13 +53,15 @@ class CheckoutService
                 ->where('user_id', $buyer->id)
                 ->where('purpose', PaymentPurpose::Checkout)
                 ->where('status', PaymentStatus::Initiated)
+                ->orderBy('id')
+                ->lockForUpdate()
                 ->get();
             $oldIds = OrderItem::query()
                 ->whereHas('order', fn ($q) => $q->whereIn('payment_id', $old->modelKeys()))
                 ->pluck('listing_id')
                 ->all();
 
-            // Lock everything in one id-ordered pass first, so cancelling the earlier hold can't deadlock.
+            // Lock order is payments (above), then listings in id order, as in the callbacks, so nothing can deadlock.
             Listing::lockForCheckout(array_values(array_unique([...$ids, ...$oldIds])));
             $old->each(fn (Payment $p) => $this->cancel($p, PaymentStatus::Cancelled, 'Replaced by a new checkout'));
 
@@ -78,7 +80,7 @@ class CheckoutService
                 throw CheckoutRefusal::changed($bad);
             }
 
-            $totalPoisha = $listings->sum(fn (Listing $l) => $this->poisha($l->price));
+            $totalPoisha = $listings->sum(fn (Listing $l) => CartSummary::poisha($l->price));
             if ($totalPoisha !== $expectedTotal) {
                 throw CheckoutRefusal::totalChanged(CartSummary::money($totalPoisha));
             }
@@ -113,7 +115,7 @@ class CheckoutService
         $rate = (float) config('campustrade.commission_rate');
 
         return $listings->groupBy('user_id')->map(function ($items, $sellerId) use ($payment, $buyer, $rate) {
-            $subtotal = $items->sum(fn (Listing $l) => $this->poisha($l->price));
+            $subtotal = $items->sum(fn (Listing $l) => CartSummary::poisha($l->price));
             $id = DB::selectOne("select nextval('orders_id_seq') as id")->id;
 
             $order = new Order([
@@ -155,8 +157,10 @@ class CheckoutService
             $orders = $locked->orders()->where('status', OrderStatus::PendingPayment)->with('items')->get();
             $orders->each(fn (Order $order) => $order->transitionTo(OrderStatus::Cancelled, null, $note));
 
+            $ids = $orders->flatMap->items->pluck('listing_id')->all();
+            Listing::lockForCheckout($ids); // id-ordered row locks first, like start(), so a concurrent checkout can't deadlock
             Listing::query()
-                ->whereIn('id', $orders->flatMap->items->pluck('listing_id'))
+                ->whereIn('id', $ids)
                 ->where('status', ListingStatus::Reserved)
                 ->update(['status' => ListingStatus::Active, 'reserved_until' => null]);
 
@@ -180,10 +184,5 @@ class CheckoutService
             ->get()
             ->filter(fn (Payment $p) => $this->cancel($p, PaymentStatus::Expired, "Payment not completed in {$minutes} minutes"))
             ->count();
-    }
-
-    private function poisha(string $price): int
-    {
-        return (int) round(((float) $price) * 100);
     }
 }

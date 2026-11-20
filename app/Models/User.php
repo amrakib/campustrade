@@ -48,6 +48,31 @@ class User extends Authenticatable
         return $this->role === UserRole::Admin;
     }
 
+    /** Sign-up is for students only: the email must end in an allowed university domain. */
+    public static function hasUniversityEmail(string $email): bool
+    {
+        $domain = strtolower(substr(strrchr($email, '@') ?: '', 1));
+
+        foreach (config('campustrade.allowed_email_domains') as $allowed) {
+            $base = ltrim(strtolower($allowed), '*.');
+            if ($domain === $base || (str_starts_with($allowed, '*.') && str_ends_with($domain, '.'.$base))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Validation rule for sign-up and profile edits. */
+    public static function universityEmailRule(): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail): void {
+            if (! is_string($value) || ! self::hasUniversityEmail($value)) {
+                $fail('Use your university email address to join CampusTrade.');
+            }
+        };
+    }
+
     /** F19: suspended users cannot list or buy. */
     public function isSuspended(): bool
     {

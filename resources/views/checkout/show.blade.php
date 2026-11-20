@@ -3,7 +3,6 @@
     use App\Services\CartSummary;
     use Illuminate\Support\Str;
 
-    $money = fn ($decimal) => CartSummary::money((int) round(((float) $decimal) * 100));
     $total = CartSummary::money($summary->total);
 @endphp
 <x-site-layout title="Checkout">
@@ -23,12 +22,11 @@
             @endforeach
 
             <ul class="flex flex-col gap-6" aria-label="Items by seller">
-                @foreach ($summary->groups as $group)
+                @foreach ($groups as $group)
                     @php
                         $seller = $group['seller'];
-                        $items = $group['items']->filter(fn ($i) => $i->isAvailable());
+                        $items = $group['items'];
                     @endphp
-                    @continue($items->isEmpty())
                     <li class="plate overflow-hidden">
                         <div class="ornament-band h-3 border-t-0" aria-hidden="true"></div>
                         <div class="border-b-2 border-dashed border-tin-deep px-5 py-4">
@@ -45,7 +43,7 @@
                                             <p class="mt-0.5 inline-flex items-center gap-1 text-sm text-ink-soft"><x-icon name="pin" class="size-4" />{{ $item->listing->pickup_location }}</p>
                                         @endif
                                     </div>
-                                    <p class="numerals shrink-0 text-lg font-extrabold">{{ $money($item->listing->price) }}</p>
+                                    <p class="numerals shrink-0 text-lg font-extrabold">{{ CartSummary::moneyFromDecimal($item->listing->price) }}</p>
                                 </li>
                             @endforeach
                         </ul>
