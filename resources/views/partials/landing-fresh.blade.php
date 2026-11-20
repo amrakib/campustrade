@@ -3,7 +3,7 @@
 <section id="fresh" class="scroll-mt-20 py-14 md:py-20" aria-labelledby="fresh-title">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <h2 id="fresh-title" class="sign-paint sign-scroll text-4xl md:text-5xl">
+            <h2 id="fresh-title" tabindex="-1" class="outline-none sign-paint sign-scroll text-4xl md:text-5xl">
                 @if ($terms)
                     Results for “{{ $terms }}”
                 @elseif ($activeCategory)

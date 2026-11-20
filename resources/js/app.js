@@ -159,6 +159,9 @@ async function loadFresh(url, { push = true, scroll = false } = {}) {
         return;
     }
 
+    // Paging from the bottom of the board: come back up to its heading once the new page is in.
+    if (scroll === 'if-above') scroll = board.getBoundingClientRect().top < 0;
+
     board.classList.add('is-loading');
     board.setAttribute('aria-busy', 'true');
 
@@ -187,6 +190,8 @@ async function loadFresh(url, { push = true, scroll = false } = {}) {
 
         if (scroll) {
             document.getElementById('fresh')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+            // The clicked link was replaced; put keyboard focus on the board heading instead.
+            document.getElementById('fresh-title')?.focus({ preventScroll: true });
         }
     } catch {
         window.location.href = url;
@@ -197,7 +202,7 @@ document.addEventListener('click', (event) => {
     const link = event.target.closest('a[data-fresh-link]');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
-    loadFresh(link.href);
+    loadFresh(link.href, { scroll: 'if-above' });
 });
 
 document.addEventListener('submit', (event) => {
