@@ -28,6 +28,14 @@ return [
         'key' => env('RESEND_KEY'),
     ],
 
+    'sslcommerz' => [
+        'driver' => env('PAYMENT_GATEWAY', 'fake'),
+        'store_id' => env('SSLCOMMERZ_STORE_ID'),
+        'store_password' => env('SSLCOMMERZ_STORE_PASSWORD'),
+        'sandbox' => $sandbox = (bool) env('SSLCOMMERZ_SANDBOX', true),
+        'base_url' => $sandbox ? 'https://sandbox.sslcommerz.com' : 'https://securepay.sslcommerz.com',
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

@@ -10,16 +10,24 @@ use App\Models\Report;
 use App\Models\ServiceBooking;
 use App\Models\User;
 use App\Services\CartService;
+use App\Services\Payments\FakeGateway;
+use App\Services\Payments\PaymentGateway;
+use App\Services\Payments\SslcommerzGateway;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use InvalidArgumentException;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->bind(PaymentGateway::class, fn () => match ($driver = config('services.sslcommerz.driver')) {
+            'sslcommerz' => new SslcommerzGateway,
+            'fake' => new FakeGateway,
+            default => throw new InvalidArgumentException("Unknown payment gateway driver [{$driver}]."),
+        });
     }
 
     public function boot(): void
