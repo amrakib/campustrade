@@ -14,7 +14,7 @@
     <header class="hood">
         <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8" aria-label="Main">
             <a href="{{ route('home') }}" aria-label="CampusTrade home"><x-wordmark class="vt-wordmark" /></a>
-            <a href="{{ route('home') }}#fresh" class="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold hover:bg-white/70">
+            <a href="{{ route('home') }}#fresh" class="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">
                 Browse listings <x-icon name="arrow-right" class="size-4" />
             </a>
         </nav>

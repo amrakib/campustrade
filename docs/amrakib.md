@@ -415,6 +415,60 @@ git checkout amrakib
 
 ---
 
+## 11. Category picker, in-place filtering, bold navbar, livelier buttons
+
+**Date / commit:** 2026-11-20, "Filter listings in place, painted category picker, bold navbar". Committed locally; **not pushed until I test and approve** (new rule).
+
+**User feedback:**
+- the native category menu looked bad
+- choosing a category reloaded the whole page
+- the navbar looked muted
+- the button animation was too fast; colour change and a pop-up are welcome
+
+**What was built**
+- **`<x-category-select>`:** a painted dropdown (Alpine listbox) with arrow keys, Enter and Esc. Picking a category applies it straight away.
+- **In-place filtering.** Chips, search, pagination and "Clear" load only the listings board, with no full reload:
+  - JavaScript `fetch`es the same URL with the header `X-Fragment: fresh`
+  - `LandingController` then returns only `partials/landing-fresh.blade.php`
+  - the new HTML replaces the old board with a View Transition
+  - the URL updates with `history.pushState`, so Back works (`popstate`)
+  - any error falls back to a normal page load
+- **Navbar:** lamp-black with a painted pink and yellow rule underneath.
+- **Buttons:** a slower glint (1.15 s), plus a colour change, a 3px lift and a deeper shadow on hover; they press down on click. Chips turn marigold and lift on hover.
+
+**How it flows (MVC)**
+1. A chip is clicked, and `app.js` intercepts it.
+2. `GET /?category=electronics` is sent with the `X-Fragment` header.
+3. The route goes to `LandingController`, and `LandingSearchRequest` validates the input.
+4. The model query runs (`Listing::active()->...->paginate()`).
+5. The controller returns only the partial view, which is the "View" for that request.
+6. The browser swaps that piece of the page.
+
+The server still renders all the HTML (pure MVC, no SPA framework).
+
+**Problems and fixes**
+- **A blank strip appeared above the navbar.** The new button CSS was written outside Tailwind's `@layer`, so it overrode `sr-only` on the hidden "Skip to content" link, which then took up 44px. Fixed by moving the rules into `@layer components`. Lesson: rules outside a layer beat every layered rule, including utilities.
+- **Motion capture couldn't run** on the landing page any more, because scroll-linked animations never "rest". Screenshots were used instead.
+
+**Test:** `tests/Feature/LandingPageTest.php` gained a fragment test (63 tests pass).
+
+**Follow-up fixes after I tested:**
+- **Lifted chips were cut off at the top.** The scrolling chip row clips its content, so it now has vertical padding.
+- **The dropdown appeared under the text below it.** Entrance animations give each element its own stacking context, so the search form now has `relative z-20`.
+- **The demo step buttons had no hover animation.** They now grow a tin pill behind the label (`.step-btn::before`, scale 0.55 to 1), lift 1px, and press to 94%.
+
+**Deferred to a teammate:** sorting (newest, price low→high, price high→low) belongs to **F2 Search, Filter and Sort (Arnab, Sprint 2)** and was left for his browse page, to avoid another overlap.
+
+**Listings per page (added later, my choice):**
+- **What:** a "Show 8 / 16 / 24" control beside the listing count. It loads in place like the chips and keeps the search and category.
+- **Validation:** `LandingSearchRequest::PER_PAGE_OPTIONS` and the rule `in:8,16,24` mean only those values are accepted. Anything else redirects with an error, so nobody can request 500 rows.
+- **Where it's used:** the controller passes `$request->perPage()` to `paginate()`, and every board link carries `per_page` (left out when it's the default 8).
+- **Tests:** 2 new (65 total).
+
+**Concepts to review:** `fetch` and request headers; `history.pushState` / `popstate`; partial views; the `Vary` header; CSS cascade layers (`@layer`); ARIA listbox pattern.
+
+---
+
 ## Glossary
 
 - **MVC:** Model–View–Controller. Models hold data and rules, Views render HTML, Controllers connect a request to both.

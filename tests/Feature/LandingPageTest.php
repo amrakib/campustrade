@@ -62,3 +62,29 @@ it('greets signed-in students instead of asking them to join', function () {
         ->assertSee('Welcome back, Nusrat.')
         ->assertDontSee('Join free');
 });
+
+it('returns only the listings board when filtering in place', function () {
+    Listing::factory()->create(['title' => 'Casio scientific calculator']);
+
+    $this->withHeader('X-Fragment', 'fresh')->get('/?q=calculator')
+        ->assertOk()
+        ->assertHeader('Vary', 'X-Fragment')
+        ->assertSee('Casio scientific calculator')
+        ->assertSee('id="fresh"', false)
+        ->assertDontSee('<html', false)
+        ->assertDontSee('Buy, sell, rent and book');
+});
+
+it('shows 8 listings per page by default and lets visitors choose 16 or 24', function () {
+    Listing::factory()->count(20)->create();
+
+    expect($this->get('/')->viewData('listings')->count())->toBe(8);
+    expect($this->get('/?per_page=16')->viewData('listings')->count())->toBe(16);
+    expect($this->withHeader('X-Fragment', 'fresh')->get('/?per_page=24')->viewData('listings')->count())->toBe(20);
+});
+
+it('rejects a page size that is not offered', function () {
+    $this->get('/?per_page=500')
+        ->assertRedirect(route('home'))
+        ->assertSessionHasErrors('per_page');
+});

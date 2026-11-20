@@ -1,7 +1,7 @@
 <x-site-layout description="Buy, sell, rent and book services from students on your campus. Real listings, campus pickup, and every sale protected until the handover.">
 
     {{-- ============ First viewport: the green enamel field ============ --}}
-    <section class="on-field relative overflow-hidden bg-field text-field-ink" aria-labelledby="hero-title">
+    <section class="on-field relative z-10 overflow-x-clip bg-field text-field-ink" aria-labelledby="hero-title">
         <div class="ornament-band roll h-8 border-t-0 lg:hidden" aria-hidden="true"></div>
 
         <div class="lg:px-8 lg:py-8">
@@ -16,23 +16,16 @@
 
                 {{-- Primary action: a working search over real listings --}}
                 <form method="GET" action="{{ route('home') }}#fresh" role="search"
-                      x-data="{ busy: false }" @submit="busy = true"
-                      class="plate m-rise flex flex-col gap-2 p-2 text-ink sm:flex-row sm:items-stretch" style="--d: 380ms">
+                      data-fresh-form x-data="{ busy: false }" @submit="busy = true" @fresh-loaded.window="busy = false"
+                      class="plate m-rise relative z-20 flex flex-col gap-2 p-2 text-ink sm:flex-row sm:items-stretch" style="--d: 380ms">
                     <label for="q" class="sr-only">What do you need?</label>
-                    <div class="relative flex-1">
-                        <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-ink-soft" />
+                    <div class="field-pill relative flex-1 rounded-[var(--radius-control)] bg-tin">
+                        <x-icon name="search" class="field-icon pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-ink-soft" />
                         <input id="q" name="q" type="search" value="{{ $terms }}" maxlength="100" autocomplete="off"
                                placeholder="What do you need?"
-                               class="h-12 w-full rounded-[var(--radius-control)] border-0 bg-tin pl-10 pr-3 text-base font-medium placeholder:text-ink-soft focus:ring-2 focus:ring-cobalt">
+                               class="relative h-12 w-full rounded-[var(--radius-control)] border-0 bg-transparent pl-10 pr-3 text-base font-medium placeholder:text-ink-soft focus:ring-2 focus:ring-cobalt">
                     </div>
-                    <label for="category" class="sr-only">Category</label>
-                    <select id="category" name="category"
-                            class="h-12 rounded-[var(--radius-control)] border-0 bg-tin pl-3 pr-9 font-medium focus:ring-2 focus:ring-cobalt sm:w-48">
-                        <option value="">All categories</option>
-                        @foreach ($categories as $category)
-                            <option value="{{ $category->slug }}" @selected($activeCategory?->is($category))>{{ $category->name }}</option>
-                        @endforeach
-                    </select>
+                    <x-category-select :categories="$categories" :active="$activeCategory" class="sm:w-52" />
                     <button type="submit" class="btn-paint btn-marigold h-12 sm:px-6" :aria-busy="busy.toString()">
                         <svg x-show="busy" x-cloak class="size-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" stroke-dasharray="40 20" /></svg>
                         <span>Search</span>
@@ -91,8 +84,8 @@
                               :style="{ transform: 'translateX(' + (step * 100) + '%)' }"></span>
                         @foreach (['Available', 'Reserved', 'Code', 'Done'] as $i => $label)
                             <button type="button" @click="show({{ $i }})" :aria-pressed="(step === {{ $i }}).toString()"
-                                    class="relative z-10 rounded-[calc(var(--radius-plate)-6px)] px-1 py-2 text-sm font-bold transition-colors duration-200"
-                                    :class="step === {{ $i }} ? 'text-marigold' : 'hover:bg-tin'">{{ $label }}</button>
+                                    class="step-btn relative z-10 rounded-[calc(var(--radius-plate)-6px)] px-1 py-2 text-sm font-bold transition-colors duration-200"
+                                    :class="step === {{ $i }} ? 'is-current text-marigold' : ''">{{ $label }}</button>
                         @endforeach
                     </div>
 
@@ -119,77 +112,7 @@
         <div class="ornament-band roll h-8 border-b-0 lg:hidden" aria-hidden="true"></div>
     </section>
 
-    {{-- ============ Real listings ============ --}}
-    <section id="fresh" class="scroll-mt-20 py-14 md:py-20" aria-labelledby="fresh-title">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                <h2 id="fresh-title" class="sign-paint sign-scroll text-4xl md:text-5xl">
-                    @if ($terms)
-                        Results for “{{ $terms }}”
-                    @elseif ($activeCategory)
-                        {{ $activeCategory->name }}
-                    @else
-                        Fresh on campus
-                    @endif
-                </h2>
-                <p class="numerals font-semibold text-ink-soft">
-                    {{ $listings->total() }} {{ \Illuminate\Support\Str::plural('listing', $listings->total()) }}
-                    @if ($terms || $activeCategory)
-                        · <a href="{{ route('home') }}#fresh" class="text-cobalt underline">Clear</a>
-                    @endif
-                </p>
-            </div>
-
-            <nav class="-mx-4 mt-6 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0" aria-label="Categories">
-                <ul class="flex gap-2">
-                    <li><a href="{{ route('home', array_filter(['q' => $terms])) }}#fresh" class="chip" aria-current="{{ $activeCategory ? 'false' : 'true' }}">All</a></li>
-                    @foreach ($categories as $category)
-                        <li>
-                            <a href="{{ route('home', array_filter(['q' => $terms, 'category' => $category->slug])) }}#fresh"
-                               class="chip" aria-current="{{ $activeCategory?->is($category) ? 'true' : 'false' }}">{{ $category->name }}</a>
-                        </li>
-                    @endforeach
-                </ul>
-            </nav>
-
-            @if ($listings->isEmpty())
-                <div class="plate mt-8 flex flex-col items-center gap-4 px-6 py-14 text-center">
-                    <x-icon name="search" class="size-10 text-ink-soft" />
-                    @if ($terms || $activeCategory)
-                        <p class="text-xl font-bold">Nothing matches that yet.</p>
-                        <p class="max-w-md text-ink-soft">Try a shorter word or another category. New listings show up here as soon as students post them.</p>
-                        <a href="{{ route('home') }}#fresh" class="btn-paint btn-plate">Show everything</a>
-                    @else
-                        <p class="text-xl font-bold">No listings yet.</p>
-                        <p class="max-w-md text-ink-soft">Be the first to post a book, a gadget or a skill.</p>
-                        <a href="{{ route('register') }}" class="btn-paint btn-rani">Join and post something</a>
-                    @endif
-                </div>
-            @else
-                <ul class="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" data-reveal-list>
-                    @foreach ($listings as $listing)
-                        <li class="flex" style="--i: {{ $loop->index }}"><x-listing-plate :listing="$listing" class="w-full" /></li>
-                    @endforeach
-                </ul>
-
-                @if ($listings->hasPages())
-                    <nav class="mt-10 flex items-center justify-between gap-4" aria-label="Pages">
-                        @if ($listings->onFirstPage())
-                            <span class="btn-paint btn-plate" aria-disabled="true">Newer</span>
-                        @else
-                            <a href="{{ $listings->previousPageUrl() }}" class="btn-paint btn-plate" rel="prev">Newer</a>
-                        @endif
-                        <span class="numerals font-semibold text-ink-soft">Page {{ $listings->currentPage() }} of {{ $listings->lastPage() }}</span>
-                        @if ($listings->hasMorePages())
-                            <a href="{{ $listings->nextPageUrl() }}" class="btn-paint btn-plate" rel="next">Older</a>
-                        @else
-                            <span class="btn-paint btn-plate" aria-disabled="true">Older</span>
-                        @endif
-                    </nav>
-                @endif
-            @endif
-        </div>
-    </section>
+    @include('partials.landing-fresh')
 
     {{-- ============ How it works: three ways to trade, each shown working ============ --}}
     <section id="how" class="scroll-mt-20 bg-tin pb-14 md:pb-20" aria-labelledby="how-title">

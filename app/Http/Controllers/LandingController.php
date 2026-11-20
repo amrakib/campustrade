@@ -8,7 +8,7 @@ use App\Enums\ServiceBookingStatus;
 use App\Http\Requests\LandingSearchRequest;
 use App\Models\Category;
 use App\Models\Listing;
-use Illuminate\View\View;
+use Illuminate\Http\Response;
 
 /**
  * Public landing page: a working search over real active listings, plus real
@@ -18,29 +18,38 @@ class LandingController extends Controller
 {
     private const RELATIONS = ['images', 'category', 'seller'];
 
-    public function __invoke(LandingSearchRequest $request): View
+    public function __invoke(LandingSearchRequest $request): Response
     {
         $category = $request->category();
 
-        $listings = Listing::query()
-            ->active()
-            ->with(self::RELATIONS)
-            ->search($request->terms())
-            ->when($category, fn ($query) => $query->where('category_id', $category->id))
-            ->latest()
-            ->paginate(8)
-            ->withQueryString()
-            ->fragment('fresh');
-
-        return view('landing', [
-            'listings' => $listings,
+        $board = [
+            'listings' => Listing::query()
+                ->active()
+                ->with(self::RELATIONS)
+                ->search($request->terms())
+                ->when($category, fn ($query) => $query->where('category_id', $category->id))
+                ->latest()
+                ->paginate($request->perPage())
+                ->withQueryString()
+                ->fragment('fresh'),
             'categories' => Category::orderBy('name')->get(),
             'activeCategory' => $category,
             'terms' => $request->terms(),
+            'perPage' => $request->perPage(),
+            'perPageOptions' => LandingSearchRequest::PER_PAGE_OPTIONS,
+        ];
+
+        // Filtering, searching and paging swap only the listings board in place (no full reload).
+        if ($request->header('X-Fragment') === 'fresh') {
+            return response()->view('partials.landing-fresh', $board)->header('Vary', 'X-Fragment');
+        }
+
+        return response()->view('landing', [
+            ...$board,
             'showcase' => Listing::query()->active()->ofType(ListingType::Sale)->with(self::RELATIONS)->latest()->first(),
             'rentExample' => $this->rentExample(),
             'serviceExample' => $this->serviceExample(),
-        ]);
+        ])->header('Vary', 'X-Fragment');
     }
 
     /** The rent listing with the most upcoming bookings, so the calendar shows real taken dates. */

@@ -89,6 +89,136 @@ function revealOnScroll() {
 
 document.addEventListener('DOMContentLoaded', revealOnScroll);
 
+/* Painted category picker (resources/views/components/category-select.blade.php). */
+Alpine.data('categorySelect', (options, initial) => ({
+    options,
+    value: initial,
+    open: false,
+    active: 0,
+    up: false,
+
+    get label() {
+        return (this.options.find((o) => o.value === this.value) || this.options[0]).label;
+    },
+
+    toggle() {
+        this.open ? this.close() : this.openList();
+    },
+
+    openList() {
+        this.active = Math.max(0, this.options.findIndex((o) => o.value === this.value));
+        // Open upward when there is not enough room below the button (and more above).
+        const rect = this.$refs.button.getBoundingClientRect();
+        const needed = Math.min(this.options.length * 44 + 16, 336);
+        const below = window.innerHeight - rect.bottom;
+        this.up = below < needed && rect.top > below;
+        this.open = true;
+        // Focus without letting the browser scroll the page to the list.
+        this.$nextTick(() => this.$refs.list.focus({ preventScroll: true }));
+    },
+
+    close(refocus = false) {
+        this.open = false;
+        if (refocus) this.$refs.button.focus({ preventScroll: true });
+    },
+
+    move(step) {
+        this.active = (this.active + step + this.options.length) % this.options.length;
+        // Keep the active option visible by scrolling the list only, never the page.
+        const list = this.$refs.list;
+        const item = list.querySelector('#category-option-' + this.active);
+        if (item) {
+            if (item.offsetTop < list.scrollTop) list.scrollTop = item.offsetTop - 6;
+            else if (item.offsetTop + item.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = item.offsetTop + item.offsetHeight - list.clientHeight + 6;
+        }
+    },
+
+    choose(i) {
+        this.value = this.options[i].value;
+        this.close(true);
+        // Apply right away: submit the search form, which loads the board in place.
+        this.$nextTick(() => this.$root.closest('form')?.requestSubmit());
+    },
+
+    sync(category) {
+        this.value = category ?? '';
+    },
+}));
+
+/*
+ * In-place filtering: chips, pagination and the hero search load only the
+ * listings board (X-Fragment: fresh) instead of reloading the page. The URL
+ * and the Back button keep working; any failure falls back to a normal load.
+ */
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+async function loadFresh(url, { push = true, scroll = false } = {}) {
+    const board = document.getElementById('fresh');
+    if (!board) {
+        window.location.href = url;
+        return;
+    }
+
+    board.classList.add('is-loading');
+    board.setAttribute('aria-busy', 'true');
+
+    try {
+        const response = await fetch(url, { headers: { 'X-Fragment': 'fresh', Accept: 'text/html' } });
+        if (!response.ok || response.redirected) throw new Error('fallback');
+        const html = await response.text();
+
+        const swap = () => {
+            board.outerHTML = html;
+            revealOnScroll();
+        };
+
+        if (document.startViewTransition && !prefersReducedMotion()) {
+            await document.startViewTransition(swap).updateCallbackDone;
+        } else {
+            swap();
+        }
+
+        if (push) history.pushState({ fresh: true }, '', url);
+
+        const params = new URL(url, window.location.origin).searchParams;
+        window.dispatchEvent(new CustomEvent('fresh-loaded', {
+            detail: { category: params.get('category') ?? '', q: params.get('q') ?? '' },
+        }));
+
+        if (scroll) {
+            document.getElementById('fresh')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        }
+    } catch {
+        window.location.href = url;
+    }
+}
+
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-fresh-link]');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+    loadFresh(link.href);
+});
+
+document.addEventListener('submit', (event) => {
+    const form = event.target.closest('form[data-fresh-form]');
+    if (!form) return;
+    event.preventDefault();
+    const params = new URLSearchParams();
+    for (const [key, value] of new FormData(form)) {
+        if (String(value).trim() !== '') params.set(key, value);
+    }
+    // Keep the chosen page size when searching from the hero.
+    const perPage = new URL(window.location.href).searchParams.get('per_page');
+    if (perPage && !params.has('per_page')) params.set('per_page', perPage);
+    const query = params.toString();
+    loadFresh(form.action.split('#')[0] + (query ? '?' + query : '') + '#fresh', { scroll: true });
+});
+
+window.addEventListener('popstate', () => {
+    if (document.getElementById('fresh')) loadFresh(window.location.href, { push: false });
+});
+
 window.Alpine = Alpine;
 
 Alpine.start();

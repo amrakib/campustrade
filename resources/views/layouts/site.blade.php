@@ -19,8 +19,8 @@
             <a href="{{ route('home') }}" class="shrink-0" aria-label="CampusTrade home"><x-wordmark class="vt-wordmark" /></a>
 
             <ul class="hidden items-center gap-1 md:flex">
-                <li><a href="{{ route('home') }}#fresh" class="rounded-[var(--radius-control)] px-3 py-2 font-semibold hover:bg-white/70">Browse</a></li>
-                <li><a href="{{ route('home') }}#how" class="rounded-[var(--radius-control)] px-3 py-2 font-semibold hover:bg-white/70">How it works</a></li>
+                <li><a href="{{ route('home') }}#fresh" class="rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">Browse</a></li>
+                <li><a href="{{ route('home') }}#how" class="rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">How it works</a></li>
             </ul>
 
             <div class="ml-auto hidden items-center gap-2 md:flex">
@@ -28,10 +28,10 @@
                     <a href="{{ route('dashboard') }}" class="btn-paint btn-plate">Dashboard</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="px-3 py-2 font-semibold underline-offset-4 hover:underline">Log out</button>
+                        <button type="submit" class="pill pill-dark relative rounded-[var(--radius-control)] px-3 py-2 font-semibold">Log out</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="px-3 py-2 font-semibold underline-offset-4 hover:underline">Log in</a>
+                    <a href="{{ route('login') }}" class="pill pill-dark relative rounded-[var(--radius-control)] px-3 py-2 font-semibold">Log in</a>
                     <a href="{{ route('register') }}" class="btn-paint btn-rani">Join free</a>
                 @endauth
             </div>
@@ -47,14 +47,14 @@
         <div id="mobile-menu" x-show="open" x-cloak
              class="anim-drop border-t-2 border-ink bg-plate md:hidden">
             <ul class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4">
-                <li><a @click="open = false" href="{{ route('home') }}#fresh" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold hover:bg-tin">Browse</a></li>
-                <li><a @click="open = false" href="{{ route('home') }}#how" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold hover:bg-tin">How it works</a></li>
+                <li><a @click="open = false" href="{{ route('home') }}#fresh" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative">Browse</a></li>
+                <li><a @click="open = false" href="{{ route('home') }}#how" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative">How it works</a></li>
                 @auth
-                    <li><a href="{{ route('dashboard') }}" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold hover:bg-tin">Dashboard</a></li>
+                    <li><a href="{{ route('dashboard') }}" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative">Dashboard</a></li>
                     <li>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="w-full rounded-[var(--radius-control)] px-3 py-3 text-left font-semibold hover:bg-tin">Log out</button>
+                            <button type="submit" class="w-full rounded-[var(--radius-control)] px-3 py-3 text-left font-semibold pill relative">Log out</button>
                         </form>
                     </li>
                 @else
