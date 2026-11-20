@@ -32,7 +32,7 @@ Schema: `docs/ERD.md`. Product context: `PRODUCT.md`. Setup and run commands: `R
 | F6 Cart | `App\Services\CartService`, `CartSummary` | `CartSummary::poisha()` and `money()` / `moneyFromDecimal()` for every price |
 | F7 Checkout | `App\Services\CheckoutService` | holds listings (`reserved`) for 15 minutes, one order per seller |
 | F7 Payments | `App\Services\Payments\PaymentGateway` (`SslcommerzGateway`, `FakeGateway`), `PaymentCallbackService` | rentals (F11/F12) and service bookings (F13) take payments through the same gateway, with `payments.purpose` = `rental` / `service` |
-| F8 Orders | `Order::transitionTo()` + `order_status_histories` | the only way an order's status may change |
+| F8 Orders | `Order::transitionTo()` + `order_status_histories`; actions in `App\Services\OrderService`, rules in `OrderPolicy` | the only way an order's status may change. Every change fires `App\Events\OrderStatusChanged` (after commit): listen to it for notifications (F17) and wallet credit on `completed` (F20) |
 
 Where your feature plugs into checkout:
 - **F1 Listings (Arnab):** a listing that is `reserved` or `sold` must not be edited or deleted

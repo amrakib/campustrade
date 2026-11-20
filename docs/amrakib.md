@@ -703,6 +703,49 @@ That brings the suite to 94 tests.
 
 ---
 
+## 17. F8 Order History and Tracking (my Sprint 2 feature)
+
+**What:** buyers and sellers can see their orders and move them through Placed → Confirmed → Handed over → Completed, or Cancelled. Each change shows on a timeline with its date, time and who made it.
+- **My Orders** (`/orders`) has **Buying** and **Selling** tabs.
+- **Each order's page** shows the items, the total, a status badge, the buttons I'm allowed to use, and the history timeline.
+- **Who can do what** (rule A, my choice):
+  - the seller confirms, marks it handed over, and may cancel before handover;
+  - the buyer may cancel only before the seller confirms, and confirms receipt after handover;
+  - a scheduled command completes the order automatically 24 hours after handover.
+- **Cancelling** puts the items back on sale and shows "Refund due". An optional reason is saved as the note.
+
+**Why:** SRS FR-8 and the F8 acceptance criteria: "Invalid status changes are rejected; every change is time-stamped."
+
+**How it flows (MVC):**
+- **Route:** `POST /orders/{number}/confirm` (also `hand-over`, `cancel`, `complete`).
+- **Controller:** `OrderActionController` checks I'm the buyer or seller (`OrderPolicy::view`), then calls `OrderService`.
+- **Service:** `OrderService` locks the order row (`SELECT … FOR UPDATE`) and asks the policy again *on the locked row*. Then it calls `Order::transitionTo()`, which refuses invalid moves and writes the history row.
+- **Back to the page:** redirect with a message.
+- **Views:** `orders/index` and `orders/show` only display data. The `<x-order-status>` badge picks a colour per status.
+
+**Why the policy is checked twice:** the page can be stale. If the seller confirms while the buyer has the page open, the buyer's Cancel arrives later. "Confirmed → cancelled" is a valid move in general (the seller may do it), so `transitionTo` alone would allow it. Checking "is the *buyer* allowed now?" on the locked row refuses it with "This order changed while you were looking at it." A double click gets the same friendly message instead of an error page.
+
+**For teammates:** every status change fires `OrderStatusChanged`, only after the transaction commits (`ShouldDispatchAfterCommit`). Jami can listen to it for notifications (F17) and to credit the seller's wallet when an order completes (F20), without editing my code.
+
+**"Mark handed over"** is a plain button for now. F10 (my Sprint 4 feature) will replace it with the buyer's one-time code.
+
+**Files:**
+- `app/Services/OrderService.php`, `app/Policies/OrderPolicy.php`, `app/Events/OrderStatusChanged.php`, `app/Exceptions/OrderChanged.php`
+- `app/Http/Controllers/{OrderController,OrderActionController}.php`, `app/Http/Requests/CancelOrderRequest.php`
+- `resources/views/orders/{index,show}.blade.php`, `resources/views/components/order-status.blade.php`
+- `routes/web.php`, `routes/console.php` (`orders:auto-complete`, every ten minutes), the navbar "Orders" link, and links from the checkout result page
+- Tests: `tests/Feature/Orders/{OrderPolicyTest,OrderServiceTest,OrderHttpTest,AutoCompleteTest}.php`, plus the `orderBetween()` helper in `tests/Pest.php`
+
+**Commands:** `php artisan test --filter=Order`, `php artisan orders:auto-complete`, `php artisan schedule:work` (runs it every ten minutes).
+
+**Problems:**
+- **The factory's payment belonged to someone else.** `OrderFactory` makes a paid payment for a random user, so the refund and result-page tests needed the buyer's own payment. The `orderBetween()` helper builds a consistent order.
+- **Actions behind `can:` middleware gave a 403 on double clicks.** The routes now only check "buyer or seller", and the service decides whether the action is still allowed.
+
+**Concepts to review:** policies and `Gate::forUser()`; row locks and stale reads; events and listeners; `ShouldDispatchAfterCommit`; Laravel's scheduler (`everyTenMinutes`, `withoutOverlapping`); test helpers in `tests/Pest.php`.
+
+---
+
 ## Glossary
 
 - **MVC:** Model–View–Controller. Models hold data and rules, Views render HTML, Controllers connect a request to both.

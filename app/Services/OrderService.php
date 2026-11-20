@@ -51,6 +51,27 @@ class OrderService
         });
     }
 
+    /** Complete handed-over orders the buyer hasn't confirmed within the window. Returns how many. */
+    public function autoComplete(): int
+    {
+        $hours = (int) config('campustrade.order_auto_complete_hours');
+
+        return Order::query()
+            ->where('status', OrderStatus::HandedOver)
+            ->where('handed_over_at', '<=', now()->subHours($hours))
+            ->pluck('id')
+            ->filter(fn (int $id) => DB::transaction(function () use ($id, $hours) {
+                $locked = Order::query()->lockForUpdate()->find($id);
+                if ($locked?->status !== OrderStatus::HandedOver) {
+                    return false; // the buyer confirmed meanwhile
+                }
+                $locked->transitionTo(OrderStatus::Completed, null, "Completed automatically {$hours} hours after handover");
+
+                return true;
+            }))
+            ->count();
+    }
+
     private function act(Order $order, User $actor, string $ability, callable $change): Order
     {
         return DB::transaction(function () use ($order, $actor, $ability, $change) {

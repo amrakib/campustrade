@@ -38,8 +38,9 @@ php artisan serve             # in another, then open http://localhost:8000
 
 ### Checkout (F7)
 
-Unpaid checkouts hold their items for 15 minutes. A scheduled command frees them every minute, so for
-demos run the scheduler beside the server in a third terminal:
+Unpaid checkouts hold their items for 15 minutes. A scheduled command frees them every minute, and
+another completes handed-over orders after 24 hours (F8), so for demos run the scheduler beside the
+server in a third terminal:
 
 ```bash
 php artisan schedule:work
