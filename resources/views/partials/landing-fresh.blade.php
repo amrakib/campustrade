@@ -66,7 +66,13 @@
         @else
             <ul class="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" data-reveal-list>
                 @foreach ($listings as $listing)
-                    <li class="flex" style="--i: {{ $loop->index }}"><x-listing-plate :listing="$listing" class="w-full" /></li>
+                    <li class="flex" style="--i: {{ $loop->index }}">
+                        <x-listing-plate :listing="$listing" class="w-full">
+                            <x-slot:footer>
+                                <x-add-to-cart :listing="$listing" :in-cart="in_array($listing->id, $cartListingIds, true)" class="pt-2" />
+                            </x-slot:footer>
+                        </x-listing-plate>
+                    </li>
                 @endforeach
             </ul>
 

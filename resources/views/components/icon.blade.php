@@ -38,6 +38,9 @@
         @case('plus')
             <path d="M12 5v14M5 12h14" />
             @break
+        @case('cart')
+            <path d="M3 4h2.5l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2" /><circle cx="10" cy="19.5" r="1.5" /><circle cx="17" cy="19.5" r="1.5" />
+            @break
         @case('alert')
             <circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" />
             @break

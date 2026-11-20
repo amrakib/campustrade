@@ -952,3 +952,22 @@
         }
     }
 }
+
+/* ---- F6 cart motion ------------------------------------------------------- */
+
+@keyframes row-leave {
+    to { opacity: 0; translate: 24px 0; }
+}
+
+@keyframes total-flash {
+    0% { background: rgb(247 197 49 / 0.7); }
+    100% { background: transparent; }
+}
+
+#fresh .plate [data-swap] { min-height: 2.5rem; }
+.cart-row.is-leaving { pointer-events: none; opacity: 0.45; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .cart-row.is-leaving { animation: row-leave 220ms var(--ease-out-expo) forwards; }
+    .cart-total.is-updated { border-radius: 0.4rem; animation: total-flash 900ms ease-out 1; }
+}

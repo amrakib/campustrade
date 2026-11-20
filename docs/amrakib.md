@@ -497,6 +497,88 @@ The server still renders all the HTML (pure MVC, no SPA framework).
 
 ---
 
+## 13. F6 Shopping Cart (my Sprint 1 feature)
+
+**Date / commits:** 2026-11-20, `ff143cf` (service), `583e402` (controller), `29a1425` (UI), plus this log. Design: `docs/design/f6-shopping-cart.md`. Supports **F6** (SRS FR-6) and prepares **F7** checkout.
+
+**What was built**
+- **Adding items:** students add sale items to a cart from the landing board, and remove them on `/cart`.
+- **Refusals,** each with a clear message:
+  - their own item
+  - a sold or reserved item
+  - a rent or service listing
+  - a suspended student
+
+  Adding the same item twice keeps one copy.
+- **The cart page:**
+  - items grouped by seller, because F7 makes one order and one meetup per seller
+  - a subtotal per seller, and a total recalculated on the server after every change
+  - items that sell while in the cart stay listed with hazard tape and are left out of the total
+- **Navbar:** a cart icon with a live count, on desktop and phones.
+- **No page reloads:** adding and removing update in place; the forms still work without JavaScript.
+
+**Why it is built this way**
+- **The rules live in one service class** (`CartService`), so the controller stays thin (SRS 4.2) and F7 can reuse them.
+- **Money is in whole poisha** (Tk × 100) as integers, so totals are exact. Floating-point money can be off by fractions.
+- **In-place updates use server-rendered HTML fragments** (the `X-Fragment: cart` header), the same idea as the landing filters. The server stays the only place totals are calculated, which is pure MVC. Rejected: a JSON API with totals in JavaScript (logic in two places), and full page reloads.
+
+**How a click flows through MVC**
+1. "Add to cart" submits a form to `POST /cart` with `listing_id`. JavaScript sends it with the header `X-Fragment: cart`.
+2. The route is `cart.store`, behind the `auth` middleware, so guests go to login.
+3. `AddToCartRequest` checks that `listing_id` exists.
+4. `CartController@store` calls `CartService::add()`, which checks the rules. If one fails it throws `CartRefusal`, and the controller turns that into a 422 response with the message, or a normal validation error without JavaScript.
+5. The **Model** `CartItem` row is created through `$user->cartItems()`.
+6. The **View** `cart/partials/added.blade.php` returns the new button and the new count. JavaScript replaces the matching elements by id.
+
+   Removing works the same way: `DELETE /cart/{cartItem}`, checked by **Policy** `CartItemPolicy::delete` (only the owner), returning the recalculated cart board.
+
+**Files**
+- `app/Services/CartService.php`: the add, remove, count and summary rules.
+- `app/Services/CartSummary.php`: the grouped totals, plus `money()` formatting.
+- `app/Exceptions/CartRefusal.php`: the refusal messages.
+- `app/Http/Controllers/CartController.php`: index, store and destroy, with full-page and fragment answers.
+- `app/Http/Requests/AddToCartRequest.php`: input validation.
+- `app/Policies/CartItemPolicy.php`: only you can remove your own items.
+- `app/Models/CartItem.php`: `isAvailable()`.
+- `app/Providers/AppServiceProvider.php`: a view composer that gives the navbar its cart count.
+- `resources/views/components/add-to-cart.blade.php`: the button and its states.
+- `resources/views/cart/*`: the page, the board, and the count and response fragments.
+- `resources/js/app.js`: the in-place submit and the swap by id.
+- `resources/css/app.css`: row slide-out, total highlight, badge pop.
+- `routes/web.php`: the three cart routes.
+- Tests in `tests/Feature/Cart/`: 23 cart tests (90 in the whole suite).
+
+**Commands:** `php artisan test --filter=Cart`, `php artisan test`, `npm run build`, `vendor/bin/pint`.
+
+**Problems and fixes**
+- **Test users were missing a column.** Strict models refused to read the `suspended_at` column on users made by the factory, inside requests. The factory now sets it to null.
+- **The count included sold-out sellers.** "3 items from 4 sellers" counted a seller whose only item had sold. A test was written first, then the count fixed.
+- **The cart was too wide on phones.** Long titles widened the cart past the screen; fixed with `minmax(0,1fr)` and two-line titles.
+- **Apostrophes are escaped.** Blade turns `'` into an HTML entity, so the test compares escaped text.
+
+**Concepts to review:** service classes; custom exceptions; Form Requests vs business rules; Policies and `Gate::authorize`; view composers; Blade components with props; `fetch` with `FormData` and `_method=DELETE`; integer money; testing with `actingAs` and `withHeader`.
+
+**Independent review and fixes (commit `e0e0439`).** A fresh code review found no critical problems and four important ones, all fixed:
+- **Out-of-order responses:** cart requests now run one at a time, so a stale total can't appear.
+- **Redirects and failures:** the browser follows redirects and reloads on an expired session. A failed input check on an in-place request returns a 422 fragment instead of a full page, and removing an already-removed item counts as done.
+- **Keyboard and screen readers:** focus stays on the new button or the next Remove button, and a polite live region announces adds and removals.
+- **Navbar count:** the cart link's name includes the count for screen readers.
+
+That brings the suite to 94 tests.
+
+**Deferred minors:**
+- the float step in the poisha conversion
+- the price conversion repeated in the view
+- an unused category lookup
+- reserved items worded as "no longer available"
+- non-focusable sold and reserved labels
+- a few extra refusal and concurrency tests
+- the no-JavaScript refusal message appearing in the hero
+
+**Next:** I will test F6, then the project moves to a new GitHub repository.
+
+---
+
 ## Glossary
 
 - **MVC:** Model–View–Controller. Models hold data and rules, Views render HTML, Controllers connect a request to both.

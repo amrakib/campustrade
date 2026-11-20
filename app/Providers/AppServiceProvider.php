@@ -9,8 +9,10 @@ use App\Models\Rental;
 use App\Models\Report;
 use App\Models\ServiceBooking;
 use App\Models\User;
+use App\Services\CartService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -32,6 +34,12 @@ class AppServiceProvider extends ServiceProvider
             'report' => Report::class,
             'payout_request' => PayoutRequest::class,
         ]);
+
+        // F6: the navbar cart count on every public page.
+        View::composer('layouts.site', function ($view) {
+            $user = auth()->user();
+            $view->with('cartCount', $user ? app(CartService::class)->count($user) : 0);
+        });
 
         // Catch N+1 queries and silently dropped attributes during development.
         Model::shouldBeStrict(! $this->app->isProduction());

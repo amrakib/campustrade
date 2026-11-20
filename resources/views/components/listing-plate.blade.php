@@ -59,5 +59,7 @@
                 @endif
             </span>
         </div>
+
+        {{ $footer ?? '' }}
     </div>
 </article>

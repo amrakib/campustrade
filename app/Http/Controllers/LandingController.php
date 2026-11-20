@@ -37,6 +37,8 @@ class LandingController extends Controller
             'terms' => $request->terms(),
             'perPage' => $request->perPage(),
             'perPageOptions' => LandingSearchRequest::PER_PAGE_OPTIONS,
+            // F6: which board items are already in the signed-in student's cart.
+            'cartListingIds' => $request->user()?->cartItems()->pluck('listing_id')->all() ?? [],
         ];
 
         // Filtering, searching and paging swap only the listings board in place (no full reload).

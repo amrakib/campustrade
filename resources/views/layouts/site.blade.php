@@ -25,6 +25,11 @@
 
             <div class="ml-auto hidden items-center gap-2 md:flex">
                 @auth
+                    <a href="{{ route('cart.index') }}" class="pill pill-dark relative inline-flex items-center rounded-[var(--radius-control)] p-2">
+                        <span class="sr-only">Your cart</span>
+                        <x-icon name="cart" class="size-6" />
+                        @include('cart.partials.count', ['cartCount' => $cartCount ?? 0])
+                    </a>
                     <a href="{{ route('dashboard') }}" class="btn-paint btn-plate">Dashboard</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -36,7 +41,14 @@
                 @endauth
             </div>
 
-            <button type="button" class="btn-paint btn-plate ml-auto !min-h-10 !px-2.5 md:hidden"
+            @auth
+                <a href="{{ route('cart.index') }}" class="pill pill-dark relative ml-auto inline-flex items-center rounded-[var(--radius-control)] p-2 md:hidden">
+                    <span class="sr-only">Your cart</span>
+                    <x-icon name="cart" class="size-6" />
+                    @include('cart.partials.count', ['cartCount' => $cartCount ?? 0, 'mirror' => true])
+                </a>
+            @endauth
+            <button type="button" class="btn-paint btn-plate !min-h-10 !px-2.5 md:hidden {{ auth()->check() ? '' : 'ml-auto' }}"
                     @click="open = !open" :aria-expanded="open.toString()" aria-controls="mobile-menu">
                 <span class="sr-only" x-text="open ? 'Close menu' : 'Open menu'">Open menu</span>
                 <x-icon name="menu" x-show="!open" />
@@ -69,6 +81,15 @@
             </ul>
         </div>
     </header>
+
+    @if (session('status'))
+        <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+            <p class="anim-pop rounded-[var(--radius-control)] border-2 border-ink bg-field px-4 py-2.5 font-semibold text-white" role="status">{{ session('status') }}</p>
+        </div>
+    @endif
+
+    {{-- Polite announcements for in-place cart updates (screen readers). --}}
+    <div id="cart-live" class="sr-only" aria-live="polite"></div>
 
     <main id="main">
         {{ $slot }}
