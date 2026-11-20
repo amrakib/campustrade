@@ -8,7 +8,7 @@
 <x-site-layout title="Checkout">
     <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="checkout-title">
         <div class="mb-8 flex flex-wrap items-end justify-between gap-3">
-            <h1 id="checkout-title" class="sign-paint m-paint text-5xl md:text-6xl">Checkout</h1>
+            <h1 id="checkout-title" class="sign-paint text-5xl md:text-6xl">Checkout</h1>
             <a href="{{ route('cart.index') }}" class="link-paint font-semibold text-cobalt underline">Back to your cart</a>
         </div>
 

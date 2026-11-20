@@ -3,7 +3,7 @@
     <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="order-title">
         <div class="mb-8 flex flex-wrap items-end justify-between gap-3">
             <div>
-                <h1 id="order-title" class="sign-paint m-paint numerals text-4xl md:text-5xl">{{ $order->number }}</h1>
+                <h1 id="order-title" class="sign-paint numerals text-4xl md:text-5xl">{{ $order->number }}</h1>
                 <p class="mt-3 text-ink-soft">
                     {{ $order->buyer_id === auth()->id() ? 'Bought from '.$order->seller->name : 'Sold to '.$order->buyer->name }}
                     · {{ $order->created_at->format('j M Y') }}

@@ -2,7 +2,7 @@
 <x-site-layout title="Your orders">
     <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="orders-title">
         <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <h1 id="orders-title" class="sign-paint m-paint text-5xl md:text-6xl">Your orders</h1>
+            <h1 id="orders-title" class="sign-paint text-5xl md:text-6xl">Your orders</h1>
             <a href="{{ route('home') }}#fresh" class="link-paint font-semibold text-cobalt underline">Keep browsing</a>
         </div>
 
