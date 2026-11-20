@@ -469,6 +469,34 @@ The server still renders all the HTML (pure MVC, no SPA framework).
 
 ---
 
+## 12. Logo, navbar tab and curving scroll line
+
+**Date / commits:** 2026-11-20, `38f35bf` … `ec53b40` (local; pushed only after I test and approve).
+
+**What was built**
+- **Logo:** the riveted "Campus | Trade" plate with a painted graduation cap on its corner, inspired by a reference image I supplied (its stacked text style was not copied).
+  - The cap drops onto the sign when the page loads.
+  - On hover the cap tilts left and slides down, the plate tilts, and a glint sweeps across it.
+- **Navbar:** lamp-black, with a painted rule (3px marigold over 4px rani). Under the logo it dips into a tab, and the rule bends down around the tab in soft S-curves.
+- **Scroll-progress line:** a yellow line that follows the navbar edge and its curves, filling as you scroll.
+
+**How the curve works**
+- **Tab body:** `.hood-tab::before` is a black box with a straight bottom. Its painted bands are offset box-shadows.
+- **The bends:** two `.hood-shoulder` SVGs, each drawn with two circular arcs (radius 20.68px over 36px, a 21px drop).
+- **Why arcs:** the colour bands are parallel copies (offsets) of the curve, and an offset of a circular arc is another circular arc. So yellow and pink stay parallel the whole way round.
+- **The progress line:** an SVG path built in `app.js` (`layoutHoodProgress()`) from the logo tab's measured position, rebuilt on resize. It fills with `stroke-dashoffset` driven by `animation-timeline: scroll(root)`.
+
+**Problems and fixes**
+- **The first bends were too tight.** The tab's corner radius made its sides start curving before the shoulder joined them, leaving a dark wedge. The gentle S-curve design replaced it.
+- **A 1px yellow sliver showed inside the tab.** The tab fill now covers the navbar rule completely.
+- **A stray yellow line on phones.** A patterned band under the navbar swallowed the rule's pink half; the band was removed.
+- **The curve was cut off at the left edge on phones.** The navbar got more left padding.
+- **Files changed outside the edits.** Mid-task, part of the tab CSS and the shoulder SVGs were changed outside my edits (not explained). The section was rebuilt as one consistent block.
+
+**Concepts to review:** SVG arcs (`A rx ry rotation large-arc sweep x y`); offset curves; `getBoundingClientRect`; `ResizeObserver`; CSS `box-shadow` offsets; `pathLength` with `stroke-dasharray`.
+
+---
+
 ## Glossary
 
 - **MVC:** Model–View–Controller. Models hold data and rules, Views render HTML, Controllers connect a request to both.

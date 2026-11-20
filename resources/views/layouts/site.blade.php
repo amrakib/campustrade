@@ -15,8 +15,8 @@
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn-paint btn-marigold">Skip to content</a>
 
     <header class="hood sticky top-0 z-40" x-data="{ open: false }" @keydown.escape.window="open = false">
-        <nav class="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8" aria-label="Main">
-            <a href="{{ route('home') }}" class="shrink-0" aria-label="CampusTrade home"><x-wordmark class="vt-wordmark" /></a>
+        <nav class="mx-auto flex h-16 max-w-7xl items-center gap-6 pl-12 pr-4 sm:px-14 lg:pl-14 lg:px-8" aria-label="Main">
+            <a href="{{ route('home') }}" class="hood-tab shrink-0" aria-label="CampusTrade home"><x-wordmark class="vt-wordmark" /><svg class="hood-shoulder is-left" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#d3105a" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg><svg class="hood-shoulder is-right" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#d3105a" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg></a>
 
             <ul class="hidden items-center gap-1 md:flex">
                 <li><a href="{{ route('home') }}#fresh" class="rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">Browse</a></li>
@@ -44,6 +44,9 @@
             </button>
         </nav>
 
+        {{-- Scroll progress: a yellow line that follows the navbar edge and its curves (path laid out by app.js). --}}
+        <svg class="hood-progress" aria-hidden="true" focusable="false"><defs><pattern id="hood-hazard" patternUnits="userSpaceOnUse" width="18" height="18" patternTransform="rotate(45)"><g class="hazard-slide"><rect x="-18" width="9" height="18" fill="#f7c531" /><rect x="-9" width="9" height="18" fill="#16120f" /><rect width="9" height="18" fill="#f7c531" /><rect x="9" width="9" height="18" fill="#16120f" /></g></pattern><mask id="hood-progress-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><path class="hood-progress-path" pathLength="1" d="" /></mask></defs><g mask="url(#hood-progress-reveal)"><path class="hood-progress-tape" d="" /><path class="hood-progress-stripes" d="" /></g></svg>
+
         <div id="mobile-menu" x-show="open" x-cloak
              class="anim-drop border-t-2 border-ink bg-plate md:hidden">
             <ul class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4">
@@ -66,7 +69,6 @@
             </ul>
         </div>
     </header>
-    <div class="scroll-tape tape" aria-hidden="true"></div>
 
     <main id="main">
         {{ $slot }}

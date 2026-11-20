@@ -2,10 +2,9 @@
 
     {{-- ============ First viewport: the green enamel field ============ --}}
     <section class="on-field relative z-10 overflow-x-clip bg-field text-field-ink" aria-labelledby="hero-title">
-        <div class="ornament-band roll h-8 border-t-0 lg:hidden" aria-hidden="true"></div>
 
         <div class="lg:px-8 lg:py-8">
-        <div class="painted-frame-lg hero-recede mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 md:py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-14 lg:px-10 lg:py-12">
+        <div class="painted-frame-lg mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 md:py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-14 lg:px-10 lg:py-12">
             <div class="flex flex-col gap-6">
                 <h1 id="hero-title" class="sign-paint m-paint text-[2.6rem] sm:text-6xl lg:text-7xl">
                     Buy, sell, rent and book <span class="accent">on campus.</span>

@@ -513,7 +513,6 @@
 
 @keyframes progress-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes band-roll { from { background-position: 0 center; } to { background-position: 480px center; } }
-@keyframes hero-recede { to { transform: translateY(-48px) scale(0.97); opacity: 0.35; } }
 @keyframes sign-scrub {
     from { clip-path: inset(-12% 100% -12% -3%); }
     to { clip-path: inset(-12% -4% -12% -3%); }
@@ -547,13 +546,6 @@
             animation: sign-scrub linear both;
             animation-timeline: view();
             animation-range: entry 20% cover 38%;
-        }
-
-        /* The hero recedes as you leave it. */
-        .hero-recede {
-            animation: hero-recede linear both;
-            animation-timeline: view();
-            animation-range: exit 0% exit 100%;
         }
     }
 }
@@ -759,5 +751,204 @@
         background-size: 100% 100%;
         color: var(--color-ink) !important;
         text-decoration-color: transparent;
+    }
+}
+
+@layer components {
+    /* Wordmark: riveted name plate with a sign-painter's glint. */
+    .wordmark-plate {
+        isolation: isolate;
+        transition: rotate 420ms var(--ease-out-expo), translate 420ms var(--ease-out-expo);
+    }
+
+    /* Four painted rivets in the plate corners. */
+    .wordmark-plate::after {
+        content: "";
+        position: absolute;
+        inset: 3px;
+        z-index: 2;
+        pointer-events: none;
+        background:
+            radial-gradient(circle, var(--color-ink) 1.2px, transparent 1.6px) top left / 6px 6px no-repeat,
+            radial-gradient(circle, var(--color-ink) 1.2px, transparent 1.6px) top right / 6px 6px no-repeat,
+            radial-gradient(circle, var(--color-ink) 1.2px, transparent 1.6px) bottom left / 6px 6px no-repeat,
+            radial-gradient(circle, var(--color-ink) 1.2px, transparent 1.6px) bottom right / 6px 6px no-repeat;
+        opacity: 0.55;
+    }
+
+    .wordmark-plate::before {
+        content: "";
+        position: absolute;
+        inset: -20% auto -20% 0;
+        width: 40%;
+        z-index: 1;
+        background: linear-gradient(100deg, transparent 0 30%, rgb(255 255 255 / 0.6) 30% 55%, transparent 55% 62%, rgb(255 255 255 / 0.35) 62% 70%, transparent 70%);
+        transform: translateX(-180%) skewX(-18deg);
+        pointer-events: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    a:hover > .wordmark .wordmark-plate,
+    a:focus-visible > .wordmark .wordmark-plate {
+        rotate: -2deg;
+        translate: 0 -1px;
+    }
+
+    a:hover > .wordmark .wordmark-plate::before,
+    a:focus-visible > .wordmark .wordmark-plate::before {
+        animation: glint 1150ms var(--ease-out-expo) 1;
+    }
+}
+
+@layer components {
+    /*
+     * Hood tab: the black navbar dips into a rounded tab under the logo, and the
+     * painted marigold/rani rule curls down around it (clip keeps only the part
+     * from the navbar's rule downward).
+     */
+    .hood-tab {
+        position: relative;
+        isolation: isolate;
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+        /* Sit the logo in the middle of navbar + dipped tab, with room for the cap. */
+        padding-top: 14px;
+    }
+
+    .hood-tab::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0 -16px -14px -16px;
+        background: var(--color-ink);
+        border-radius: 0 0 20px 20px;
+        box-shadow: 0 0 0 3px var(--color-marigold), 0 0 0 7px var(--color-rani);
+        clip-path: inset(calc(100% - 21px) -12px -12px -12px);
+        pointer-events: none;
+    }
+
+    .wordmark-hat {
+        rotate: -14deg;
+        transform-origin: 70% 80%;
+        transition: rotate 480ms var(--ease-out-expo), translate 480ms var(--ease-out-expo);
+    }
+}
+
+@keyframes hat-drop {
+    0% { opacity: 0; translate: -6px -26px; rotate: -50deg; }
+    70% { opacity: 1; translate: 0 2px; rotate: -10deg; }
+    100% { opacity: 1; translate: 0 0; rotate: -14deg; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .js .wordmark-hat { animation: hat-drop 900ms var(--ease-out-expo) 250ms both; }
+
+    /* Tipping the cap: it lifts and tilts back while the plate leans. */
+    a:hover > .wordmark .wordmark-hat,
+    a:focus-visible > .wordmark .wordmark-hat {
+        translate: -2px -7px;
+        rotate: -32deg;
+    }
+}
+
+@layer components {
+    /*
+     * Hood tab (gentle): ::before is the black tab body with a straight bottom whose
+     * painted bands are offset shadows (3px marigold, then 4px rani); it covers the
+     * navbar rule underneath. The .hood-shoulder SVGs are long soft S-curves (two
+     * 20.7px arcs over 36px) carrying the navbar stripe down into that bottom edge.
+     */
+    .hood-tab::before {
+        inset: 0 -6px -14px -6px;
+        border-radius: 0;
+        box-shadow: 0 3px 0 var(--color-marigold), 0 7px 0 var(--color-rani);
+        clip-path: none;
+    }
+
+    .hood-tab::after {
+        content: none;
+    }
+
+    .hood-shoulder {
+        position: absolute;
+        top: calc(100% - 8px);
+        width: 36.5px;
+        height: 30px;
+        pointer-events: none;
+    }
+
+    .hood-shoulder.is-left { left: -42px; }
+    .hood-shoulder.is-right { right: -42px; transform: scaleX(-1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Hover: the cap tilts further left and slides down onto the plate's corner. */
+    a:hover > .wordmark .wordmark-hat,
+    a:focus-visible > .wordmark .wordmark-hat {
+        translate: -3px 4px;
+        rotate: -30deg;
+    }
+}
+
+/* Scroll progress along the navbar edge (path geometry set by app.js). */
+.hood-progress {
+    display: none;
+}
+
+@keyframes hazard-slide {
+    to { transform: translateX(18px); }
+}
+
+@keyframes hood-progress-draw {
+    to { stroke-dashoffset: 0; }
+}
+
+@supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .hood-progress {
+            display: block;
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 96px;
+            overflow: visible;
+            pointer-events: none;
+        }
+
+        /* Hazard tape along the navbar edge: black base, yellow stripes, revealed by the mask path. */
+        /* Same tape as before: diagonal 14px yellow/black stripes between 2px ink edges. */
+        .hood-progress-tape {
+            fill: none;
+            stroke: var(--color-ink);
+            stroke-width: 4;
+        }
+
+        .hood-progress-stripes {
+            fill: none;
+            stroke: url(#hood-hazard);
+            stroke-width: 2;
+        }
+
+        /* Stripes slide forward with the scroll (browser-driven, same timeline as the tape):
+           one 18px stripe pair per iteration, 120 iterations over the page, so they move
+           faster than the tape front. */
+        .hazard-slide {
+            animation: hazard-slide linear 120 both;
+            animation-timeline: scroll(root);
+        }
+
+        .hood-progress-path {
+            fill: none;
+            stroke: #ffffff;
+            stroke-width: 6;
+            stroke-linecap: butt;
+            stroke-dasharray: 1;
+            stroke-dashoffset: 1;
+            animation: hood-progress-draw linear both;
+            animation-timeline: scroll(root);
+        }
     }
 }
