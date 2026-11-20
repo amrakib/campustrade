@@ -16,7 +16,8 @@ My SRS module: **Buying Flow**, which covers F6 Shopping Cart, F7 Checkout and P
 6. [Landing page](#6-landing-page)
 7. [Publishing to GitHub](#7-publishing-to-github)
 8. [Team rules, ignore files and this log](#8-team-rules-ignore-files-and-this-log)
-9. [Glossary](#glossary)
+9. [Animations and login/register redesign](#9-animations-and-loginregister-redesign)
+10. [Glossary](#glossary)
 
 ---
 
@@ -325,6 +326,92 @@ git checkout amrakib
 - `docs/amrakib.md`: this log. I update it after every feature.
 
 **Concepts to review:** `.gitignore` in subfolders; why per-machine files should not be committed.
+
+---
+
+## 9. Animations and login/register redesign
+
+**Date / commit:** 2026-11-20, "Add motion and redesign login and register pages". Supports: UI polish (NFR-4); shows F7 and F10 in motion.
+
+**What was built**
+- **Landing motion:**
+  - the headline is painted on (a clip-path wipe), then its letter shade drops in
+  - the text and search rise in one after another
+  - the demo plate swings in like a tin sign being hung
+- **Demo motion:**
+  - a sliding ink marker between the four steps
+  - the tape wipes across, the code plate lifts, the stamp lands
+- **Scroll motion:** listing plates flip up like signs, and the safety objects act out their job once.
+- **Login and register redesigned:**
+  - a framed green panel (tape, code, stamp) beside a white form plate with a painted heading
+  - a show/hide password toggle (`<x-password-input>`) and an animated focus ring
+  - an error nudge and a "Logging in…" state
+- **Shared form components restyled.** The forgot, reset, verify and confirm pages got headings.
+- **Page transitions:** View Transitions morph the form plate between login and register (Chrome and Edge).
+
+**Why**
+- The pages lacked animation and the login page looked bland.
+- The motion follows the design world (painted, hung, taped, lifted, stamped) rather than generic fades.
+- Rules followed:
+  - hover never moves an element
+  - content stays visible if JavaScript fails (hidden start states need the `.js` class on `<html>`)
+  - `prefers-reduced-motion` removes the movement but keeps the state changes
+
+**Files**
+- `resources/css/app.css`: the Motion section at the end.
+- `resources/js/app.js`: `revealOnScroll()`.
+- `resources/views/layouts/guest.blade.php` and `app/View/Components/GuestLayout.php` (`title` prop; `heading` and `intro` slots).
+- `resources/views/auth/*.blade.php`.
+- `resources/views/components/password-input.blade.php` (new) and the restyled form components.
+
+**How it flows (MVC):** unchanged. Breeze's `AuthenticatedSessionController` and `RegisteredUserController` still handle login and register. Only the views changed, so the Breeze tests still pass (62 passed).
+
+**Commands:** `npm run build`, `php artisan test`, `vendor/bin/pint`, and the design tool's `motion-capture` (frames of each animation, normal and reduced motion).
+
+**Problems**
+- **The capture tool can't record everything.** It cannot capture page-load animations or page-to-page transitions.
+- **The demo was off-screen in the capture.** At its 1000px viewport the demo is below the fold, so it scrolls with ArrowDown first.
+- **The stamp text wrapped.** Fixed with `white-space: nowrap`.
+- **The motion review didn't finish.** It needs rerunning.
+
+**Next task:** an artistic illustrated background for the login and register pages, based on a reference image: thin line-art campus objects (towers, columns, books, bicycles, microscopes, tea cups, handshakes, market stalls) in muted pink, green and yellow on the tin ground.
+
+**Concepts to review:** `@keyframes` and `animation`; `clip-path`; transform vs layout properties; `prefers-reduced-motion`; IntersectionObserver; View Transitions; Alpine `:class`, `:style`, `@submit`; Blade component slots and props.
+
+---
+
+## 10. Illustrated auth background, scroll motion and button delight
+
+**Date / commit:** 2026-11-20, "Add illustrated auth background, scroll motion and painted controls".
+
+**What was built**
+- **`<x-campus-doodles>`:** hand-drawn SVG line art behind the login and register pages, in muted palette colours, based on my reference image:
+  - towers, columns, books, bicycles
+  - microscopes, tea cups, handshakes, market stalls
+
+  Each object draws itself once on load (stroke-dashoffset animation, `pathLength="1"`).
+- **Scroll-linked motion on the landing page** (CSS scroll-driven animations, Chrome and Edge only; other browsers keep the IntersectionObserver reveals):
+  - a hazard-tape progress bar under the nav
+  - section headings painted on as you scroll
+  - ornament bands that roll sideways
+  - the hero receding as you leave it
+  - the Buy, Rent and Book demos rising in sequence
+- **Painted controls:**
+  - buttons and chips get a sign-painter's highlight glint on hover, and button arrows nudge forward
+  - buttons sink slightly when pressed
+  - text links get a marigold brush-stroke underline that draws in
+  - listing plates roll their ornament strip on hover
+
+**Why:** I found plain colour or position changes and basic scrolling too plain. Each effect uses the design world's materials (paint, enamel, tape) rather than generic effects.
+
+**Files**
+- `resources/css/app.css`: the "Delight" and "Scroll-linked motion" sections.
+- `resources/views/components/campus-doodles.blade.php` (new).
+- `resources/views/layouts/guest.blade.php`, `layouts/site.blade.php`, `landing.blade.php`, `auth/login.blade.php`, `auth/register.blade.php`.
+
+**Problems:** the motion reviewer hit the usage limit again, so the motion has no independent verdict yet.
+
+**Concepts to review:** CSS scroll-driven animations (`animation-timeline: scroll()` / `view()`, `animation-range`); `@supports`; SVG `pathLength` and `stroke-dashoffset`; CSS pseudo-elements (`::before`).
 
 ---
 

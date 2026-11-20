@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#0b6e4f">
     <title>{{ isset($title) ? $title.' · ' : '' }}{{ config('app.name', 'CampusTrade') }}</title>
     <meta name="description" content="{{ $description ?? 'Buy, sell, rent and book services from students on your campus.' }}">
+    <script>document.documentElement.classList.add('js')</script>
     <link rel="preload" href="{{ Vite::asset('resources/fonts/bricolage-grotesque-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -15,7 +16,7 @@
 
     <header class="hood sticky top-0 z-40" x-data="{ open: false }" @keydown.escape.window="open = false">
         <nav class="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8" aria-label="Main">
-            <a href="{{ route('home') }}" class="shrink-0" aria-label="CampusTrade home"><x-wordmark /></a>
+            <a href="{{ route('home') }}" class="shrink-0" aria-label="CampusTrade home"><x-wordmark class="vt-wordmark" /></a>
 
             <ul class="hidden items-center gap-1 md:flex">
                 <li><a href="{{ route('home') }}#fresh" class="rounded-[var(--radius-control)] px-3 py-2 font-semibold hover:bg-white/70">Browse</a></li>
@@ -43,8 +44,8 @@
             </button>
         </nav>
 
-        <div id="mobile-menu" x-show="open" x-cloak x-transition.opacity.duration.150ms
-             class="border-t-2 border-ink bg-plate md:hidden">
+        <div id="mobile-menu" x-show="open" x-cloak
+             class="anim-drop border-t-2 border-ink bg-plate md:hidden">
             <ul class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4">
                 <li><a @click="open = false" href="{{ route('home') }}#fresh" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold hover:bg-tin">Browse</a></li>
                 <li><a @click="open = false" href="{{ route('home') }}#how" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold hover:bg-tin">How it works</a></li>
@@ -65,6 +66,7 @@
             </ul>
         </div>
     </header>
+    <div class="scroll-tape tape" aria-hidden="true"></div>
 
     <main id="main">
         {{ $slot }}
@@ -78,11 +80,11 @@
                 <p class="max-w-md text-sm text-tin-deep">A student marketplace for buying, selling, renting and booking on campus. Payments run in sandbox test mode; no real money moves.</p>
             </div>
             <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
-                <li><a href="{{ route('home') }}#fresh" class="hover:text-marigold hover:underline">Browse</a></li>
-                <li><a href="{{ route('home') }}#how" class="hover:text-marigold hover:underline">How it works</a></li>
+                <li><a href="{{ route('home') }}#fresh" class="link-paint hover:text-marigold">Browse</a></li>
+                <li><a href="{{ route('home') }}#how" class="link-paint hover:text-marigold">How it works</a></li>
                 @guest
-                    <li><a href="{{ route('register') }}" class="hover:text-marigold hover:underline">Create account</a></li>
-                    <li><a href="{{ route('login') }}" class="hover:text-marigold hover:underline">Log in</a></li>
+                    <li><a href="{{ route('register') }}" class="link-paint hover:text-marigold">Create account</a></li>
+                    <li><a href="{{ route('login') }}" class="link-paint hover:text-marigold">Log in</a></li>
                 @endguest
             </ul>
         </div>

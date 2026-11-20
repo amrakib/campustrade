@@ -234,7 +234,7 @@
     }
 
     .btn-paint:hover {
-        transform: translateY(-1px);
+        filter: saturate(1.15) brightness(1.04);
     }
 
     .btn-paint:active {
@@ -273,6 +273,7 @@
         text-transform: uppercase;
         background: rgb(255 255 255 / 0.86);
         rotate: -9deg;
+        white-space: nowrap;
     }
 
     .stamp-land {
@@ -318,3 +319,238 @@
 }
 
 [x-cloak] { display: none !important; }
+
+/* ---- Motion -------------------------------------------------------------
+ * One grammar: things are painted on (clip wipes), hung (swing settle),
+ * taped, lifted and stamped. Content is visible by default; hidden start
+ * states apply only with JS (.js on <html>) and without reduced motion.
+ */
+
+@keyframes paint-wipe {
+    from { clip-path: inset(-12% 100% -12% -3%); }
+    to { clip-path: inset(-12% -4% -12% -3%); }
+}
+
+@keyframes shade-drop {
+    from { text-shadow: 0 0 0 transparent, 0 0 0 transparent; }
+}
+
+@keyframes rise-in {
+    from { opacity: 0; translate: 0 12px; }
+}
+
+@keyframes hang-in {
+    0% { opacity: 0; transform: translateY(-30px) rotate(-5deg); }
+    55% { opacity: 1; transform: translateY(3px) rotate(1.2deg); }
+    100% { opacity: 1; transform: none; }
+}
+
+@keyframes tape-in {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes lift-in {
+    from { opacity: 0; transform: translateY(16px) rotate(-6deg) scale(0.96); }
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+}
+
+@keyframes sign-flip {
+    from { opacity: 0; transform: perspective(900px) rotateX(-16deg) translateY(20px); }
+}
+
+@keyframes nudge {
+    0%, 100% { translate: 0; }
+    20% { translate: -6px; }
+    40% { translate: 5px; }
+    60% { translate: -3px; }
+    80% { translate: 2px; }
+}
+
+@keyframes drop-down {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Page-to-page continuity (cross-document View Transitions; ignored where unsupported). */
+    @view-transition { navigation: auto; }
+
+    ::view-transition-old(root) { animation: 160ms ease-in both fade-out; }
+    ::view-transition-new(root) { animation: 260ms var(--ease-out-expo) both fade-in; }
+    ::view-transition-group(auth-plate),
+    ::view-transition-group(wordmark) { animation-duration: 420ms; animation-timing-function: var(--ease-out-expo); }
+
+    .vt-wordmark { view-transition-name: wordmark; }
+    .vt-auth-plate { view-transition-name: auth-plate; }
+
+    /* Focal entrance: the headline is painted on, then its letter shade drops in. */
+    .js .m-paint {
+        animation:
+            paint-wipe 820ms var(--ease-out-expo) 120ms both,
+            shade-drop 380ms var(--ease-out-expo) 780ms both;
+    }
+
+    .js .m-rise { animation: rise-in 560ms var(--ease-out-expo) var(--d, 0ms) both; }
+
+    /* A tin sign hung on its nail: swings in from the top edge and settles. */
+    .js .m-hang {
+        transform-origin: 50% 0;
+        animation: hang-in 950ms var(--ease-out-expo) 360ms both;
+    }
+
+    /* Demo states and scroll-revealed objects act out their own mechanism. */
+    .anim-tape { animation: tape-in 460ms var(--ease-out-expo) both; }
+    .anim-lift { animation: lift-in 420ms var(--ease-out-expo) both; }
+    .anim-fade { animation: fade-in 240ms ease-out both; }
+    .anim-nudge { animation: nudge 320ms ease-out 1; }
+    .anim-drop { animation: drop-down 220ms var(--ease-out-expo) both; }
+
+    .js [data-reveal-list] > * { opacity: 0; }
+    .js [data-reveal-list].is-revealed > * {
+        opacity: 1;
+        animation: sign-flip 560ms var(--ease-out-expo) calc(min(var(--i, 0), 7) * 55ms) both;
+    }
+
+    .js [data-reveal] :is(.r-tape, .r-lift, .r-stamp) { opacity: 0; }
+    .js [data-reveal].is-revealed .r-tape { opacity: 1; animation: tape-in 520ms var(--ease-out-expo) 120ms both; }
+    .js [data-reveal].is-revealed .r-lift { opacity: 1; animation: lift-in 480ms var(--ease-out-expo) 220ms both; }
+    .js [data-reveal].is-revealed .r-stamp { opacity: 1; animation: stamp-land 520ms var(--ease-out-expo) 320ms both; }
+
+    .field-input { transition: box-shadow 160ms var(--ease-out-expo), border-color 160ms; }
+}
+
+@keyframes fade-out {
+    to { opacity: 0; }
+}
+
+/* ---- Delight: controls behave like fresh enamel -------------------------- */
+
+/* A sign-painter's highlight glints across a painted control on hover. */
+.btn-paint,
+.chip {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.btn-paint::before,
+.chip::before {
+    content: "";
+    position: absolute;
+    inset: -20% auto -20% 0;
+    width: 38%;
+    z-index: -1;
+    background: linear-gradient(100deg, transparent 0 30%, rgb(255 255 255 / 0.55) 30% 55%, transparent 55% 62%, rgb(255 255 255 / 0.35) 62% 70%, transparent 70%);
+    transform: translateX(-160%) skewX(-18deg);
+    pointer-events: none;
+}
+
+.btn-paint > svg:last-child:not(:first-child) {
+    transition: transform 260ms var(--ease-out-expo);
+}
+
+/* Painted text links: a marigold brush stroke draws in under the link. */
+.link-paint {
+    background-image: linear-gradient(transparent 62%, rgb(247 197 49 / 0.55) 62% 92%, transparent 92%);
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    transition: background-size 380ms var(--ease-out-expo);
+}
+
+.link-paint:hover,
+.link-paint:focus-visible {
+    background-size: 100% 100%;
+}
+
+/* Listing plates: the ornament strip rolls when you point at the plate. */
+.plate .ornament-band {
+    transition: background-position 700ms var(--ease-out-expo);
+}
+
+.plate:hover .ornament-band {
+    background-position: 96px center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .btn-paint:hover::before,
+    .chip:hover::before {
+        animation: glint 720ms var(--ease-out-expo) 1;
+    }
+
+    .btn-paint:hover > svg:last-child:not(:first-child) {
+        transform: translateX(4px);
+    }
+
+    .btn-paint:active {
+        scale: 0.97;
+    }
+
+    /* Auth background doodles draw themselves once, stroke by stroke. */
+    .js .doodle :is(path, circle, rect, ellipse) {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: doodle-draw 1800ms var(--ease-out-expo) var(--d, 0ms) forwards;
+    }
+}
+
+@keyframes glint {
+    from { transform: translateX(-160%) skewX(-18deg); }
+    to { transform: translateX(360%) skewX(-18deg); }
+}
+
+@keyframes doodle-draw {
+    to { stroke-dashoffset: 0; }
+}
+
+/* ---- Scroll-linked motion (only where the browser supports it) ------------- */
+
+@keyframes progress-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes band-roll { from { background-position: 0 center; } to { background-position: 480px center; } }
+@keyframes hero-recede { to { transform: translateY(-48px) scale(0.97); opacity: 0.35; } }
+@keyframes sign-scrub {
+    from { clip-path: inset(-12% 100% -12% -3%); }
+    to { clip-path: inset(-12% -4% -12% -3%); }
+}
+
+.scroll-tape { display: none; }
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        /* Hazard-tape progress under the hood band: how far down the board you are. */
+        .scroll-tape {
+            display: block;
+            position: fixed;
+            inset: 4rem 0 auto 0;
+            height: 6px;
+            z-index: 39;
+            transform-origin: 0 50%;
+            border-bottom: 1px solid var(--color-ink);
+            animation: progress-fill linear both;
+            animation-timeline: scroll(root);
+        }
+
+        /* Ornament bands roll sideways as the page scrolls past them. */
+        .ornament-band.roll {
+            animation: band-roll linear both;
+            animation-timeline: view();
+        }
+
+        /* Section signs are painted on as they arrive, scrubbed by the scroll. */
+        .js .sign-scroll {
+            animation: sign-scrub linear both;
+            animation-timeline: view();
+            animation-range: entry 20% cover 38%;
+        }
+
+        /* The hero recedes as you leave it. */
+        .hero-recede {
+            animation: hero-recede linear both;
+            animation-timeline: view();
+            animation-range: exit 0% exit 100%;
+        }
+    }
+}

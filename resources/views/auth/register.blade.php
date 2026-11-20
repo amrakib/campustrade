@@ -1,52 +1,48 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
+<x-guest-layout title="Create account">
+    <x-slot:heading>Join CampusTrade</x-slot:heading>
+    <x-slot:intro>Use your university email. It takes a minute, and browsing stays free without an account.</x-slot:intro>
+
+    <form method="POST" action="{{ route('register') }}" class="flex flex-col gap-5"
+          x-data="{ busy: false }" @submit="busy = true">
         @csrf
 
-        <!-- Name -->
         <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+            <x-input-label for="name" value="Full name" />
+            <x-text-input id="name" type="text" name="name" :value="old('name')" required autofocus autocomplete="name"
+                          :aria-invalid="$errors->has('name') ? 'true' : 'false'" />
+            <x-input-error :messages="$errors->get('name')" />
         </div>
 
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div>
+            <x-input-label for="email" value="University email" />
+            <x-text-input id="email" type="email" name="email" :value="old('email')" required autocomplete="username"
+                          placeholder="you@university.edu" aria-describedby="email-hint"
+                          :aria-invalid="$errors->has('email') ? 'true' : 'false'" />
+            <p id="email-hint" class="mt-1.5 text-sm text-ink-soft">Use the address your university gave you.</p>
+            <x-input-error :messages="$errors->get('email')" />
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div>
+            <x-input-label for="password" value="Password" />
+            <x-password-input id="password" name="password" autocomplete="new-password" :invalid="$errors->has('password')" />
+            <p class="mt-1.5 text-sm text-ink-soft">At least 8 characters.</p>
+            <x-input-error :messages="$errors->get('password')" />
         </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        <div>
+            <x-input-label for="password_confirmation" value="Confirm password" />
+            <x-password-input id="password_confirmation" name="password_confirmation" autocomplete="new-password" :invalid="$errors->has('password_confirmation')" />
+            <x-input-error :messages="$errors->get('password_confirmation')" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
+        <x-primary-button class="h-12 w-full text-base" ::disabled="busy" ::aria-busy="busy.toString()">
+            <svg x-show="busy" x-cloak class="size-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" stroke-dasharray="40 20" /></svg>
+            <span x-text="busy ? 'Creating account…' : 'Create account'">Create account</span>
+        </x-primary-button>
     </form>
+
+    <p class="mt-7 border-t-2 border-dashed border-tin-deep pt-5 text-center">
+        Already have an account?
+        <a href="{{ route('login') }}" class="link-paint font-bold text-cobalt underline underline-offset-4">Log in</a>
+    </p>
 </x-guest-layout>

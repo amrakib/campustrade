@@ -2,22 +2,22 @@
 
     {{-- ============ First viewport: the green enamel field ============ --}}
     <section class="on-field relative overflow-hidden bg-field text-field-ink" aria-labelledby="hero-title">
-        <div class="ornament-band h-8 border-t-0 lg:hidden" aria-hidden="true"></div>
+        <div class="ornament-band roll h-8 border-t-0 lg:hidden" aria-hidden="true"></div>
 
         <div class="lg:px-8 lg:py-8">
-        <div class="painted-frame-lg mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 md:py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-14 lg:px-10 lg:py-12">
+        <div class="painted-frame-lg hero-recede mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 md:py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-14 lg:px-10 lg:py-12">
             <div class="flex flex-col gap-6">
-                <h1 id="hero-title" class="sign-paint text-[2.6rem] sm:text-6xl lg:text-7xl">
+                <h1 id="hero-title" class="sign-paint m-paint text-[2.6rem] sm:text-6xl lg:text-7xl">
                     Buy, sell, rent and book <span class="accent">on campus.</span>
                 </h1>
-                <p class="max-w-xl text-lg leading-relaxed sm:text-xl">
+                <p class="m-rise max-w-xl text-lg leading-relaxed sm:text-xl" style="--d: 260ms">
                     Textbooks, calculators, cameras and tutors from students near you. Pick up between classes, with every sale held for you until the handover.
                 </p>
 
                 {{-- Primary action: a working search over real listings --}}
                 <form method="GET" action="{{ route('home') }}#fresh" role="search"
                       x-data="{ busy: false }" @submit="busy = true"
-                      class="plate flex flex-col gap-2 p-2 text-ink sm:flex-row sm:items-stretch">
+                      class="plate m-rise flex flex-col gap-2 p-2 text-ink sm:flex-row sm:items-stretch" style="--d: 380ms">
                     <label for="q" class="sr-only">What do you need?</label>
                     <div class="relative flex-1">
                         <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-ink-soft" />
@@ -42,10 +42,10 @@
                     <p class="rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 py-2 text-sm font-semibold text-danger" role="alert">{{ $errors->first() }}</p>
                 @endif
 
-                <p class="text-base">
+                <p class="m-rise text-base" style="--d: 480ms">
                     @guest
                         Have something to sell?
-                        <a href="{{ route('register') }}" class="font-bold text-marigold underline">Join with your university email</a>
+                        <a href="{{ route('register') }}" class="link-paint font-bold text-marigold underline">Join with your university email</a>
                         and list it in a minute.
                     @else
                         Welcome back, {{ \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') }}.
@@ -56,22 +56,22 @@
 
             {{-- The mechanism, demonstrated on a real listing --}}
             @if ($showcase)
-                <div x-data="handoverDemo" class="mx-auto flex w-full max-w-md flex-col gap-4">
+                <div x-data="handoverDemo" class="m-hang mx-auto flex w-full max-w-md flex-col gap-4">
                     <x-listing-plate :listing="$showcase" size="large" class="text-ink">
                         <x-slot:overlay>
                             {{-- Reserved: hazard tape with the hold counter --}}
-                            <div x-show="step === 1" x-cloak x-transition.opacity.duration.200ms
+                            <div x-show="step === 1" x-cloak
                                  class="absolute inset-x-0 top-1/2 -translate-y-1/2 -rotate-3 scale-110">
-                                <div class="tape flex justify-center py-2">
+                                <div class="tape anim-tape flex justify-center py-2">
                                     <span class="numerals rounded-md border-2 border-ink bg-white px-3 py-1 text-lg font-extrabold">
                                         Reserved <span x-text="clock">15:00</span>
                                     </span>
                                 </div>
                             </div>
                             {{-- Handover code panel --}}
-                            <div x-show="step === 2" x-cloak x-transition.opacity.duration.200ms
-                                 class="hatch-ink absolute inset-0 grid place-items-center p-4">
-                                <div class="plate -rotate-2 px-5 py-4 text-center">
+                            <div x-show="step === 2" x-cloak
+                                 class="hatch-ink anim-fade absolute inset-0 grid place-items-center p-4">
+                                <div class="plate anim-lift -rotate-2 px-5 py-4 text-center">
                                     <p class="text-sm font-semibold text-ink-soft">Your one-time handover code</p>
                                     <p class="numerals sign mt-1 text-4xl tracking-[0.12em]">482 913</p>
                                 </div>
@@ -85,19 +85,22 @@
                         </x-slot:overlay>
                     </x-listing-plate>
 
-                    <div class="plate grid grid-cols-4 gap-1 p-1 text-ink" role="group" aria-label="How a sale stays safe">
+                    <div class="plate relative grid grid-cols-4 p-1 text-ink" role="group" aria-label="How a sale stays safe">
+                        {{-- Sliding ink marker: shows which step is on screen. --}}
+                        <span aria-hidden="true" class="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/4)] rounded-[calc(var(--radius-plate)-6px)] bg-ink transition-transform duration-300 ease-[var(--ease-out-expo)] motion-reduce:transition-none"
+                              :style="{ transform: 'translateX(' + (step * 100) + '%)' }"></span>
                         @foreach (['Available', 'Reserved', 'Code', 'Done'] as $i => $label)
                             <button type="button" @click="show({{ $i }})" :aria-pressed="(step === {{ $i }}).toString()"
-                                    class="rounded-[calc(var(--radius-plate)-6px)] px-1 py-2 text-sm font-bold transition-colors"
-                                    :class="step === {{ $i }} ? 'bg-ink text-marigold' : 'hover:bg-tin'">{{ $label }}</button>
+                                    class="relative z-10 rounded-[calc(var(--radius-plate)-6px)] px-1 py-2 text-sm font-bold transition-colors duration-200"
+                                    :class="step === {{ $i }} ? 'text-marigold' : 'hover:bg-tin'">{{ $label }}</button>
                         @endforeach
                     </div>
 
                     <p class="min-h-[4.5rem] text-base leading-relaxed" aria-live="polite">
-                        <span x-show="step === 0">Add it to your cart. Checking out reserves it for you.</span>
-                        <span x-show="step === 1" x-cloak>Held for you for 15 minutes while you pay. Nobody else can pay for it.</span>
-                        <span x-show="step === 2" x-cloak>Paid. At the meetup you give the seller your one-time code.</span>
-                        <span x-show="step === 3" x-cloak>The code matches, so the sale completes. Five wrong tries lock it.</span>
+                        <span x-show="step === 0" class="anim-fade">Add it to your cart. Checking out reserves it for you.</span>
+                        <span x-show="step === 1" x-cloak class="anim-fade">Held for you for 15 minutes while you pay. Nobody else can pay for it.</span>
+                        <span x-show="step === 2" x-cloak class="anim-fade">Paid. At the meetup you give the seller your one-time code.</span>
+                        <span x-show="step === 3" x-cloak class="anim-fade">The code matches, so the sale completes. Five wrong tries lock it.</span>
                     </p>
                     <p class="-mt-2 text-sm text-field-ink/80">The newest listing on the board. The timer and code are a demonstration.</p>
                 </div>
@@ -113,14 +116,14 @@
         </div>
         </div>
 
-        <div class="ornament-band h-8 border-b-0 lg:hidden" aria-hidden="true"></div>
+        <div class="ornament-band roll h-8 border-b-0 lg:hidden" aria-hidden="true"></div>
     </section>
 
     {{-- ============ Real listings ============ --}}
     <section id="fresh" class="scroll-mt-20 py-14 md:py-20" aria-labelledby="fresh-title">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                <h2 id="fresh-title" class="sign-paint text-4xl md:text-5xl">
+                <h2 id="fresh-title" class="sign-paint sign-scroll text-4xl md:text-5xl">
                     @if ($terms)
                         Results for “{{ $terms }}”
                     @elseif ($activeCategory)
@@ -163,9 +166,9 @@
                     @endif
                 </div>
             @else
-                <ul class="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+                <ul class="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" data-reveal-list>
                     @foreach ($listings as $listing)
-                        <li class="flex"><x-listing-plate :listing="$listing" class="w-full" /></li>
+                        <li class="flex" style="--i: {{ $loop->index }}"><x-listing-plate :listing="$listing" class="w-full" /></li>
                     @endforeach
                 </ul>
 
@@ -192,12 +195,12 @@
     <section id="how" class="scroll-mt-20 bg-tin pb-14 md:pb-20" aria-labelledby="how-title">
         <div class="ornament-band mb-14 h-8 md:mb-20" aria-hidden="true"></div>
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 id="how-title" class="sign-paint max-w-3xl text-4xl md:text-5xl">One account. Three ways to trade.</h2>
+            <h2 id="how-title" class="sign-paint sign-scroll max-w-3xl text-4xl md:text-5xl">One account. Three ways to trade.</h2>
             <p class="mt-4 max-w-2xl text-lg text-ink-soft">The same student buys a book on Monday, rents out a camera on Wednesday and tutors on Friday.</p>
 
-            <div class="mt-12 grid gap-10 lg:grid-cols-3 lg:gap-8">
+            <div class="mt-12 grid gap-10 lg:grid-cols-3 lg:gap-8" data-reveal-list>
                 {{-- Buy --}}
-                <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-4" style="--i: 0">
                     <h3 class="sign-paint text-3xl">Buy</h3>
                     <p class="text-ink-soft">Put items from different sellers in one cart. Checkout reserves them and splits the order by seller, so each handover is its own.</p>
                     @if ($showcase)
@@ -219,7 +222,7 @@
                 </div>
 
                 {{-- Rent --}}
-                <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-4" style="--i: 1">
                     <h3 class="sign-paint text-3xl">Rent</h3>
                     <p class="text-ink-soft">Borrow a camera or a tent by the day. You pay the daily rate for the days you pick plus a deposit you get back, and taken dates can never be double-booked.</p>
                     @if ($rentExample)
@@ -252,7 +255,7 @@
                 </div>
 
                 {{-- Book --}}
-                <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-4" style="--i: 2">
                     <h3 class="sign-paint text-3xl">Book</h3>
                     <p class="text-ink-soft">Tutors and repairers publish weekly time slots. Each slot takes exactly one student, and nobody can cancel in the last two hours.</p>
                     @if ($serviceExample)
@@ -280,12 +283,12 @@
             {{-- Safety, stated as mechanisms --}}
             {{-- Each safeguard is shown as the painted object the product actually uses. --}}
             <div class="mt-16 border-t-2 border-ink pt-10">
-                <h3 class="sign-paint text-3xl">Safer than a group chat</h3>
-                <ul class="mt-8 grid gap-x-12 gap-y-10 md:grid-cols-2">
+                <h3 class="sign-paint sign-scroll text-3xl">Safer than a group chat</h3>
+                <ul class="mt-8 grid gap-x-12 gap-y-10 md:grid-cols-2" data-reveal>
                     <li class="flex flex-col gap-4 sm:flex-row sm:items-center">
                         <div class="relative grid h-24 w-full shrink-0 place-items-center overflow-hidden sm:w-44" aria-hidden="true">
-                            <div class="tape absolute inset-x-0 top-1/2 h-10 -translate-y-1/2 -rotate-6"></div>
-                            <span class="numerals relative -rotate-6 rounded-md border-2 border-ink bg-white px-3 py-1 font-extrabold">Reserved 15:00</span>
+                            <div class="tape r-tape absolute inset-x-0 top-1/2 h-10 -translate-y-1/2 -rotate-6"></div>
+                            <span class="numerals r-lift relative -rotate-6 rounded-md border-2 border-ink bg-white px-3 py-1 font-extrabold">Reserved 15:00</span>
                         </div>
                         <div>
                             <p class="text-lg font-bold">Reserved while you pay</p>
@@ -294,7 +297,7 @@
                     </li>
                     <li class="flex flex-col gap-4 sm:flex-row sm:items-center">
                         <div class="grid h-24 w-full shrink-0 place-items-center sm:w-44" aria-hidden="true">
-                            <div class="plate rotate-2 px-4 py-2 text-center">
+                            <div class="plate r-lift rotate-2 px-4 py-2 text-center">
                                 <p class="text-xs font-semibold text-ink-soft">Handover code</p>
                                 <p class="numerals text-2xl font-extrabold tracking-[0.12em]">482 913</p>
                             </div>
@@ -306,7 +309,7 @@
                     </li>
                     <li class="flex flex-col gap-4 sm:flex-row sm:items-center">
                         <div class="grid h-24 w-full shrink-0 place-items-center sm:w-44" aria-hidden="true">
-                            <div class="-rotate-2 overflow-hidden rounded-[var(--radius-control)] border-2 border-ink">
+                            <div class="r-lift -rotate-2 overflow-hidden rounded-[var(--radius-control)] border-2 border-ink">
                                 <div class="ornament-band h-3 border-y-0"></div>
                                 <p class="inline-flex items-center gap-1.5 bg-marigold px-4 py-2 font-extrabold">
                                     <x-icon name="star" class="size-5 fill-white" /> Completed trades only
@@ -320,7 +323,7 @@
                     </li>
                     <li class="flex flex-col gap-4 sm:flex-row sm:items-center">
                         <div class="grid h-24 w-full shrink-0 place-items-center sm:w-44" aria-hidden="true">
-                            <span class="stamp px-4 py-1.5 text-xl">Removed</span>
+                            <span class="stamp r-stamp px-4 py-1.5 text-xl">Removed</span>
                         </div>
                         <div>
                             <p class="text-lg font-bold">Reports that get acted on</p>
@@ -334,10 +337,10 @@
 
     {{-- ============ Close ============ --}}
     <section class="on-field bg-field text-field-ink" aria-labelledby="close-title">
-        <div class="ornament-band h-8 border-t-0" aria-hidden="true"></div>
+        <div class="ornament-band roll h-8 border-t-0" aria-hidden="true"></div>
         <div class="mx-auto flex max-w-7xl flex-col items-start gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center md:justify-between md:py-16 lg:px-8">
             <div>
-                <h2 id="close-title" class="sign-paint text-4xl md:text-5xl">Got something sitting in your room?</h2>
+                <h2 id="close-title" class="sign-paint sign-scroll text-4xl md:text-5xl">Got something sitting in your room?</h2>
                 <p class="mt-3 max-w-xl text-lg">Someone a few buildings away needs it. Listing takes a minute.</p>
             </div>
             <div class="flex flex-wrap gap-3">
