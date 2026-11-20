@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\OrderStatus;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
@@ -47,3 +48,11 @@ it('refuses every action on an unpaid order, including viewing', function (strin
 })->with([
     ['buyer', 'view'], ['seller', 'view'], ['seller', 'confirm'], ['buyer', 'cancel'], ['seller', 'cancel'],
 ]);
+
+it('refuses viewing an order that was never placed', function () {
+    $order = orderBetween($this->buyer, $this->seller, 'pending_payment');
+    $order->transitionTo(OrderStatus::Cancelled, null, 'Payment failed');
+
+    expect(Gate::forUser($this->buyer)->allows('view', $order->fresh()))->toBeFalse()
+        ->and(Gate::forUser($this->seller)->allows('view', $order->fresh()))->toBeFalse();
+});

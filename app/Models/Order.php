@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\OrderStatus;
 use App\Events\OrderStatusChanged;
 use App\Exceptions\InvalidOrderTransition;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -117,6 +118,31 @@ class Order extends Model
 
             OrderStatusChanged::dispatch($this, $from); // delivered after commit (ShouldDispatchAfterCommit)
         });
+    }
+
+    /**
+     * F8: the order was paid and placed at some point. Unpaid, expired, failed and replaced
+     * checkouts never were, so they are not real orders and stay out of My Orders.
+     */
+    public function hasBeenPlaced(): bool
+    {
+        // Every status past placed implies it; only a cancelled order needs its history checked.
+        if ($this->status !== OrderStatus::Cancelled) {
+            return $this->status !== OrderStatus::PendingPayment;
+        }
+
+        return $this->relationLoaded('statusHistories')
+            ? $this->statusHistories->contains('to_status', OrderStatus::Placed)
+            : $this->statusHistories()->where('to_status', OrderStatus::Placed)->exists();
+    }
+
+    public function scopeWasPlaced(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q
+            ->whereNotIn('status', [OrderStatus::PendingPayment, OrderStatus::Cancelled])
+            ->orWhere(fn (Builder $cancelled) => $cancelled
+                ->where('status', OrderStatus::Cancelled)
+                ->whereHas('statusHistories', fn (Builder $history) => $history->where('to_status', OrderStatus::Placed))));
     }
 
     public function isHandoverLocked(): bool

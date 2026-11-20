@@ -149,3 +149,28 @@ it('redirects guests to login', function () {
     $this->get(route('orders.index'))->assertRedirect(route('login'));
     $this->get(route('orders.show', $order))->assertRedirect(route('login'));
 });
+
+it('hides orders from checkouts that were never paid', function () {
+    $abandoned = orderBetween($this->buyer, $this->seller, 'pending_payment');
+    $abandoned->transitionTo(OrderStatus::Cancelled, null, 'Payment not completed in 15 minutes');
+
+    $this->actingAs($this->buyer)->get(route('orders.index'))->assertOk()->assertDontSee($abandoned->number);
+    $this->actingAs($this->seller)->get(route('orders.index', ['tab' => 'selling']))->assertOk()->assertDontSee($abandoned->number);
+
+    $this->actingAs($this->buyer)->get(route('orders.show', $abandoned))
+        ->assertRedirect(route('checkout.result', $abandoned->payment->tran_id));
+    $this->actingAs($this->seller)->get(route('orders.show', $abandoned))->assertNotFound();
+});
+
+it('does not show a refund on expired orders replaced by a late payment', function () {
+    $old = orderBetween($this->buyer, $this->seller, 'pending_payment');
+    $old->transitionTo(OrderStatus::Cancelled, null, 'Payment not completed in 15 minutes');
+    // The late payment created a fresh, placed order on the same (now paid) payment.
+    $fresh = Order::factory()->create(['payment_id' => $old->payment_id, 'buyer_id' => $this->buyer->id, 'seller_id' => $this->seller->id, 'status' => 'pending_payment']);
+    $fresh->transitionTo(OrderStatus::Placed);
+
+    $this->actingAs($this->buyer)->get(route('orders.index'))
+        ->assertSee($fresh->number)
+        ->assertDontSee($old->number)
+        ->assertDontSee('Refund due');
+});

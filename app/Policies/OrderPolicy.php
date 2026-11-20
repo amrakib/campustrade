@@ -9,14 +9,14 @@ use App\Models\User;
 /**
  * F8 rule A: the seller confirms, hands over and may cancel before handover;
  * the buyer may cancel only before the seller confirms, and confirms receipt.
- * Unpaid (pending_payment) orders are not real yet: nobody sees or acts on them.
+ * Orders that were never placed (unpaid or abandoned checkouts) are not real: nobody sees or acts on them.
  */
 class OrderPolicy
 {
     public function view(User $user, Order $order): bool
     {
-        return $order->status !== OrderStatus::PendingPayment
-            && ($this->isBuyer($user, $order) || $this->isSeller($user, $order));
+        return ($this->isBuyer($user, $order) || $this->isSeller($user, $order))
+            && $order->hasBeenPlaced();
     }
 
     public function confirm(User $user, Order $order): bool

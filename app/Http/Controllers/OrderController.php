@@ -21,7 +21,7 @@ class OrderController extends Controller
 
         $orders = Order::query()
             ->where($tab === 'selling' ? 'seller_id' : 'buyer_id', $user->id)
-            ->where('status', '!=', OrderStatus::PendingPayment)
+            ->wasPlaced()
             ->with(['items', 'buyer', 'seller'])
             ->latest()
             ->paginate(10)
@@ -32,8 +32,8 @@ class OrderController extends Controller
 
     public function show(Request $request, Order $order): View|RedirectResponse
     {
-        // Unpaid orders are not real yet: the buyer belongs on the checkout result, everyone else gets 404.
-        if ($order->status === OrderStatus::PendingPayment) {
+        // Never-placed orders (unpaid or abandoned checkouts) aren't real: the buyer belongs on the checkout result.
+        if (! $order->hasBeenPlaced()) {
             abort_unless($order->buyer_id === $request->user()->id, 404);
 
             return redirect()->route('checkout.result', $order->payment->tran_id);
