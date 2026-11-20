@@ -89,7 +89,7 @@
     </header>
 
     @if (session('status'))
-        <div class="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+        <div class="mx-auto w-full max-w-7xl px-4 pt-9 sm:px-6 lg:px-8"> {{-- clears the logo tab that dips below the navbar --}}
             <p class="anim-pop rounded-[var(--radius-control)] border-2 border-ink bg-field px-4 py-2.5 font-semibold text-white" role="status">{{ session('status') }}</p>
         </div>
     @endif
