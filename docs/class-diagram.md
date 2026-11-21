@@ -23,12 +23,14 @@ class User {
   -int id
   -string name
   -string email
+  -string campus
   -string password
   -UserRole role
   -decimal trust_score
   -datetime suspended_at
   +isAdmin() bool
   +isSuspended() bool
+  +campusForEmail(email) string$
   +hasUniversityEmail(email) bool$
   +recalculateTrustScore() void
 }
@@ -101,6 +103,7 @@ class Order {
   -datetime completed_at
   -string cancellation_reason
   +transitionTo(OrderStatus, User, note) void
+  +hasBeenPlaced() bool
   +isHandoverLocked() bool
 }
 
@@ -316,6 +319,29 @@ CheckoutService ..> Order : creates
 CheckoutService ..> Listing : locks and reserves
 PaymentCallbackService --> PaymentGateway : validates with
 PaymentCallbackService --> CheckoutService : uses
+
+class OrderService {
+  +confirm(Order, User) Order
+  +markHandedOver(Order, User) Order
+  +cancel(Order, User, reason) Order
+  +completeByBuyer(Order, User) Order
+  +autoComplete() int
+}
+class OrderPolicy {
+  +view(User, Order) bool
+  +confirm(User, Order) bool
+  +handOver(User, Order) bool
+  +cancel(User, Order) bool
+  +complete(User, Order) bool
+}
+class OrderStatusChanged {
+  <<event>>
+  +Order order
+  +OrderStatus from
+}
+OrderService ..> OrderPolicy : re-checks on the locked row
+OrderService ..> Order : moves through transitionTo
+Order ..> OrderStatusChanged : fires after commit
 Order ..> OrderStatus : moves through
 
 class Controller {
@@ -324,6 +350,8 @@ class Controller {
 Controller <|-- CartController
 Controller <|-- CheckoutController
 Controller <|-- PaymentCallbackController
+Controller <|-- OrderController
+Controller <|-- OrderActionController
 class CartController {
   +index(Request) View
   +store(AddToCartRequest) Response
@@ -343,6 +371,17 @@ class PaymentCallbackController {
 CartController --> CartService
 CheckoutController --> CheckoutService
 PaymentCallbackController --> PaymentCallbackService
+class OrderController {
+  +index(Request) View
+  +show(Request, Order) View
+}
+class OrderActionController {
+  +confirm(Request, Order) RedirectResponse
+  +handOver(Request, Order) RedirectResponse
+  +cancel(CancelOrderRequest, Order) RedirectResponse
+  +complete(Request, Order) RedirectResponse
+}
+OrderActionController --> OrderService
 
 class DomainException
 class RuntimeException
@@ -350,6 +389,7 @@ DomainException <|-- CartRefusal
 DomainException <|-- CheckoutRefusal
 RuntimeException <|-- PaymentGatewayError
 DomainException <|-- InvalidOrderTransition
+DomainException <|-- OrderChanged
 
 class OrderStatus {
   <<enumeration>>
