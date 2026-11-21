@@ -64,7 +64,7 @@
                 @endif
             </div>
         @else
-            <ul class="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" data-reveal-list>
+            <ul class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4" data-reveal-list>
                 @foreach ($listings as $listing)
                     <li class="flex" style="--i: {{ $loop->index }}">
                         <x-listing-plate :listing="$listing" class="w-full">
