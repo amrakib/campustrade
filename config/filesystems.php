@@ -41,7 +41,7 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'/storage',
+            'url' => '/storage', // relative, so images load from any address the site is opened at (e.g. a phone on Wi-Fi)
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
