@@ -48,19 +48,35 @@ class User extends Authenticatable
         return $this->role === UserRole::Admin;
     }
 
-    /** Sign-up is for students only: the email must end in an allowed university domain. */
-    public static function hasUniversityEmail(string $email): bool
+    /** The campus code for a university email ("rafi@g.bracu.ac.bd" → "bracu"), or null if not a university. */
+    public static function campusForEmail(string $email): ?string
     {
         $domain = strtolower(substr(strrchr($email, '@') ?: '', 1));
 
-        foreach (config('campustrade.allowed_email_domains') as $allowed) {
-            $base = ltrim(strtolower($allowed), '*.');
+        foreach (config('campustrade.campus_domains') as $allowed => $campus) {
+            $base = ltrim($allowed, '*.');
             if ($domain === $base || (str_starts_with($allowed, '*.') && str_ends_with($domain, '.'.$base))) {
-                return true;
+                return $campus;
             }
         }
 
-        return false;
+        return null;
+    }
+
+    /** Sign-up is for students only: the email must end in an allowed university domain. */
+    public static function hasUniversityEmail(string $email): bool
+    {
+        return self::campusForEmail($email) !== null;
+    }
+
+    /** The campus always follows the email: set on sign-up and whenever the email (or campus) changes. */
+    protected static function booted(): void
+    {
+        static::saving(function (User $user) {
+            if ($user->isDirty(['email', 'campus']) || $user->campus === null) {
+                $user->campus = self::campusForEmail((string) $user->email);
+            }
+        });
     }
 
     /** Validation rule for sign-up and profile edits. */

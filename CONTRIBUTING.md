@@ -48,8 +48,8 @@ Where your feature plugs into checkout:
 ## Rules
 - Passwords hashed with bcrypt (Laravel default). CSRF on every form (`@csrf`).
 - Server-side validation for every input; clear field-level error messages.
-- Only university emails can register; the allowed domains are in `config/campustrade.php`
-  (`CAMPUSTRADE_EMAIL_DOMAINS` overrides them).
+- Only university emails can register; the allowed domains and their campus codes are in `config/campustrade.php`
+  (`CAMPUSTRADE_EMAIL_DOMAINS` overrides them). `users.campus` (e.g. `bracu`) follows the email automatically: use it, never university names, on pages.
 - Checkout, rental booking and wallet updates run inside `DB::transaction()`.
 - Money: integer poisha (Tk × 100) in PHP via `CartSummary::poisha()`, `numeric(10,2)` in the database.
   Never add up prices as floats.

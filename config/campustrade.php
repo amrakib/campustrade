@@ -39,15 +39,22 @@ return [
     'trust_score_prior_mean' => 3.5,
     'trust_score_prior_weight' => 5,
 
-    // Registration: allowed university email domains (comma separated).
-    // "*.uiu.ac.bd" allows uiu.ac.bd itself and any subdomain (e.g. bscse.uiu.ac.bd).
-    'allowed_email_domains' => array_filter(array_map(
-        'trim',
+    // Registration: allowed university email domains, each mapped to a short campus code
+    // ("domain=code", comma separated). "*.uiu.ac.bd" allows uiu.ac.bd and any subdomain.
+    // A student's campus is worked out from their email; codes, never university names, are stored.
+    'campus_domains' => array_reduce(
         explode(',', (string) env('CAMPUSTRADE_EMAIL_DOMAINS', implode(',', [
-            'g.bracu.ac.bd', 'northsouth.edu', 'iub.edu.bd', 'std.ewubd.edu', 'student.aiub.edu',
-            '*.uiu.ac.bd', 'diu.edu.bd', 's.diu.edu.bd', 'aust.edu', '*.du.ac.bd', '*.buet.ac.bd',
-            'iut-dhaka.edu', '*.mist.ac.bd', '*.bup.edu.bd', 'ulab.edu.bd',
-        ])))
-    )),
+            'g.bracu.ac.bd=bracu', 'northsouth.edu=nsu', 'iub.edu.bd=iub', 'std.ewubd.edu=ewu',
+            'student.aiub.edu=aiub', '*.uiu.ac.bd=uiu', 'diu.edu.bd=diu', 's.diu.edu.bd=diu',
+            'aust.edu=aust', '*.du.ac.bd=du', '*.buet.ac.bd=buet', 'iut-dhaka.edu=iut',
+            '*.mist.ac.bd=mist', '*.bup.edu.bd=bup', 'ulab.edu.bd=ulab',
+        ]))),
+        function (array $map, string $pair) {
+            [$domain, $code] = array_map('trim', explode('=', $pair, 2)) + [1 => ''];
+
+            return $domain !== '' && $code !== '' ? $map + [strtolower($domain) => $code] : $map;
+        },
+        [],
+    ),
 
 ];

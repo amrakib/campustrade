@@ -64,6 +64,7 @@ erDiagram
         bigint id PK
         varchar name
         varchar email UK "university domain only"
+        varchar campus "code from the email domain, e.g. bracu; null for admins"
         varchar password "bcrypt"
         varchar role "student | admin"
         numeric trust_score "cached, recalculated on review (F18)"
@@ -444,4 +445,4 @@ On success, orders become `placed` and listings `sold`. On failure, or when a sc
 - **Rental days are inclusive** (`days = end − start + 1`).
 - **Coupons** apply to the whole checkout; the platform absorbs the discount. Only a global usage limit.
 - **Commission** 5 % (config `campustrade.commission_rate`), snapshotted on each order.
-- **Allowed email domains** come from config (`CAMPUSTRADE_EMAIL_DOMAINS`).
+- **Allowed email domains** come from config (`CAMPUSTRADE_EMAIL_DOMAINS`, `domain=campus` pairs). A user's `campus` code is worked out from their email and kept in step whenever it changes.

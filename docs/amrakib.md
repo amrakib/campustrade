@@ -746,6 +746,28 @@ That brings the suite to 94 tests.
 
 ---
 
+## 18. Each student's campus (database)
+
+**What:** every user now has a `campus` code, such as `bracu` or `nsu`, worked out from their university email. There is no dropdown at sign-up.
+
+**Why:**
+- So listings can later be shown per campus. That board filter is Arnab's F2; I only did the database part, which is mine (project setup, migrations and seed data, now recorded under my name in the SRS).
+- Working it out from the email can't be faked, adds no field to fill in, and keeps university names off public pages (our rule).
+
+**How:**
+- `config/campustrade.php` → `campus_domains` maps each email domain to a code. Both DIU domains map to `diu`; `*.uiu.ac.bd` covers UIU's subdomains. `CAMPUSTRADE_EMAIL_DOMAINS` in `.env` can override it as `domain=code` pairs.
+- `User::campusForEmail()` finds the code. `hasUniversityEmail()` (the sign-up check) now reuses it.
+- A model `saving` event on `User` keeps `campus` in step with `email`: it is set at sign-up, updated when the email changes on the profile page, and can't be set by hand to a different campus.
+- New migration `2026_11_22_100000_add_campus_to_users_table` adds the column with an index, and fills it for existing users. I added a new migration rather than editing the shared one. The admin account has no campus, which is correct.
+
+**Files:** `config/campustrade.php`, `app/Models/User.php`, the new migration, `.env.example`, `docs/ERD.md`, `CONTRIBUTING.md`, `tests/Feature/CampusTest.php`.
+
+**Commands:** `php artisan migrate` (adds and fills the column), `php artisan test`.
+
+**Concepts to review:** model events (`saving`, `isDirty`); adding a column with a new migration and back-filling data; indexes; deriving data instead of asking for it.
+
+---
+
 ## Glossary
 
 - **MVC:** Model–View–Controller. Models hold data and rules, Views render HTML, Controllers connect a request to both.
