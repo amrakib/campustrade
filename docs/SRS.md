@@ -247,7 +247,7 @@ Each sprint starts Saturday with goals posted and ends Friday with an attainment
 
 | Sprint   | Arnab Banik                                                 | G.M. Araf Mahfuz Rakib                     | Ankon Sarker                           | Mahmudul Hasan Jami                         |
 |----------|-------------------------------------------------------------|--------------------------------------------|----------------------------------------|---------------------------------------------|
-| Sprint 1 | Project setup, migrations, seed data; F1 Listing Management | F6 Shopping Cart                           | F11 Rental Booking                     | Reverb setup; F16 Real-Time Messaging       |
+| Sprint 1 | F1 Listing Management                                       | Project setup, migrations, seed data; F6 Shopping Cart | F11 Rental Booking                     | Reverb setup; F16 Real-Time Messaging       |
 | Sprint 2 | F2 Search, Filter and Sort                                  | F7 Checkout and Payment; F8 Order Tracking | F12 Rental Return and Deposit          | F17 Notification Center                     |
 | Sprint 3 | F3 Wanted Requests; F4 Listing Expiry                       | F9 Offers and Negotiation                  | F13 Service Slots; F14 Wishlist Alerts | F18 Reviews and Trust Score; F19 Moderation |
 | Sprint 4 | F5 Recommendations                                          | F10 Meetup and Handover Code               | F15 Coupon Engine                      | F20 Wallet and Payouts                      |
