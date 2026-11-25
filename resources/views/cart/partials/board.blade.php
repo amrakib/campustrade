@@ -42,7 +42,7 @@
                                 <li class="cart-row flex items-center gap-4 px-5 py-4 {{ $available ? '' : 'bg-tin/60' }}">
                                     <div class="relative size-20 shrink-0 overflow-hidden rounded-[var(--radius-control)] border-2 border-ink skeleton-tin">
                                         @if ($image)
-                                            <img src="{{ $image->url() }}" alt="" class="size-full object-cover" loading="lazy">
+                                            <img src="{{ $image->url() }}" alt="" class="size-full object-cover" style="{{ $image->cropStyle() }}" loading="lazy">
                                         @endif
                                         @unless ($available)
                                             <div class="tape absolute inset-x-[-10%] top-1/2 h-4 -translate-y-1/2 -rotate-12" aria-hidden="true"></div>

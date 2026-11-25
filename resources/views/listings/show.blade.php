@@ -1,0 +1,142 @@
+{{--
+    F1 listing page. Public for live listings; the owner also sees it while withdrawn, expired or removed.
+    State is a material on the photo: tape while reserved, the stamp once sold, hatching while hidden.
+--}}
+@php
+    use App\Enums\ListingStatus;
+    use App\Enums\ListingType;
+    use App\Services\CartSummary;
+    use Illuminate\Support\Str;
+
+    $type = $listing->type;
+    $status = $listing->status;
+    $images = $listing->images;
+    $typeLabel = ['sale' => 'For sale', 'rent' => 'For rent', 'service' => 'Service'][$type->value];
+    $typeClass = ['sale' => 'bg-marigold text-ink', 'rent' => 'bg-field text-white', 'service' => 'bg-cobalt text-white'][$type->value];
+    $amount = $type === ListingType::Rent ? $listing->daily_rate : $listing->price;
+    $unit = ['sale' => null, 'rent' => 'per day', 'service' => 'per session'][$type->value];
+    $hidden = in_array($status, [ListingStatus::Withdrawn, ListingStatus::Expired, ListingStatus::Removed], true);
+@endphp
+
+<x-site-layout :title="$listing->title" :description="Str::limit($listing->description, 150)">
+    <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12 lg:px-8" aria-labelledby="listing-title">
+        <a href="{{ $isOwner ? route('listings.mine') : route('home').'#fresh' }}" class="link-paint mb-6 inline-flex items-center gap-1.5 font-semibold text-cobalt underline">
+            <x-icon name="arrow-right" class="size-4 rotate-180" />{{ $isOwner ? 'My listings' : 'Back to the board' }}
+        </a>
+
+        {{-- Phones: photo, then price and actions, then the description. Large screens: photos and description left, price right. --}}
+        <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-8">
+            {{-- On phones this wrapper dissolves (display: contents) so `order` can slot the price box between photo and description. --}}
+            <div class="contents min-w-0 lg:flex lg:flex-col lg:gap-6">
+                <div class="plate order-1 min-w-0 overflow-hidden" x-data="{ current: 0 }">
+                    <div class="ornament-band h-3 border-t-0" aria-hidden="true"></div>
+                    <div class="skeleton-tin relative aspect-[4/3] overflow-hidden border-b-2 border-ink">
+                        @forelse ($images as $image)
+                            <img src="{{ $image->url() }}" alt="{{ $listing->title }}, photo {{ $loop->iteration }} of {{ $images->count() }}"
+                                 x-show="current === {{ $loop->index }}" @if (! $loop->first) x-cloak loading="lazy" @endif decoding="async"
+                                 class="anim-fade absolute inset-0 size-full object-cover {{ $hidden ? 'grayscale' : '' }}" style="{{ $image->cropStyle() }}">
+                        @empty
+                            <div class="grid size-full place-items-center text-ink-soft">
+                                <x-icon name="box" class="size-12" /><span class="sr-only">No photo</span>
+                            </div>
+                        @endforelse
+
+                        @if ($status === ListingStatus::Reserved)
+                            <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 -rotate-3 scale-110">
+                                <div class="tape anim-tape flex justify-center py-2">
+                                    <span class="rounded-md border-2 border-ink bg-white px-3 py-1 text-lg font-extrabold">Reserved</span>
+                                </div>
+                            </div>
+                        @elseif ($status === ListingStatus::Sold)
+                            <div class="absolute inset-0 grid place-items-center">
+                                <span class="stamp stamp-land px-7 py-3 text-4xl">Sold</span>
+                            </div>
+                        @elseif ($hidden)
+                            <div class="hatch-ink absolute inset-0 grid place-items-center">
+                                <span class="plate px-4 py-2 font-bold">Hidden from the board</span>
+                            </div>
+                        @endif
+                    </div>
+
+                    @if ($images->count() > 1)
+                        <div class="flex gap-2 overflow-x-auto p-3" role="group" aria-label="Photos">
+                            @foreach ($images as $image)
+                                <button type="button" @click="current = {{ $loop->index }}" :aria-pressed="(current === {{ $loop->index }}).toString()"
+                                        class="relative size-16 shrink-0 overflow-hidden rounded-[var(--radius-control)] border-2 border-ink transition-[translate,box-shadow] duration-200 ease-[var(--ease-out-expo)] hover:-translate-y-px aria-pressed:shadow-[0_0_0_3px_var(--color-marigold)] motion-reduce:transition-none sm:size-20">
+                                    <img src="{{ $image->url() }}" alt="" class="size-full object-cover" style="{{ $image->cropStyle() }}" loading="lazy">
+                                    <span class="sr-only">Show photo {{ $loop->iteration }}</span>
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                <div class="plate order-3 min-w-0 px-5 py-5 sm:px-6">
+                    <h2 class="text-lg font-bold">About this {{ $type === ListingType::Service ? 'service' : 'item' }}</h2>
+                    <p class="mt-3 max-w-[65ch] whitespace-pre-line leading-relaxed">{{ $listing->description }}</p>
+                </div>
+            </div>
+
+            {{-- Price, details and actions --}}
+            <aside class="plate order-2 h-fit px-5 py-5 sm:px-6 lg:sticky lg:top-24 lg:order-none" aria-label="Price and actions">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-bold {{ $typeClass }}">{{ $typeLabel }}</span>
+                    @if ($listing->condition)
+                        <span class="rounded-full border-2 border-ink bg-plate px-2.5 py-0.5 text-xs font-semibold">{{ $listing->condition->label() }}</span>
+                    @endif
+                    @if ($isOwner)
+                        <x-listing-status :status="$status" class="ml-auto !text-xs" />
+                    @endif
+                </div>
+
+                <h1 id="listing-title" class="mt-4 text-2xl font-extrabold leading-tight md:text-3xl">{{ $listing->title }}</h1>
+
+                <p class="numerals mt-4 flex flex-wrap items-baseline gap-x-2">
+                    <span class="sign text-4xl">{{ CartSummary::moneyFromDecimal($amount) }}</span>
+                    @if ($unit)<span class="font-semibold text-ink-soft">{{ $unit }}</span>@endif
+                </p>
+                @if ($type === ListingType::Rent)
+                    <p class="numerals mt-1 text-ink-soft">+ {{ CartSummary::moneyFromDecimal($listing->deposit_amount) }} refundable deposit</p>
+                @endif
+
+                <dl class="mt-5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2.5 border-t-2 border-dashed border-tin-deep pt-4 text-sm">
+                    <dt class="font-semibold text-ink-soft">Category</dt>
+                    <dd>{{ $listing->category->name }}</dd>
+                    @if ($listing->pickup_location)
+                        <dt class="font-semibold text-ink-soft">Pickup</dt>
+                        <dd class="inline-flex items-center gap-1"><x-icon name="pin" class="size-4 shrink-0" />{{ $listing->pickup_location }}</dd>
+                    @endif
+                    <dt class="font-semibold text-ink-soft">Seller</dt>
+                    <dd class="inline-flex flex-wrap items-center gap-x-1.5">
+                        {{ Str::of($listing->seller->name)->before(' ') }}
+                        @if ($listing->seller->trust_score !== null)
+                            <span class="numerals inline-flex items-center gap-0.5 font-semibold"><x-icon name="star" class="size-3.5 fill-marigold" />{{ $listing->seller->trust_score }}</span>
+                        @endif
+                    </dd>
+                    <dt class="font-semibold text-ink-soft">Posted</dt>
+                    <dd><time datetime="{{ $listing->created_at->toIso8601String() }}">{{ $listing->created_at->format('j M Y') }}</time></dd>
+                    @if ($isOwner && $listing->expires_at && $status === ListingStatus::Active)
+                        <dt class="font-semibold text-ink-soft">On the board until</dt>
+                        <dd class="numerals"><time datetime="{{ $listing->expires_at->toIso8601String() }}">{{ $listing->expires_at->format('j M Y') }}</time></dd>
+                    @endif
+                </dl>
+
+                <div class="mt-6 flex flex-col gap-2">
+                    @if ($isOwner)
+                        @include('listings.partials.owner-actions')
+                    @elseif ($status === ListingStatus::Sold)
+                        <p class="rounded-[var(--radius-control)] border-2 border-ink bg-tin px-3 py-2.5 text-sm font-semibold">This has been sold.</p>
+                    @elseif ($status === ListingStatus::Reserved)
+                        <p class="rounded-[var(--radius-control)] border-2 border-ink bg-marigold/30 px-3 py-2.5 text-sm font-semibold">Someone is paying for this right now. If the payment doesn't go through, it comes back on sale.</p>
+                    @elseif ($type === ListingType::Sale)
+                        <x-add-to-cart :listing="$listing" :in-cart="$inCart" />
+                    @else
+                        <p class="rounded-[var(--radius-control)] border-2 border-ink bg-tin px-3 py-2.5 text-sm">
+                            {{ $type === ListingType::Rent ? 'Booking rentals' : 'Booking sessions' }} on CampusTrade is coming soon.
+                        </p>
+                    @endif
+                </div>
+            </aside>
+        </div>
+    </section>
+</x-site-layout>

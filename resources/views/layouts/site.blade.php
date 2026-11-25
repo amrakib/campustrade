@@ -23,6 +23,7 @@
                 <li><a href="{{ route('home') }}#how" class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">How it works</a></li>
                 @auth
                     <li><a href="{{ route('orders.index') }}" @if (request()->routeIs('orders.*')) aria-current="page" @endif class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">Orders</a></li>
+                    <li><a href="{{ route('listings.mine') }}" @if (request()->routeIs('listings.mine', 'listings.create', 'listings.edit')) aria-current="page" @endif class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">My listings</a></li>
                 @endauth
             </ul>
 
@@ -69,6 +70,7 @@
                 <li><a @click="open = false" href="{{ route('home') }}#how" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative">How it works</a></li>
                 @auth
                     <li><a href="{{ route('orders.index') }}" @if (request()->routeIs('orders.*')) aria-current="page" @endif class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Orders</a></li>
+                    <li><a href="{{ route('listings.mine') }}" @if (request()->routeIs('listings.mine', 'listings.create', 'listings.edit')) aria-current="page" @endif class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">My listings</a></li>
                 @endauth
                 @auth
                     <li><a href="{{ route('dashboard') }}" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative">Dashboard</a></li>

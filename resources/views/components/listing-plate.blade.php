@@ -18,7 +18,7 @@
 
     <div class="relative aspect-[4/3] overflow-hidden border-b-2 border-ink skeleton-tin">
         @if ($image)
-            <img src="{{ $image->url() }}" alt="{{ $listing->title }}" loading="lazy" decoding="async"
+            <img src="{{ $image->url() }}" alt="{{ $listing->title }}" loading="lazy" decoding="async" style="{{ $image->cropStyle() }}"
                  class="size-full object-cover transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-[1.03]">
         @else
             <div class="grid size-full place-items-center text-ink-soft">
@@ -37,7 +37,10 @@
     </div>
 
     <div class="flex flex-1 flex-col gap-1.5 sm:gap-2 {{ $isLarge ? 'p-5' : 'p-3 sm:p-4' }}">
-        <h3 class="{{ $isLarge ? 'text-xl' : 'min-h-[2lh] text-sm sm:text-base' }} font-bold leading-snug line-clamp-2">{{ $listing->title }}</h3>
+        {{-- F1: the title links to the listing page and its hit area covers the whole plate; the footer sits above it. --}}
+        <h3 class="{{ $isLarge ? 'text-xl' : 'min-h-[2lh] text-sm sm:text-base' }} font-bold leading-snug line-clamp-2">
+            <a href="{{ route('listings.show', $listing) }}" class="after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:underline">{{ $listing->title }}</a>
+        </h3>
 
         <p class="numerals flex flex-wrap items-baseline gap-x-1.5">
             <span class="sign {{ $isLarge ? 'text-4xl' : 'text-xl sm:text-2xl' }}">Tk {{ number_format((float) $amount) }}</span>
@@ -60,6 +63,8 @@
             </span>
         </div>
 
-        {{ $footer ?? '' }}
+        @isset($footer)
+            <div class="relative z-10">{{ $footer }}</div>
+        @endisset
     </div>
 </article>

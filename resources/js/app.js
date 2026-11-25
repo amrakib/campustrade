@@ -1,6 +1,7 @@
 import './bootstrap';
 
 import Alpine from 'alpinejs';
+import listingForm from './listing-form';
 
 /*
  * Landing page demo: one real listing walks through the safety mechanism
@@ -348,6 +349,8 @@ window.addEventListener('popstate', () => {
 });
 
 window.Alpine = Alpine;
+
+Alpine.data('listingForm', listingForm);
 
 Alpine.start();
 

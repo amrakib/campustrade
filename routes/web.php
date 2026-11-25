@@ -4,6 +4,8 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\FakeGatewayController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\ListingActionController;
+use App\Http\Controllers\ListingController;
 use App\Http\Controllers\OrderActionController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentCallbackController;
@@ -17,11 +19,25 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::get('/', LandingController::class)->name('home');
 
+// F1: a listing's page is public (guests may browse); hidden statuses 404 for everyone but the owner.
+Route::get('/listings/{listing}', [ListingController::class, 'show'])->whereNumber('listing')->name('listings.show');
+
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    // F1 Listing management
+    Route::get('/my-listings', [ListingController::class, 'mine'])->name('listings.mine');
+    Route::get('/listings/create', [ListingController::class, 'create'])->name('listings.create');
+    Route::post('/listings', [ListingController::class, 'store'])->name('listings.store');
+    Route::get('/listings/{listing}/edit', [ListingController::class, 'edit'])->whereNumber('listing')->name('listings.edit');
+    Route::put('/listings/{listing}', [ListingController::class, 'update'])->whereNumber('listing')->name('listings.update');
+    Route::delete('/listings/{listing}', [ListingController::class, 'destroy'])->whereNumber('listing')->name('listings.destroy');
+    Route::post('/listings/{listing}/withdraw', [ListingActionController::class, 'withdraw'])->whereNumber('listing')->name('listings.withdraw');
+    Route::post('/listings/{listing}/republish', [ListingActionController::class, 'republish'])->whereNumber('listing')->name('listings.republish');
+    Route::post('/listings/{listing}/mark-sold', [ListingActionController::class, 'markSold'])->whereNumber('listing')->name('listings.mark-sold');
+
     // F6 Shopping Cart
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart', [CartController::class, 'store'])->name('cart.store');

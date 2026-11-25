@@ -300,6 +300,11 @@
         color: var(--color-marigold);
     }
 
+    /* Hidden or switched-off states (withdrawn, expired, a photo marked for removal): tin hatching, not a fade. */
+    .hatch-tin {
+        background: repeating-linear-gradient(-45deg, var(--color-tin) 0 6px, var(--color-tin-deep) 6px 9px);
+    }
+
     /* Loading skeleton for images */
     .skeleton-tin {
         background: repeating-linear-gradient(-45deg, var(--color-tin) 0 10px, #ecebe5 10px 20px);
