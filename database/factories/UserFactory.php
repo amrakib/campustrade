@@ -31,6 +31,7 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'suspended_at' => null,
+            'role' => 'student', // set in memory too, so strict models can read it on a freshly made user
         ];
     }
 
