@@ -31,8 +31,11 @@ npm install
 php artisan migrate --seed
 php artisan storage:link       # serves uploaded listing images
 npm run dev                   # in one terminal
-php artisan serve             # in another, then open http://localhost:8000
+php artisan serve --no-reload # in another, then open http://localhost:8000
 ```
+
+If `php artisan serve` fails with "Failed to listen on 127.0.0.1:8000", keep the `--no-reload` flag:
+on some Windows setups the default auto-reload mode cannot bind the port.
 
 `.env` holds secrets and is never committed. Keep `.env.example` up to date when adding settings.
 
