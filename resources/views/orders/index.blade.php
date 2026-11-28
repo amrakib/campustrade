@@ -26,6 +26,12 @@
                     @php $other = $tab === 'buying' ? $order->seller : $order->buyer; @endphp
                     <li>
                         <a href="{{ route('orders.show', $order) }}" class="plate group flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 transition hover:-translate-y-0.5">
+                            @php $cover = $order->items->first()?->listing->images->first(); @endphp
+                            <div class="size-14 shrink-0 overflow-hidden rounded-[var(--radius-control)] border-2 border-ink skeleton-tin" aria-hidden="true">
+                                @if ($cover)
+                                    <img src="{{ $cover->url() }}" alt="" class="size-full object-cover" style="{{ $cover->cropStyle() }}" loading="lazy">
+                                @endif
+                            </div>
                             <div class="min-w-0 flex-1">
                                 <p class="numerals font-bold group-hover:underline">{{ $order->number }}</p>
                                 <p class="truncate text-sm text-ink-soft">

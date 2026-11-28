@@ -19,11 +19,11 @@
             <a href="{{ route('home') }}" class="hood-tab shrink-0" aria-label="CampusTrade home"><x-wordmark class="vt-wordmark" /><svg class="hood-shoulder is-left" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#b9475f" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg><svg class="hood-shoulder is-right" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#b9475f" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg></a>
 
             <ul class="mb-[7px] hidden items-center gap-1 md:flex">
-                <li><a href="{{ route('home') }}#fresh" class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">Browse</a></li>
-                <li><a href="{{ route('home') }}#how" class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">How it works</a></li>
+                <li><a href="{{ route('home') }}#fresh" class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Browse</a></li>
+                <li><a href="{{ route('home') }}#how" class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">How it works</a></li>
                 @auth
-                    <li><a href="{{ route('orders.index') }}" @if (request()->routeIs('orders.*')) aria-current="page" @endif class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">Orders</a></li>
-                    <li><a href="{{ route('listings.mine') }}" @if (request()->routeIs('listings.mine', 'listings.create', 'listings.edit')) aria-current="page" @endif class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold pill pill-dark relative">My listings</a></li>
+                    <li><a href="{{ route('orders.index') }}" @if (request()->routeIs('orders.*')) aria-current="page" @endif class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Orders</a></li>
+                    <li><a href="{{ route('listings.mine') }}" @if (request()->routeIs('listings.mine', 'listings.create', 'listings.edit')) aria-current="page" @endif class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">My listings</a></li>
                 @endauth
             </ul>
 
@@ -37,7 +37,7 @@
                     <a href="{{ route('dashboard') }}" class="nav-link pill pill-dark pill-glint relative inline-flex items-center gap-2 rounded-[var(--radius-control)] py-1.5 pl-1.5 pr-3 font-semibold ring-1 ring-inset ring-white/25"><span class="grid size-7 place-items-center rounded-full bg-marigold text-sm font-extrabold text-ink" aria-hidden="true">{{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}</span>Dashboard</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="nav-link pill pill-dark relative rounded-[var(--radius-control)] px-3 py-2 font-semibold">Log out</button>
+                        <button type="submit" class="nav-link pill pill-dark relative rounded-[var(--radius-control)] px-3 py-2 font-semibold hover:text-[#ff6b6b] focus-visible:text-[#ff6b6b]">Log out</button>
                     </form>
                 @else
                     <a href="{{ route('login') }}" class="pill pill-dark relative rounded-[var(--radius-control)] px-3 py-2 font-semibold">Log in</a>

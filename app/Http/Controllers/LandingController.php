@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ListingCondition;
+use App\Enums\ListingStatus;
 use App\Enums\ListingType;
-use App\Enums\RentalStatus;
-use App\Enums\ServiceBookingStatus;
 use App\Http\Requests\LandingSearchRequest;
 use App\Models\Category;
 use App\Models\Listing;
+use App\Models\ListingImage;
+use App\Models\User;
 use Illuminate\Http\Response;
 
 /**
- * Public landing page: a working search over real active listings, plus real
- * examples of each way to trade. The full browse page belongs to F1/F2.
+ * Public landing page: a working search over real active listings, plus sample
+ * examples of each way to trade (never a real student's listing). The full browse page belongs to F1/F2.
  */
 class LandingController extends Controller
 {
@@ -48,44 +50,33 @@ class LandingController extends Controller
 
         return response()->view('landing', [
             ...$board,
-            'showcase' => Listing::query()->active()->ofType(ListingType::Sale)->with(self::RELATIONS)->latest()->first(),
-            'rentExample' => $this->rentExample(),
-            'serviceExample' => $this->serviceExample(),
+            'showcase' => $this->sampleItem(),
+            // Day offsets from today that show as booked, and weekly slots (day, time, taken).
+            'rentSample' => ['title' => 'Sample rental: camping tent', 'daily_rate' => 200, 'deposit' => 1500, 'booked' => [2, 3, 4, 9, 10]],
+            'serviceSample' => ['title' => 'Sample tutoring session', 'price' => 600, 'slots' => [
+                ['Mon', '16:00', false], ['Tue', '18:00', true], ['Thu', '16:00', false], ['Sat', '11:00', false],
+            ]],
         ])->header('Vary', 'X-Fragment');
     }
 
-    /** The rent listing with the most upcoming bookings, so the calendar shows real taken dates. */
-    private function rentExample(): ?Listing
+    /**
+     * A made-up item for the hero demo, so no real student's listing is promoted or shown
+     * as "Reserved". It is never saved, so it has no page.
+     */
+    private function sampleItem(): Listing
     {
-        $upcoming = fn ($query) => $query
-            ->where('status', '!=', RentalStatus::Cancelled)
-            ->where('end_date', '>=', today());
+        $item = (new Listing)->forceFill([
+            'type' => ListingType::Sale,
+            'status' => ListingStatus::Active,
+            'title' => 'Sample item: scientific calculator',
+            'price' => 1200,
+            'condition' => ListingCondition::Good,
+            'pickup_location' => 'Library',
+        ]);
 
-        return Listing::query()
-            ->active()
-            ->ofType(ListingType::Rent)
-            ->withCount(['rentals as upcoming_bookings' => $upcoming])
-            ->with([...self::RELATIONS, 'rentals' => $upcoming])
-            ->orderByDesc('upcoming_bookings')
-            ->latest()
-            ->first();
-    }
-
-    /** A service listing with its weekly slots and the bookings on their next occurrences. */
-    private function serviceExample(): ?Listing
-    {
-        return Listing::query()
-            ->active()
-            ->ofType(ListingType::Service)
-            ->has('serviceSlots')
-            ->with([
-                ...self::RELATIONS,
-                'serviceSlots' => fn ($query) => $query->where('is_active', true)->orderBy('day_of_week')->orderBy('start_time'),
-                'serviceSlots.bookings' => fn ($query) => $query
-                    ->where('status', '!=', ServiceBookingStatus::Cancelled)
-                    ->whereBetween('session_date', [today(), today()->addDays(6)]),
-            ])
-            ->latest()
-            ->first();
+        return $item
+            ->setRelation('images', collect([(new ListingImage)->forceFill(['path' => '/images/sample-calculator.svg'])]))
+            ->setRelation('category', (new Category)->forceFill(['name' => 'Electronics']))
+            ->setRelation('seller', (new User)->forceFill(['name' => 'Sample seller']));
     }
 }

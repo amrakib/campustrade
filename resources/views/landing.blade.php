@@ -46,7 +46,7 @@
                 </p>
             </div>
 
-            {{-- The mechanism, demonstrated on a real listing --}}
+            {{-- The mechanism, demonstrated on a sample item (never a real student's listing) --}}
             @if ($showcase)
                 <div x-data="handoverDemo" class="m-hang mx-auto flex w-full max-w-md flex-col gap-4">
                     <x-listing-plate :listing="$showcase" size="large" class="text-ink">
@@ -94,15 +94,7 @@
                         <span x-show="step === 2" x-cloak class="anim-fade">Paid. At the meetup you give the seller your one-time code.</span>
                         <span x-show="step === 3" x-cloak class="anim-fade">The code matches, so the sale completes. Five wrong tries lock it.</span>
                     </p>
-                    <p class="-mt-2 text-sm text-field-ink/80">The newest listing on the board. The timer and code are a demonstration.</p>
-                </div>
-            @else
-                <div class="plate mx-auto grid aspect-[4/5] w-full max-w-md place-items-center p-8 text-center text-ink">
-                    <div class="flex flex-col items-center gap-3">
-                        <x-icon name="box" class="size-10 text-ink-soft" />
-                        <p class="text-lg font-bold">The first listing will appear here.</p>
-                        <p class="text-ink-soft">Post something and it’s on the board for everyone on campus.</p>
-                    </div>
+                    <p class="-mt-2 text-sm text-field-ink/80">Example only: a sample item, not a real listing. The timer and code are a demonstration.</p>
                 </div>
             @endif
         </div>
@@ -115,7 +107,7 @@
 
     {{-- ============ How it works: three ways to trade, each shown working ============ --}}
     <section id="how" class="scroll-mt-20 bg-tin pb-14 md:pb-20" aria-labelledby="how-title">
-        <div class="ornament-band mb-14 h-8 md:mb-20" aria-hidden="true"></div>
+        <div class="ornament-band roll mb-14 h-8 md:mb-20" aria-hidden="true"></div>
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <h2 id="how-title" class="sign-paint sign-scroll max-w-3xl text-4xl md:text-5xl">One account. Three ways to trade.</h2>
             <p class="mt-4 max-w-2xl text-lg text-ink-soft">The same student buys a book on Monday, rents out a camera on Wednesday and tutors on Friday.</p>
@@ -147,15 +139,13 @@
                 <div class="flex flex-col gap-4" style="--i: 1">
                     <h3 class="sign-paint text-3xl">Rent</h3>
                     <p class="text-ink-soft">Borrow a camera or a tent by the day. You pay the daily rate for the days you pick plus a deposit you get back, and taken dates can never be double-booked.</p>
-                    @if ($rentExample)
+                    @if ($rentSample)
                         @php
                             $days = 3;
-                            $booked = collect(range(0, 13))->mapWithKeys(fn ($d) => [$d => $rentExample->rentals->contains(
-                                fn ($r) => today()->addDays($d)->betweenIncluded($r->start_date, $r->end_date)
-                            )]);
+                            $booked = collect(range(0, 13))->mapWithKeys(fn ($d) => [$d => in_array($d, $rentSample['booked'], true)]);
                         @endphp
                         <div class="plate mt-auto p-4">
-                            <p class="font-bold leading-snug">{{ $rentExample->title }}</p>
+                            <p class="font-bold leading-snug">{{ $rentSample['title'] }}</p>
                             <ul class="mt-3 grid grid-cols-7 gap-1" aria-label="Next two weeks">
                                 @foreach ($booked as $offset => $isBooked)
                                     @php $day = today()->addDays($offset); @endphp
@@ -168,9 +158,9 @@
                             </ul>
                             <p class="mt-1 text-xs text-ink-soft">Striped days are already booked.</p>
                             <p class="numerals mt-3 border-t-2 border-dashed border-tin-deep pt-3 text-sm">
-                                {{ $days }} days × Tk {{ number_format((float) $rentExample->daily_rate) }}
-                                + Tk {{ number_format((float) $rentExample->deposit_amount) }} deposit
-                                = <span class="sign text-xl">Tk {{ number_format($days * (float) $rentExample->daily_rate + (float) $rentExample->deposit_amount) }}</span>
+                                {{ $days }} days × Tk {{ number_format($rentSample['daily_rate']) }}
+                                + Tk {{ number_format($rentSample['deposit']) }} deposit
+                                = <span class="sign text-xl">Tk {{ number_format($days * $rentSample['daily_rate'] + $rentSample['deposit']) }}</span>
                             </p>
                         </div>
                     @endif
@@ -180,18 +170,16 @@
                 <div class="flex flex-col gap-4" style="--i: 2">
                     <h3 class="sign-paint text-3xl">Book</h3>
                     <p class="text-ink-soft">Tutors and repairers publish weekly time slots. Each slot takes exactly one student, and nobody can cancel in the last two hours.</p>
-                    @if ($serviceExample)
-                        @php $dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; @endphp
+                    @if ($serviceSample)
                         <div class="plate mt-auto p-4">
                             <div class="flex items-start justify-between gap-4">
-                                <p class="font-bold leading-snug">{{ $serviceExample->title }}</p>
-                                <p class="numerals shrink-0 font-bold">Tk {{ number_format((float) $serviceExample->price) }}</p>
+                                <p class="font-bold leading-snug">{{ $serviceSample['title'] }}</p>
+                                <p class="numerals shrink-0 font-bold">Tk {{ number_format($serviceSample['price']) }}</p>
                             </div>
                             <ul class="mt-3 flex flex-wrap gap-2" aria-label="This week’s slots">
-                                @foreach ($serviceExample->serviceSlots as $slot)
-                                    @php $taken = $slot->bookings->isNotEmpty(); @endphp
+                                @foreach ($serviceSample['slots'] as [$day, $time, $taken])
                                     <li class="numerals rounded-full border-2 px-3 py-1 text-sm font-semibold {{ $taken ? 'skeleton-tin border-ink-soft text-ink-soft line-through' : 'border-ink' }}">
-                                        {{ $dayNames[$slot->day_of_week] }} {{ \Illuminate\Support\Str::substr($slot->start_time, 0, 5) }}
+                                        {{ $day }} {{ $time }}
                                         @if ($taken)<span class="sr-only">, taken</span>@endif
                                     </li>
                                 @endforeach

@@ -39,7 +39,11 @@
     <div class="flex flex-1 flex-col gap-1.5 sm:gap-2 {{ $isLarge ? 'p-5' : 'p-3 sm:p-4' }}">
         {{-- F1: the title links to the listing page and its hit area covers the whole plate; the footer sits above it. --}}
         <h3 class="{{ $isLarge ? 'text-xl' : 'min-h-[2lh] text-sm sm:text-base' }} font-bold leading-snug line-clamp-2">
-            <a href="{{ route('listings.show', $listing) }}" class="after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:underline">{{ $listing->title }}</a>
+            @if ($listing->exists)
+                <a href="{{ route('listings.show', $listing) }}" class="after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:underline">{{ $listing->title }}</a>
+            @else
+                {{ $listing->title }} {{-- a sample item (landing demo) has no page --}}
+            @endif
         </h3>
 
         <p class="numerals flex flex-wrap items-baseline gap-x-1.5">

@@ -23,7 +23,8 @@ class ListingImage extends Model
 
     public function url(): string
     {
-        return Storage::disk('public')->url($this->path);
+        // A path starting with "/" is a built-in picture in public/ (the landing page's sample item).
+        return str_starts_with($this->path, '/') ? $this->path : Storage::disk('public')->url($this->path);
     }
 
     /**

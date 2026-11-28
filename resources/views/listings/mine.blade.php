@@ -73,7 +73,7 @@
                                 <div class="flex items-center justify-between gap-2 border-t-2 border-dashed border-tin-deep pt-3">
                                     <x-listing-status :status="$status" />
                                     @can('update', $listing)
-                                        <a href="{{ route('listings.edit', $listing) }}" class="btn-paint btn-plate !min-h-9 !px-3.5 text-sm">Edit</a>
+                                        <a href="{{ route('listings.edit', $listing) }}" class="btn-paint btn-plate !min-h-0 !px-3 !py-1 text-sm hover:!translate-none">Edit</a>
                                     @endcan
                                 </div>
                             </x-slot:footer>

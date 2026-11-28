@@ -39,7 +39,7 @@
             @csrf
             <p class="text-sm">Sold it outside CampusTrade? It leaves the board for good.</p>
             <button type="submit" x-ref="confirm" class="btn-paint btn-marigold w-full">Yes, mark as sold</button>
-            <button type="button" class="text-sm font-semibold underline" @click="asking = false">Not yet</button>
+            <button type="button" class="link-paint self-center text-sm font-semibold text-cobalt underline" @click="asking = false">Not yet</button>
         </form>
     </div>
 @endcan
@@ -53,13 +53,13 @@
 
 @can('delete', $listing)
     <div x-data="{ asking: false }" class="mt-2 border-t-2 border-dashed border-tin-deep pt-3 text-center">
-        <button type="button" class="text-sm font-semibold text-danger underline underline-offset-4" x-show="!asking" @click="asking = true; $nextTick(() => $refs.confirm.focus())">Delete listing</button>
+        <button type="button" class="link-paint link-paint-danger text-sm font-semibold text-danger underline underline-offset-4" x-show="!asking" @click="asking = true; $nextTick(() => $refs.confirm.focus())">Delete listing</button>
         <form method="POST" action="{{ route('listings.destroy', $listing) }}" x-show="asking" x-cloak class="anim-pop flex flex-col gap-2 text-left">
             @csrf
             @method('DELETE')
             <p class="text-sm">Delete it and its photos? This can't be undone. Listings that were ever ordered can only be withdrawn.</p>
             <button type="submit" x-ref="confirm" class="btn-paint w-full bg-danger text-white">Yes, delete</button>
-            <button type="button" class="text-sm font-semibold underline" @click="asking = false">Keep it</button>
+            <button type="button" class="link-paint self-center text-sm font-semibold text-cobalt underline" @click="asking = false">Keep it</button>
         </form>
     </div>
 @endcan

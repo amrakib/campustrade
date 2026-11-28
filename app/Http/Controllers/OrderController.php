@@ -22,7 +22,7 @@ class OrderController extends Controller
         $orders = Order::query()
             ->where($tab === 'selling' ? 'seller_id' : 'buyer_id', $user->id)
             ->wasPlaced()
-            ->with(['items', 'buyer', 'seller'])
+            ->with(['items.listing.images', 'buyer', 'seller'])
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -41,7 +41,7 @@ class OrderController extends Controller
 
         Gate::authorize('view', $order);
 
-        $order->load(['items', 'buyer', 'seller', 'payment', 'statusHistories.changedBy']);
+        $order->load(['items.listing.images', 'buyer', 'seller', 'payment', 'statusHistories.changedBy']);
         $refundDue = $order->status === OrderStatus::Cancelled && $order->payment->status === PaymentStatus::Paid;
 
         return view('orders.show', [

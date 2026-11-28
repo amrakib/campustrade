@@ -18,8 +18,15 @@
                     <div class="ornament-band h-3 border-t-0" aria-hidden="true"></div>
                     <ul class="divide-y-2 divide-dashed divide-tin-deep">
                         @foreach ($order->items as $item)
-                            <li class="flex items-baseline justify-between gap-4 px-5 py-4">
-                                <span class="font-semibold">{{ $item->title }}</span>
+                            @php $cover = $item->listing->images->first(); @endphp
+                            <li class="flex items-center gap-4 px-5 py-4">
+                                <div class="size-16 shrink-0 overflow-hidden rounded-[var(--radius-control)] border-2 border-ink skeleton-tin" aria-hidden="true">
+                                    @if ($cover)
+                                        <img src="{{ $cover->url() }}" alt="" class="size-full object-cover" style="{{ $cover->cropStyle() }}" loading="lazy">
+                                    @endif
+                                </div>
+                                {{-- The title and price are as bought; the link opens the post as it is now. --}}
+                                <a href="{{ route('listings.show', $item->listing) }}" class="min-w-0 flex-1 font-semibold transition-colors duration-300 hover:text-marigold">{{ $item->title }}</a>
                                 <span class="numerals font-bold">{{ \App\Services\CartSummary::moneyFromDecimal($item->price) }}</span>
                             </li>
                         @endforeach
@@ -83,7 +90,7 @@
                     @endcan
                     @can('cancel', $order)
                         <div x-data="{ open: {{ $errors->has('reason') ? 'true' : 'false' }} }">
-                            <button type="button" class="btn-paint btn-plate w-full" x-show="!open" @click="open = true">Cancel order</button>
+                            <button type="button" class="btn-paint btn-plate btn-sweep-danger w-full" x-show="!open" @click="open = true">Cancel order</button>
                             <form method="POST" action="{{ route('orders.cancel', $order) }}" x-show="open" x-cloak class="flex flex-col gap-2">
                                 @csrf
                                 <label for="reason" class="text-sm font-semibold">Reason (optional)</label>
@@ -92,8 +99,8 @@
                                     <p class="text-sm font-semibold text-danger" role="alert">{{ $message }}</p>
                                 @enderror
                                 <p class="text-xs text-ink-soft">The items go back on sale and a refund becomes due.</p>
-                                <button type="submit" class="btn-paint btn-rani w-full">Yes, cancel the order</button>
-                                <button type="button" class="text-sm font-semibold underline" @click="open = false">Keep the order</button>
+                                <button type="submit" class="btn-paint w-full bg-danger text-white">Yes, cancel the order</button>
+                                <button type="button" class="link-paint self-center text-sm font-semibold text-cobalt underline" @click="open = false">Keep the order</button>
                             </form>
                         </div>
                     @endcan

@@ -760,6 +760,16 @@
         background-image: linear-gradient(var(--color-plate), var(--color-plate));
     }
 
+    /* Destructive links (Delete): a red fill with white text, so the warning colour stays. */
+    .link-paint-danger {
+        background-image: linear-gradient(var(--color-danger), var(--color-danger));
+    }
+
+    .link-paint-danger:hover,
+    .link-paint-danger:focus-visible {
+        color: #ffffff !important;
+    }
+
     /* Hood pills that also get the painted buttons' glint sweep on hover (e.g. the account link). */
     .pill-glint {
         overflow: hidden;
@@ -1060,8 +1070,9 @@
         color: var(--color-marigold);
     }
 
-    /* Only the current page draws the underline, so pills that use ::after (the Dashboard glint) are untouched. */
-    .nav-link[aria-current="page"]::after {
+    /* A marigold underline draws in from the left on hover, and stays on the current page.
+       The Dashboard pill uses ::after for its glint, so it is left out. */
+    a.nav-link:not(.pill-glint)::after {
         content: "";
         position: absolute;
         left: 0.75rem;
@@ -1070,8 +1081,16 @@
         height: 2px;
         border-radius: 2px;
         background: var(--color-marigold);
+        transform: scaleX(0);
         transform-origin: left;
+        transition: transform 300ms var(--ease-out-expo);
         pointer-events: none;
+    }
+
+    a.nav-link:not(.pill-glint):hover::after,
+    a.nav-link:not(.pill-glint):focus-visible::after,
+    a.nav-link:not(.pill-glint)[aria-current="page"]::after {
+        transform: scaleX(1);
     }
 }
 
@@ -1083,4 +1102,27 @@
     .nav-link[aria-current="page"]::after {
         animation: nav-underline-draw 420ms var(--ease-out-expo) 150ms both;
     }
+}
+
+/* ---- Cancel-style buttons: red sweeps in from the left on hover, no lift ---- */
+
+.btn-sweep-danger {
+    background-image: linear-gradient(var(--color-danger), var(--color-danger));
+    background-repeat: no-repeat;
+    background-position: left center;
+    background-size: 0% 100%;
+    transition: background-size 450ms var(--ease-out-expo), color 250ms ease;
+}
+
+.btn-sweep-danger:hover,
+.btn-sweep-danger:focus-visible {
+    background-size: 100% 100%;
+    color: #ffffff;
+}
+
+/* Painted buttons normally lift on hover; these stay put. */
+.btn-paint.btn-sweep-danger:hover,
+.btn-paint.btn-sweep-danger:focus-visible {
+    translate: none;
+    box-shadow: none;
 }

@@ -174,3 +174,18 @@ it('does not show a refund on expired orders replaced by a late payment', functi
         ->assertDontSee($old->number)
         ->assertDontSee('Refund due');
 });
+
+it('shows each item with its cover photo and a link to the post', function () {
+    $order = orderBetween($this->buyer, $this->seller);
+    $listing = $order->items->first()->listing;
+    $listing->images()->create(['path' => 'listings/'.$listing->id.'/cover.jpg', 'position' => 0]);
+
+    $this->actingAs($this->buyer)->get(route('orders.show', $order))
+        ->assertOk()
+        ->assertSee('/storage/listings/'.$listing->id.'/cover.jpg', false)
+        ->assertSee('href="'.route('listings.show', $listing).'"', false);
+
+    $this->actingAs($this->buyer)->get(route('orders.index'))
+        ->assertOk()
+        ->assertSee('/storage/listings/'.$listing->id.'/cover.jpg', false);
+});

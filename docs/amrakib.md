@@ -768,6 +768,30 @@ That brings the suite to 94 tests.
 
 ---
 
+## 19. Sample items in the landing page demos
+
+**What:** the landing page's demos now use made-up sample items instead of real students' listings:
+- the hero's "how a sale stays safe" card (Available → Reserved → Code → Done);
+- the Buy, Rent and Book examples.
+
+**Why:**
+- **Unfair:** the hero showed whichever sale listing was posted last, and the rent and service examples showed the most-booked ones, so one seller got free front-page promotion.
+- **Misleading:** the demo painted a real person's item as "Reserved" with a countdown when nobody was buying it.
+
+The board below ("Fresh on campus") still lists everyone's real posts, newest first, which is fair.
+
+**How:**
+- `LandingController::sampleItem()` builds a `Listing` in memory and never saves it. It has a picture from `public/images/sample-calculator.svg` and a category and seller set as relations. The Rent and Book examples are small arrays with sample prices, booked days and slots.
+- `ListingImage::url()` returns a path starting with `/` as-is, so a built-in picture works alongside uploaded ones.
+- `<x-listing-plate>` only links the title to a listing page when the listing exists (`$listing->exists`); a sample has no page.
+- The caption says "Example only: a sample item, not a real listing."
+
+**Files:** `app/Http/Controllers/LandingController.php`, `app/Models/ListingImage.php`, `resources/views/components/listing-plate.blade.php`, `resources/views/landing.blade.php`, `public/images/sample-calculator.svg`, `tests/Feature/LandingPageTest.php`.
+
+**Concepts to review:** unsaved models (`new Model`, `forceFill`, `setRelation`, `exists`); fairness in what a page promotes.
+
+---
+
 ## Glossary
 
 - **MVC:** Model–View–Controller. Models hold data and rules, Views render HTML, Controllers connect a request to both.

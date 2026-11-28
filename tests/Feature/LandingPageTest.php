@@ -45,7 +45,7 @@ it('shows a first-listing empty state when the board is empty', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee('No listings yet.')
-        ->assertSee('The first listing will appear here.');
+        ->assertSee('Sample item'); // the hero demo works without any real listings
 });
 
 it('sends an unknown category back to the clean page with an error', function () {
@@ -87,4 +87,22 @@ it('rejects a page size that is not offered', function () {
     $this->get('/?per_page=500')
         ->assertRedirect(route('home'))
         ->assertSessionHasErrors('per_page');
+});
+
+it('demonstrates checkout on a sample item, not a real student listing', function () {
+    $real = Listing::factory()->create(['title' => 'Newest real listing']);
+
+    $html = $this->get('/')->assertOk()
+        ->assertSee('Sample item')
+        ->assertSee('Example only')
+        ->getContent();
+
+    // The real listing appears once, on the board; it isn't promoted in the hero or the examples.
+    expect(substr_count($html, 'Newest real listing'))->toBe(1);
+});
+
+it('shows the rent and booking examples without any real listings', function () {
+    $this->get('/')->assertOk()
+        ->assertSee('Sample rental')
+        ->assertSee('Sample tutoring session');
 });
