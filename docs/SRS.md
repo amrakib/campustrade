@@ -89,6 +89,7 @@ Login, logout and registration are supporting functions and are not counted belo
 | F18 | Reviews and Trust Score    | Post-transaction reviews feeding a computed seller score                      |
 | F19 | Report and Moderation      | Users report listings or users; admins act and log actions                    |
 | F20 | Seller Wallet and Payouts  | Earnings minus commission; admin-approved payouts                             |
+| F21 | Listing Questions          | Public Q&A under a listing; only the seller answers (additional feature, Araf) |
 
 ### 2.3 User Classes and Characteristics
 
@@ -185,6 +186,7 @@ Login, logout and registration are supporting functions and are not counted belo
 - **FR-19 (F19):** The system shall let users report listings or users and let admins dismiss, warn, remove or suspend, logging every action.
 
 - **FR-20 (F20):** The system shall credit sellers' wallets with sale price minus commission and process payout requests approved by an admin.
+- **FR-21 (F21):** The system shall let students ask public questions on a listing that is on sale, let only the listing's seller answer each one, and let the asker or the seller delete a question.
 
 ### 3.2 Non-Functional Requirements
 
@@ -239,7 +241,7 @@ A request enters through a route, the controller coordinates validation and busi
 
 ### 4.3 Main Database Entities
 
-users, categories, listings, listing_images, wanted_requests, cart_items, orders, order_items, payments, offers, meetups, rentals, service_slots, service_bookings, wishlists, coupons, conversations, messages, notifications, reviews, reports, wallets, payout_requests.
+users, categories, listings, listing_images, wanted_requests, cart_items, orders, order_items, payments, offers, meetups, rentals, service_slots, service_bookings, wishlists, coupons, conversations, messages, notifications, reviews, reports, wallets, payout_requests, listing_questions.
 
 ## 5. Development Plan (Four One-Week Sprints)
 
@@ -248,7 +250,7 @@ Each sprint starts Saturday with goals posted and ends Friday with an attainment
 | Sprint   | Arnab Banik                                                 | G.M. Araf Mahfuz Rakib                     | Ankon Sarker                           | Mahmudul Hasan Jami                         |
 |----------|-------------------------------------------------------------|--------------------------------------------|----------------------------------------|---------------------------------------------|
 | Sprint 1 | F1 Listing Management                                       | Project setup, migrations, seed data; F6 Shopping Cart | F11 Rental Booking                     | Reverb setup; F16 Real-Time Messaging       |
-| Sprint 2 | F2 Search, Filter and Sort                                  | F7 Checkout and Payment; F8 Order Tracking | F12 Rental Return and Deposit          | F17 Notification Center                     |
+| Sprint 2 | F2 Search, Filter and Sort                                  | F7 Checkout and Payment; F8 Order Tracking; F21 Listing Questions (added) | F12 Rental Return and Deposit          | F17 Notification Center                     |
 | Sprint 3 | F3 Wanted Requests; F4 Listing Expiry                       | F9 Offers and Negotiation                  | F13 Service Slots; F14 Wishlist Alerts | F18 Reviews and Trust Score; F19 Moderation |
 | Sprint 4 | F5 Recommendations                                          | F10 Meetup and Handover Code               | F15 Coupon Engine                      | F20 Wallet and Payouts                      |
 
@@ -278,10 +280,11 @@ Sprint 4 also covers integration testing, the README and the demo video.
 | F18 | Only one review per completed transaction; the trust score updates immediately                                    |
 | F19 | Every admin action is saved in the audit log; suspended users cannot list or buy                                  |
 | F20 | A payout above the wallet balance is rejected; approved payouts reduce the balance                                |
+| F21 | Only the seller can answer a question; no new questions once a listing is no longer on sale                     |
 
 ## 7. Conclusion
 
-CampusTrade gives students one safe place to buy, sell, rent and book services on campus. Its 20 features are built on Laravel's MVC architecture with PostgreSQL enforcing the critical rules, and the four one-week sprints split the work evenly across the team.
+CampusTrade gives students one safe place to buy, sell, rent and book services on campus. Its 20 planned features, plus one added during development (F21), are built on Laravel's MVC architecture with PostgreSQL enforcing the critical rules, and the four one-week sprints split the work evenly across the team.
 
 ## 
 
@@ -392,6 +395,16 @@ CampusTrade gives students one safe place to buy, sell, rent and book services o
 - Track orders through the following stages: Placed → Confirmed → Handed Over → Completed or Cancelled.
 
 - Display the date and time of every order status change.
+
+#### Additional Feature
+
+21. **Listing Questions (public Q&A)**
+
+- Let signed-in students ask public questions under a listing that is on sale.
+
+- Let only the listing's seller answer each question, once, and edit that answer.
+
+- Let the asker or the seller delete a question; old questions stay visible after the listing is sold.
 
 ### 3. Ankon Sarker (23201076)
 

@@ -5,7 +5,7 @@ Guidance for everyone working in this repository. Read it before your first comm
 ## Project
 CampusTrade: a campus marketplace where university students buy, sell and rent items and book peer
 services. CSE470 Software Engineering project, team of four, four one-week sprints.
-**Read `docs/SRS.md` first.** Features are numbered F1–F20 there; Section 5 says who owns which.
+**Read `docs/SRS.md` first.** Features are numbered F1–F21 there (F21 was added during development); Section 5 says who owns which.
 Schema: `docs/ERD.md`. Product context: `PRODUCT.md`. Setup and run commands: `README.md`.
 
 ## Stack and hard constraints

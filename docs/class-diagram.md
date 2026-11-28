@@ -66,6 +66,13 @@ class ListingImage {
   +url() string
 }
 
+class ListingQuestion {
+  -string body
+  -string answer
+  -datetime answered_at
+  +isAnswered() bool
+}
+
 class CartItem {
   -int id
   +isAvailable() bool
@@ -210,6 +217,8 @@ class WantedRequest {
 User "1" --> "0..*" Listing : sells
 Category "1" o-- "0..*" Listing : groups
 Listing "1" *-- "0..5" ListingImage : has photos
+Listing "1" *-- "0..*" ListingQuestion : public Q&A
+User "1" --> "0..*" ListingQuestion : asks
 User "1" *-- "0..*" CartItem : cart
 CartItem "0..*" --> "1" Listing : refers to
 User "1" --> "0..*" Wishlist : saves

@@ -893,3 +893,44 @@ The board below ("Fresh on campus") still lists everyone's real posts, newest fi
 **Concepts to review:** stretched links; `@can` in Blade with a Policy; stacking with `z-index`.
 
 ---
+
+## 23. F21 Listing Questions (public Q&A), an additional feature
+
+**What:** under each listing there is now a "Questions about this item" section:
+- Signed-in students can ask a question. Only the seller answers, once, and can edit the answer later.
+- The asker or the seller can delete a question.
+- Guests can read the Q&A but get "Log in to ask the seller".
+- Once a listing is no longer on sale, it says "This listing is closed to new questions." Old Q&A stays visible.
+
+**Why:** buyers keep asking the same things ("Is the charger included?"). In F16's private chat the seller would answer the same question in every conversation and no one else would see it. A public Q&A answers it once, for everyone. I chose Q&A over open comments because only the seller replies: it fits a marketplace, it doesn't overlap with private chat, and there's much less to moderate. It's my own added feature (F21). Reporting questions stays in Jami's F19; his `reports` table can already point at any kind of item.
+
+**How it flows through MVC:**
+- **Model:** `ListingQuestion`, in the `listing_questions` table, stores the question and its answer on the same row, so a question can never have two answers. A CHECK constraint makes sure `answer` and `answered_at` are set together.
+- **Policy:** `ListingQuestionPolicy` holds every rule:
+  - ask: only on an `active` listing, and not the seller, an admin or a suspended user;
+  - answer: only the seller, and not while suspended;
+  - delete: the asker or the seller.
+- **Controller:** `ListingQuestionController` validates with `AskQuestionRequest` (3–500 characters) or `AnswerQuestionRequest` (up to 1000). It checks the policy with `Gate::authorize`, saves, and redirects back to `#questions` with a message. Asking is limited to 10 questions a minute (`throttle:10,1`).
+- **View:** `<x-listing-questions>` is a Blade component whose class loads the questions. That way Arnab's `ListingController` stays untouched, and his listing page only got one line. `@can` decides which forms each viewer sees. Everything is printed with `{{ }}`, so typed HTML shows as text.
+
+**Files:**
+- **Data:** the migration `2026_11_28_100000_create_listing_questions_table.php`, `app/Models/ListingQuestion.php`, `database/factories/ListingQuestionFactory.php`, plus the `questions()` relations on `Listing` and `User`.
+- **Logic:** `app/Policies/ListingQuestionPolicy.php`, `app/Http/Controllers/ListingQuestionController.php`, `app/Http/Requests/AskQuestionRequest.php`, `app/Http/Requests/AnswerQuestionRequest.php`, `routes/web.php`.
+- **Display:** `app/View/Components/ListingQuestions.php`, `resources/views/components/listing-questions.blade.php`, and one line in `resources/views/listings/show.blade.php`.
+- **Tests:** `tests/Feature/Questions/` (30 tests).
+- **Seed and docs:** six seeded questions in `DemoSeeder`; `docs/SRS.md` (F21, FR-21, acceptance, sprint table), `docs/ERD.md`, `docs/class-diagram.md` and its re-rendered Figure 1, `CONTRIBUTING.md`, `docs/design/f21-listing-questions.md`.
+
+**Commands:** `php artisan migrate`, `php artisan test`, `npm run build`, and `php artisan migrate:fresh --seed` to see the demo questions.
+
+**Problems:**
+- In a test, `tap($user)->forceFill(...)->save()` returned `true` instead of the user. The fix was `tap($user, fn ($u) => ...)`.
+- A validation error on one answer box would have shown under every question. Each answer form now sends a hidden `answering` id, so the error appears only under the question being answered.
+
+**Concepts to review:**
+- Policies with extra arguments (`Gate::authorize('ask', [ListingQuestion::class, $listing])`) and `@can` in Blade.
+- Blade component classes.
+- Rate limiting with the `throttle` middleware.
+- CHECK constraints.
+- Why escaping output (`{{ }}`) prevents XSS.
+
+---

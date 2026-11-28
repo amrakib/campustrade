@@ -15,6 +15,8 @@ erDiagram
     categories ||--o{ wanted_requests : targets
     users ||--o{ listing_views : views
     listings ||--o{ listing_views : "viewed in"
+    listings ||--o{ listing_questions : "asked about in"
+    users ||--o{ listing_questions : asks
 
     users ||--o{ cart_items : has
     listings ||--o{ cart_items : "added as"
@@ -56,7 +58,7 @@ erDiagram
 Polymorphic links (not drawable as FKs): `reviews.reviewable` → orders / rentals / service_bookings;
 `reports.reportable` → listings / users; `admin_actions.target`, `wallet_transactions.source`, `notifications.notifiable`.
 
-## 2. Listings and discovery (F1–F5)
+## 2. Listings and discovery (F1–F5, F21)
 
 ```mermaid
 erDiagram
@@ -119,6 +121,14 @@ erDiagram
         int view_count
         timestamptz last_viewed_at
     }
+    listing_questions {
+        bigint id PK "F21, added during development"
+        bigint listing_id FK
+        bigint asker_id FK "users"
+        text body "3..500 characters"
+        text answer "the seller's one answer, nullable"
+        timestamptz answered_at "CHECK set exactly when answer is"
+    }
     users ||--o{ listings : sells
     categories ||--o{ listings : groups
     listings ||--o{ listing_images : has
@@ -126,6 +136,8 @@ erDiagram
     categories ||--o{ wanted_requests : targets
     users ||--o{ listing_views : views
     listings ||--o{ listing_views : "viewed in"
+    listings ||--o{ listing_questions : "asked about in"
+    users ||--o{ listing_questions : asks
 ```
 
 ## 3. Buying flow (F6–F10)
@@ -385,7 +397,7 @@ erDiagram
 | order_status_histories **NEW** | F8 | admin_actions **NEW** | F19, F20 |
 | offers | F9 | wallets | F20 |
 | meetups | F10 | wallet_transactions **NEW** | F20, F12 (deposit refund) |
-| | | payout_requests | F20 |
+| listing_questions **NEW** | F21 | payout_requests | F20 |
 
 Laravel's own tables (`password_reset_tokens`, `sessions`, `cache`, `jobs`, `failed_jobs`) already exist.
 

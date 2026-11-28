@@ -93,6 +93,7 @@ class DemoSeeder extends Seeder
             $this->seedRentalsAndServices($students, $listings);
             $this->seedDiscovery($students, $listings, $categories);
             $this->seedMessaging($students, $listings);
+            $this->seedQuestions($students, $listings);
             $this->seedModeration($admin, $students, $listings);
             $this->seedCoupons($admin);
         });
@@ -305,6 +306,32 @@ class DemoSeeder extends Seeder
             'keywords' => 'mechanical keyboard',
             'max_price' => 3000,
         ]);
+    }
+
+    /** F21: public questions on a few listings, about half answered by the seller. */
+    private function seedQuestions(Collection $students, Collection $listings): void
+    {
+        $questions = [
+            // [listing index, question, the seller's answer or null]
+            [0, 'Is the highlighting only in the first few chapters?', 'Mostly chapters 1 to 6. The rest is clean.'],
+            [0, 'Would you take Tk 1,500 if I pick it up today?', null],
+            [4, 'Does it come with the original cover and manual?', 'Yes, both, plus the box.'],
+            [6, 'Does it support fast charging?', null],
+            [7, 'Are any of the sensors missing from the kit?', 'Everything is there. I only used the LEDs and the ultrasonic sensor.'],
+            [12, 'Is it a slim fit or a regular fit?', null],
+        ];
+
+        foreach ($questions as $i => [$index, $body, $answer]) {
+            $listing = $listings[$index];
+            // A different student from the seller asks each one.
+            $asker = $students->reject(fn (User $u) => $u->id === $listing->user_id)->values()[$i];
+
+            $listing->questions()->make(['body' => $body])->asker()->associate($asker)->forceFill([
+                'answer' => $answer,
+                'answered_at' => $answer ? now()->subHours(20 - $i * 2) : null,
+                'created_at' => now()->subDays(2)->addHours($i * 3),
+            ])->save();
+        }
     }
 
     private function seedMessaging(Collection $students, Collection $listings): void
