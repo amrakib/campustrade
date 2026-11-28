@@ -118,6 +118,32 @@ class Listing extends Model
         $query->whereRaw("search_vector @@ websearch_to_tsquery('english', ?)", [$terms]);
     }
 
+    /** F2: listings from sellers on this campus. A listing's campus is its seller's campus. */
+    public function scopeFromCampus(Builder $query, ?string $campus): void
+    {
+        if ($campus !== null) {
+            $query->whereHas('seller', fn (Builder $q) => $q->where('campus', $campus));
+        }
+    }
+
+    /** F2: the amount buyers see (price, or a rental's daily rate) within a range; null bounds are open. */
+    public function scopePriceBetween(Builder $query, ?string $min, ?string $max): void
+    {
+        $query->when($min !== null, fn (Builder $q) => $q->whereRaw('coalesce(price, daily_rate) >= ?', [$min]))
+            ->when($max !== null, fn (Builder $q) => $q->whereRaw('coalesce(price, daily_rate) <= ?', [$max]));
+    }
+
+    /** F2: board order. Ties fall back to newest first so paging is stable. */
+    public function scopeSorted(Builder $query, string $sort): void
+    {
+        match ($sort) {
+            'price_asc' => $query->orderByRaw('coalesce(price, daily_rate) asc'),
+            'price_desc' => $query->orderByRaw('coalesce(price, daily_rate) desc'),
+            default => null,
+        };
+        $query->latest()->orderByDesc('id');
+    }
+
     // ---- Rules ------------------------------------------------------------
 
     public function isOwnedBy(User $user): bool

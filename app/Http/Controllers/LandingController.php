@@ -30,7 +30,10 @@ class LandingController extends Controller
                 ->with(self::RELATIONS)
                 ->search($request->terms())
                 ->when($category, fn ($query) => $query->where('category_id', $category->id))
-                ->latest()
+                ->priceBetween($request->minPrice(), $request->maxPrice())
+                ->when($request->condition(), fn ($query, $condition) => $query->where('condition', $condition))
+                ->fromCampus($request->campus())
+                ->sorted($request->sort())
                 ->paginate($request->perPage())
                 ->withQueryString()
                 ->fragment('fresh'),
@@ -39,6 +42,11 @@ class LandingController extends Controller
             'terms' => $request->terms(),
             'perPage' => $request->perPage(),
             'perPageOptions' => LandingSearchRequest::PER_PAGE_OPTIONS,
+            // F2: the active search and filters, kept on every board link and in the filter form.
+            'query' => $request->boardQuery(),
+            'sorts' => LandingSearchRequest::SORTS,
+            'conditions' => ListingCondition::options(),
+            'canFilterCampus' => $request->user()?->campus !== null,
             // F6: which board items are already in the signed-in student's cart.
             'cartListingIds' => $request->user()?->cartItems()->pluck('listing_id')->all() ?? [],
         ];
