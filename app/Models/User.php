@@ -181,6 +181,12 @@ class User extends Authenticatable
         return $this->hasMany(Report::class, 'reporter_id');
     }
 
+    /** F21: questions this user asked on listings. */
+    public function questions(): HasMany
+    {
+        return $this->hasMany(ListingQuestion::class, 'asker_id');
+    }
+
     public function wallet(): HasOne
     {
         return $this->hasOne(Wallet::class);

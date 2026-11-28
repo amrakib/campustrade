@@ -90,6 +90,11 @@ class Listing extends Model
         return $this->hasMany(Conversation::class);
     }
 
+    public function questions(): HasMany
+    {
+        return $this->hasMany(ListingQuestion::class);
+    }
+
     // ---- Scopes -----------------------------------------------------------
 
     /** F2 / F4: only active listings appear in search and browse. */
