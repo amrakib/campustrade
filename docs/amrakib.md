@@ -818,6 +818,20 @@ The board below ("Fresh on campus") still lists everyone's real posts, newest fi
 
 ---
 
+## 21. Demo students on three campuses
+
+**What:** the six named demo students now come from three universities: Nusrat and Sadia from BRACU, Tanvir and Rafiq from NSU, Farhan and Mehjabin from IUB. The four random extra students stay on BRACU (the factory default). The README's demo account table lists them with their campus.
+
+**Why:** every seeded student was `@g.bracu.ac.bd`, so they were all on the same campus. Arnab's F2 campus filter ("only my university's posts") would have shown the same board either way, so he couldn't test it.
+
+**How:** each named student's full email is in the seeder, and `users.campus` is filled from the email automatically. The order of the students didn't change, so listings and orders are spread the same way as before. After seeding: 8 BRACU, 2 NSU and 2 IUB students, with 14, 5 and 5 listings.
+
+**Files:** `database/seeders/DemoSeeder.php`, `README.md`.
+
+**Commands:** `php artisan migrate:fresh --seed` (I checked it on the test database first, so my local demo data stayed).
+
+---
+
 ## Glossary
 
 - **MVC:** Model–View–Controller. Models hold data and rules, Views render HTML, Controllers connect a request to both.

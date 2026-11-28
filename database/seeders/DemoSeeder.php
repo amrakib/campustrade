@@ -106,17 +106,15 @@ class DemoSeeder extends Seeder
             'email' => 'admin@campustrade.test',
         ]);
 
+        // Three campuses, so the campus filter has something to filter; the four extra students are BRACU (factory default).
         $named = collect([
-            ['Nusrat Jahan', 'nusrat'],
-            ['Tanvir Ahmed', 'tanvir'],
-            ['Farhan Hossain', 'farhan'],
-            ['Sadia Islam', 'sadia'],
-            ['Rafiq Karim', 'rafiq'],
-            ['Mehjabin Chowdhury', 'mehjabin'],
-        ])->map(fn (array $u) => User::factory()->create([
-            'name' => $u[0],
-            'email' => $u[1].'@g.bracu.ac.bd',
-        ]));
+            ['Nusrat Jahan', 'nusrat@g.bracu.ac.bd'],
+            ['Tanvir Ahmed', 'tanvir@northsouth.edu'],
+            ['Farhan Hossain', 'farhan@iub.edu.bd'],
+            ['Sadia Islam', 'sadia@g.bracu.ac.bd'],
+            ['Rafiq Karim', 'rafiq@northsouth.edu'],
+            ['Mehjabin Chowdhury', 'mehjabin@iub.edu.bd'],
+        ])->map(fn (array $u) => User::factory()->create(['name' => $u[0], 'email' => $u[1]]));
 
         $students = $named->merge(User::factory()->count(4)->create())->values();
 

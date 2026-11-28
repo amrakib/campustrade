@@ -57,11 +57,15 @@ only in `.env`, never in committed files.
 
 All seeded accounts use the password `password`.
 
-| Role    | Email                    |
-|---------|--------------------------|
-| Admin   | admin@campustrade.test   |
-| Student | nusrat@g.bracu.ac.bd     |
-| Student | tanvir@g.bracu.ac.bd     |
+| Role    | Email                    | Campus |
+|---------|--------------------------|--------|
+| Admin   | admin@campustrade.test   |        |
+| Student | nusrat@g.bracu.ac.bd     | bracu  |
+| Student | sadia@g.bracu.ac.bd      | bracu  |
+| Student | tanvir@northsouth.edu    | nsu    |
+| Student | rafiq@northsouth.edu     | nsu    |
+| Student | farhan@iub.edu.bd        | iub    |
+| Student | mehjabin@iub.edu.bd      | iub    |
 
 Re-seed from scratch with `php artisan migrate:fresh --seed`.
 
