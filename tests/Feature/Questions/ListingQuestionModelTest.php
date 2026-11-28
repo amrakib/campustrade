@@ -31,3 +31,7 @@ it('goes away with its listing', function () {
 
     expect(ListingQuestion::find($question->id))->toBeNull();
 });
+
+it('can be the subject of a report or notification (morph map)', function () {
+    expect(ListingQuestion::factory()->create()->getMorphClass())->toBe('listing_question');
+});

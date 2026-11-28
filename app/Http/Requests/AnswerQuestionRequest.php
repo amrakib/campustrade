@@ -20,6 +20,12 @@ class AnswerQuestionRequest extends FormRequest
         ];
     }
 
+    /** On a validation error, land back on the question being answered. */
+    protected function getRedirectUrl(): string
+    {
+        return parent::getRedirectUrl().'#question-'.$this->route('question')->id;
+    }
+
     public function messages(): array
     {
         return [

@@ -18,7 +18,7 @@ see the answer. A public Q&A under each listing lets the seller answer once, for
 
 - Threads, replies from other buyers, likes or votes. (Experiences with the seller belong in F18 reviews.)
 - Private talk such as price or meetup details (F16 chat).
-- Reporting a question and admin removal (F19, Jami's). `reports.reportable_type` can already point at a question, so F19 can cover them without a schema change.
+- Reporting a question and admin removal (F19, Jami's). `ListingQuestion` is registered in the morph map as `listing_question`, so `reports.reportable` can point at a question and F19 can cover them without a schema change.
 - Notifying the seller of a new question (F17, Jami's). It can be added later by listening for a new question.
 
 ## Anti-goals

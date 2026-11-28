@@ -314,7 +314,7 @@ class DemoSeeder extends Seeder
         $questions = [
             // [listing index, question, the seller's answer or null]
             [0, 'Is the highlighting only in the first few chapters?', 'Mostly chapters 1 to 6. The rest is clean.'],
-            [0, 'Would you take Tk 1,500 if I pick it up today?', null],
+            [0, 'Is the CD that came with the book still included?', null],
             [4, 'Does it come with the original cover and manual?', 'Yes, both, plus the box.'],
             [6, 'Does it support fast charging?', null],
             [7, 'Are any of the sensors missing from the kit?', 'Everything is there. I only used the LEDs and the ultrasonic sensor.'],

@@ -902,7 +902,7 @@ The board below ("Fresh on campus") still lists everyone's real posts, newest fi
 - Guests can read the Q&A but get "Log in to ask the seller".
 - Once a listing is no longer on sale, it says "This listing is closed to new questions." Old Q&A stays visible.
 
-**Why:** buyers keep asking the same things ("Is the charger included?"). In F16's private chat the seller would answer the same question in every conversation and no one else would see it. A public Q&A answers it once, for everyone. I chose Q&A over open comments because only the seller replies: it fits a marketplace, it doesn't overlap with private chat, and there's much less to moderate. It's my own added feature (F21). Reporting questions stays in Jami's F19; his `reports` table can already point at any kind of item.
+**Why:** buyers keep asking the same things ("Is the charger included?"). In F16's private chat the seller would answer the same question in every conversation and no one else would see it. A public Q&A answers it once, for everyone. I chose Q&A over open comments because only the seller replies: it fits a marketplace, it doesn't overlap with private chat, and there's much less to moderate. It's my own added feature (F21). Reporting questions stays in Jami's F19. I registered `ListingQuestion` in the morph map (`listing_question` in `AppServiceProvider`), so his `reports` table can point at a question without a schema change.
 
 **How it flows through MVC:**
 - **Model:** `ListingQuestion`, in the `listing_questions` table, stores the question and its answer on the same row, so a question can never have two answers. A CHECK constraint makes sure `answer` and `answered_at` are set together.

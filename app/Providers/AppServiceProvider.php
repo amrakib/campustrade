@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Listing;
+use App\Models\ListingQuestion;
 use App\Models\Order;
 use App\Models\PayoutRequest;
 use App\Models\Rental;
@@ -38,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
         Relation::enforceMorphMap([
             'user' => User::class,
             'listing' => Listing::class,
+            'listing_question' => ListingQuestion::class, // F21: reportable (F19), notifiable subject (F17)
             'order' => Order::class,
             'rental' => Rental::class,
             'service_booking' => ServiceBooking::class,

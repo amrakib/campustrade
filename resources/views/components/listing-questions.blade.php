@@ -47,7 +47,7 @@
                                 <span class="font-semibold text-ink">{{ $firstName($question->asker) }}</span>
                                 · <time datetime="{{ $question->created_at->toIso8601String() }}">{{ $question->created_at->diffForHumans() }}</time>
                             </p>
-                            <p class="mt-1 max-w-[65ch] whitespace-pre-line break-words font-semibold">{{ $question->body }}</p>
+                            <p id="question-{{ $question->id }}-text" class="mt-1 max-w-[65ch] whitespace-pre-line break-words font-semibold">{{ $question->body }}</p>
 
                             @if ($question->isAnswered())
                                 <div class="mt-3 rounded-[var(--radius-control)] border-2 border-ink bg-tin px-3.5 py-2.5 sm:ml-5">
@@ -71,7 +71,7 @@
                                         <input type="hidden" name="answering" value="{{ $question->id }}">
                                         <label for="answer-{{ $question->id }}" class="sr-only">Your answer</label>
                                         <textarea id="answer-{{ $question->id }}" name="answer" rows="2" maxlength="1000" required
-                                                  aria-invalid="{{ $hasError ? 'true' : 'false' }}" @if ($hasError) aria-describedby="answer-{{ $question->id }}-error" @endif
+                                                  aria-invalid="{{ $hasError ? 'true' : 'false' }}" aria-describedby="question-{{ $question->id }}-text{{ $hasError ? ' answer-'.$question->id.'-error' : '' }}"
                                                   placeholder="Answer for everyone to see" class="{{ $field }}">{{ $answering === $question->id ? old('answer') : $question->answer }}</textarea>
                                         @if ($hasError)
                                             <x-input-error id="answer-{{ $question->id }}-error" :messages="$errors->get('answer')" class="mt-2" />
@@ -85,7 +85,7 @@
                                 <form method="POST" action="{{ route('questions.destroy', $question) }}" class="mt-2" onsubmit="return confirm('Delete this question?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="link-paint link-paint-danger text-sm font-semibold text-ink-soft underline">Delete question</button>
+                                    <button type="submit" aria-describedby="question-{{ $question->id }}-text" class="link-paint link-paint-danger text-sm font-semibold text-ink-soft underline">Delete question</button>
                                 </form>
                             @endcan
                         </li>

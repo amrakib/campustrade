@@ -109,3 +109,20 @@ it('gives 404 when answering a question that was deleted', function () {
 
     $this->actingAs($seller)->put(route('questions.answer', $question), ['answer' => 'Yes'])->assertNotFound();
 });
+
+it('brings a rejected question back to the questions section', function () {
+    $listing = Listing::factory()->create();
+
+    $this->actingAs(User::factory()->create())->from(route('listings.show', $listing))
+        ->post(route('questions.store', $listing), ['body' => '   '])
+        ->assertRedirect(route('listings.show', $listing).'#questions');
+});
+
+it('brings a rejected answer back to its question', function () {
+    $question = ListingQuestion::factory()->create();
+
+    $this->actingAs($question->listing->seller)->from(route('listings.show', $question->listing))
+        ->put(route('questions.answer', $question), ['answer' => '   '])
+        ->assertSessionHasErrors('answer')
+        ->assertRedirect(route('listings.show', $question->listing).'#question-'.$question->id);
+});

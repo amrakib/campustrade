@@ -72,3 +72,12 @@ it('keeps the questions of a withdrawn listing hidden from others', function () 
 
     $this->actingAs(User::factory()->create())->get(route('listings.show', $listing))->assertNotFound();
 });
+
+it('ties each answer box and delete button to its question for screen readers', function () {
+    $question = ListingQuestion::factory()->create();
+
+    $this->actingAs($question->listing->seller)->get(route('listings.show', $question->listing))
+        ->assertOk()
+        ->assertSee('id="question-'.$question->id.'-text"', false)
+        ->assertSee('aria-describedby="question-'.$question->id.'-text"', false);
+});
