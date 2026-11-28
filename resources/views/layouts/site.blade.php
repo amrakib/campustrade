@@ -27,14 +27,14 @@
                 @endauth
             </ul>
 
-            <div class="mb-[7px] ml-auto hidden items-center gap-2 md:flex">
+            <div class="mb-[7px] ml-auto hidden items-center gap-4 md:flex">
                 @auth
                     <a href="{{ route('cart.index') }}" class="pill pill-dark relative inline-flex items-center rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold">
                         <span class="sr-only">Your cart</span>
                         <x-icon name="cart" class="size-6" />
                         @include('cart.partials.count', ['cartCount' => $cartCount ?? 0])
                     </a>
-                    <a href="{{ route('dashboard') }}" class="nav-link pill pill-dark pill-glint relative inline-flex items-center gap-2 rounded-[var(--radius-control)] py-1.5 pl-1.5 pr-3 font-semibold ring-1 ring-inset ring-white/25"><span class="grid size-7 place-items-center rounded-full bg-marigold text-sm font-extrabold text-ink" aria-hidden="true">{{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}</span>Dashboard</a>
+                    <a href="{{ route('dashboard') }}" title="Dashboard" class="grid size-9 place-items-center rounded-full bg-marigold font-extrabold text-ink ring-2 ring-transparent ring-offset-2 ring-offset-[#16120f] transition-shadow duration-300 hover:ring-marigold focus-visible:ring-marigold focus-visible:outline-none"><span class="sr-only">Dashboard</span><span aria-hidden="true">{{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}</span></a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="nav-link pill pill-dark relative rounded-[var(--radius-control)] px-3 py-2 font-semibold hover:text-[#ff6b6b] focus-visible:text-[#ff6b6b]">Log out</button>

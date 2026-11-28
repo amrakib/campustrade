@@ -792,6 +792,32 @@ The board below ("Fresh on campus") still lists everyone's real posts, newest fi
 
 ---
 
+## 20. Wider layout on big screens, and the account avatar
+
+**What:**
+- On screens 1536px and wider, the navbar, board, hero, My listings and footer grow from 80rem to 90rem, and the board's cards get bigger gaps (`2xl:max-w-[90rem]`, `lg:gap-6`).
+- The Dashboard link in the navbar is now just a round marigold avatar with my initial. A ring draws around it on hover or keyboard focus, and the gap between cart, avatar and Log out grew from 8px to 16px.
+- Tests now always use the fake payment gateway.
+
+**Why:**
+- At 1920×1080 the page used only about 65% of the width.
+- A text link with a badge in front ("S Dashboard") looked like a stray label next to the icon-only cart. An avatar is the pattern people already know for "my account", and it's quieter.
+- After I set `PAYMENT_GATEWAY=sslcommerz` in `.env`, 11 payment callback tests failed because they picked up my local gateway. A test run must not depend on my `.env`.
+
+**How:**
+- The avatar link has `title="Dashboard"` (tooltip) and a hidden "Dashboard" label for screen readers. The letter itself is `aria-hidden`.
+- The hover ring uses Tailwind's `ring-2` plus `ring-offset-2` in the navbar colour, so a thin dark gap separates the ring from the circle.
+- I deleted the old glint CSS (`.pill-glint`), which nothing uses now, and simplified the underline selector to `a.nav-link::after`.
+- `phpunit.xml` sets `<env name="PAYMENT_GATEWAY" value="fake"/>`.
+
+**Files:** `resources/views/layouts/site.blade.php`, `resources/css/app.css`, `phpunit.xml`, plus the landing, board and My listings views for the width.
+
+**Commands:** `npm run build`, `php artisan config:clear`, `php artisan test`.
+
+**Concepts to review:** `phpunit.xml` `<env>` overriding `.env` in tests; accessible names for icon-only links (`sr-only`, `title`); Tailwind `ring` and `ring-offset`.
+
+---
+
 ## Glossary
 
 - **MVC:** Model–View–Controller. Models hold data and rules, Views render HTML, Controllers connect a request to both.

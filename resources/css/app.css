@@ -769,21 +769,6 @@
     .link-paint-danger:focus-visible {
         color: #ffffff !important;
     }
-
-    /* Hood pills that also get the painted buttons' glint sweep on hover (e.g. the account link). */
-    .pill-glint {
-        overflow: hidden;
-    }
-
-    .pill-glint::after {
-        content: "";
-        position: absolute;
-        inset: -20% auto -20% 0;
-        width: 38%;
-        background: linear-gradient(100deg, transparent 0 30%, rgb(255 255 255 / 0.5) 30% 55%, transparent 55% 62%, rgb(255 255 255 / 0.3) 62% 70%, transparent 70%);
-        transform: translateX(-160%) skewX(-18deg);
-        pointer-events: none;
-    }
 }
 
 @layer components {
@@ -1010,13 +995,6 @@
     .cart-total.is-updated { border-radius: 0.4rem; animation: total-flash 900ms ease-out 1; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .pill-glint:hover::after,
-    .pill-glint:focus-visible::after {
-        animation: glint 1150ms var(--ease-out-expo) 1;
-    }
-}
-
 /* ---- Icons that turn and colour up (inspired by soft toggle buttons) ---- */
 
 @keyframes icon-arrive {
@@ -1070,9 +1048,8 @@
         color: var(--color-marigold);
     }
 
-    /* A marigold underline draws in from the left on hover, and stays on the current page.
-       The Dashboard pill uses ::after for its glint, so it is left out. */
-    a.nav-link:not(.pill-glint)::after {
+    /* A marigold underline draws in from the left on hover, and stays on the current page. */
+    a.nav-link::after {
         content: "";
         position: absolute;
         left: 0.75rem;
@@ -1087,9 +1064,9 @@
         pointer-events: none;
     }
 
-    a.nav-link:not(.pill-glint):hover::after,
-    a.nav-link:not(.pill-glint):focus-visible::after,
-    a.nav-link:not(.pill-glint)[aria-current="page"]::after {
+    a.nav-link:hover::after,
+    a.nav-link:focus-visible::after,
+    a.nav-link[aria-current="page"]::after {
         transform: scaleX(1);
     }
 }
