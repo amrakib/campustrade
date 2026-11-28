@@ -26,7 +26,7 @@
                                     @endif
                                 </div>
                                 {{-- The title and price are as bought; the link opens the post as it is now. --}}
-                                <a href="{{ route('listings.show', $item->listing) }}" class="min-w-0 flex-1 font-semibold transition-colors duration-300 hover:text-marigold">{{ $item->title }}</a>
+                                <a href="{{ route('listings.show', $item->listing) }}" class="min-w-0 flex-1 font-semibold transition-colors duration-300 hover:text-[#8a6200]">{{ $item->title }}</a>
                                 <span class="numerals font-bold">{{ \App\Services\CartSummary::moneyFromDecimal($item->price) }}</span>
                             </li>
                         @endforeach
