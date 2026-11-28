@@ -14,7 +14,7 @@
     ];
 @endphp
 <x-site-layout title="My listings">
-    <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-12 lg:px-8" aria-labelledby="mine-title">
+    <section class="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-10 sm:px-6 md:py-12 lg:px-8" aria-labelledby="mine-title">
         <div class="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
             <h1 id="mine-title" class="sign-paint text-4xl md:text-5xl">My listings</h1>
             @can('create', App\Models\Listing::class)
@@ -50,7 +50,7 @@
                 <div class="ornament-band hidden border-y-0 border-l-2 sm:block" aria-hidden="true"></div>
             </div>
         @else
-            <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+            <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4 lg:gap-6">
                 @foreach ($listings as $listing)
                     @php
                         $status = $listing->status;

@@ -4,7 +4,7 @@
     <section class="on-field relative z-10 overflow-x-clip bg-field text-field-ink" aria-labelledby="hero-title">
 
         <div class="lg:px-8 lg:py-8">
-        <div class="painted-frame-lg mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 md:py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-14 lg:px-10 lg:py-12">
+        <div class="painted-frame-lg mx-auto grid max-w-7xl 2xl:max-w-[90rem] gap-10 px-4 py-10 sm:px-6 md:py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-14 lg:px-10 lg:py-12">
             <div class="flex flex-col gap-6">
                 <h1 id="hero-title" class="sign-paint m-paint text-[2.6rem] sm:text-6xl lg:text-7xl">
                     Buy, sell, rent and book <span class="accent">on campus.</span>
@@ -108,7 +108,7 @@
     {{-- ============ How it works: three ways to trade, each shown working ============ --}}
     <section id="how" class="scroll-mt-20 bg-tin pb-14 md:pb-20" aria-labelledby="how-title">
         <div class="ornament-band roll mb-14 h-8 md:mb-20" aria-hidden="true"></div>
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8">
             <h2 id="how-title" class="sign-paint sign-scroll max-w-3xl text-4xl md:text-5xl">One account. Three ways to trade.</h2>
             <p class="mt-4 max-w-2xl text-lg text-ink-soft">The same student buys a book on Monday, rents out a camera on Wednesday and tutors on Friday.</p>
 
@@ -248,7 +248,7 @@
     {{-- ============ Close ============ --}}
     <section class="on-field bg-field text-field-ink" aria-labelledby="close-title">
         <div class="ornament-band roll h-8 border-t-0" aria-hidden="true"></div>
-        <div class="mx-auto flex max-w-7xl flex-col items-start gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center md:justify-between md:py-16 lg:px-8">
+        <div class="mx-auto flex max-w-7xl 2xl:max-w-[90rem] flex-col items-start gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center md:justify-between md:py-16 lg:px-8">
             <div>
                 <h2 id="close-title" class="sign-paint sign-scroll text-4xl md:text-5xl">Got something sitting in your room?</h2>
                 <p class="mt-3 max-w-xl text-lg">Someone a few buildings away needs it. Listing takes a minute.</p>

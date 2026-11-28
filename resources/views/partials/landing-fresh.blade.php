@@ -1,7 +1,7 @@
 {{-- The listings board. Rendered inside the landing page, and alone for in-place filtering (X-Fragment: fresh). --}}
 {{-- ============ Real listings ============ --}}
 <section id="fresh" class="scroll-mt-20 py-14 md:py-20" aria-labelledby="fresh-title">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <h2 id="fresh-title" tabindex="-1" class="outline-none sign-paint sign-scroll text-4xl md:text-5xl">
                 @if ($terms)
@@ -64,7 +64,7 @@
                 @endif
             </div>
         @else
-            <ul class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4" data-reveal-list>
+            <ul class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4 lg:gap-6" data-reveal-list>
                 @foreach ($listings as $listing)
                     <li class="flex" style="--i: {{ $loop->index }}">
                         <x-listing-plate :listing="$listing" class="w-full">
