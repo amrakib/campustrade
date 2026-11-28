@@ -39,7 +39,7 @@
                                     $available = $item->isAvailable();
                                     $image = $listing->images->first();
                                 @endphp
-                                <li class="cart-row flex items-center gap-4 px-5 py-4 {{ $available ? '' : 'bg-tin/60' }}">
+                                <li class="cart-row group relative flex items-center gap-4 px-5 py-4 {{ $available ? '' : 'bg-tin/60' }}">
                                     <div class="relative size-20 shrink-0 overflow-hidden rounded-[var(--radius-control)] border-2 border-ink skeleton-tin">
                                         @if ($image)
                                             <img src="{{ $image->url() }}" alt="" class="size-full object-cover" style="{{ $image->cropStyle() }}" loading="lazy">
@@ -50,7 +50,14 @@
                                     </div>
 
                                     <div class="min-w-0 flex-1">
-                                        <p class="line-clamp-2 break-words font-bold leading-snug">{{ $listing->title }}</p>
+                                        <p class="line-clamp-2 break-words font-bold leading-snug">
+                                            {{-- The whole row opens the listing; Remove sits above the link. Withdrawn or expired listings have no public page. --}}
+                                            @can('view', $listing)
+                                                <a href="{{ route('listings.show', $listing) }}" class="transition-colors duration-300 after:absolute after:inset-0 after:content-[''] group-hover:text-[#8a6200] focus-visible:underline">{{ $listing->title }}</a>
+                                            @else
+                                                {{ $listing->title }}
+                                            @endcan
+                                        </p>
                                         <p class="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-ink-soft">
                                             @if ($listing->pickup_location)
                                                 <span class="inline-flex items-center gap-1"><x-icon name="pin" class="size-4" />{{ $listing->pickup_location }}</span>
@@ -64,7 +71,7 @@
                                         @endunless
                                     </div>
 
-                                    <div class="flex shrink-0 flex-col items-end gap-2">
+                                    <div class="relative z-10 flex shrink-0 flex-col items-end gap-2">
                                         <p class="numerals text-lg font-extrabold {{ $available ? '' : 'text-ink-soft line-through' }}">{{ CartSummary::moneyFromDecimal($listing->price) }}</p>
                                         <form method="POST" action="{{ route('cart.destroy', $item) }}" data-cart-form x-data="{ busy: false }" @submit="busy = true" @cart-done="busy = false">
                                             @csrf

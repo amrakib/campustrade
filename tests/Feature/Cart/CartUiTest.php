@@ -60,3 +60,17 @@ it('names the cart link with its count for screen readers', function () {
         ->assertSee('<span class="sr-only"> item in cart</span>', false)
         ->assertDontSee('aria-label="Your cart"', false);
 });
+
+it('links each cart item to its listing page, unless the listing is no longer public', function () {
+    $buyer = User::factory()->create();
+    $open = Listing::factory()->create();
+    $gone = Listing::factory()->expired()->create();
+    $buyer->cartItems()->create(['listing_id' => $open->id]);
+    $buyer->cartItems()->create(['listing_id' => $gone->id]);
+
+    $this->actingAs($buyer)->get(route('cart.index'))
+        ->assertOk()
+        ->assertSee('href="'.route('listings.show', $open).'"', false)
+        ->assertDontSee('href="'.route('listings.show', $gone).'"', false)
+        ->assertSee($gone->title);
+});

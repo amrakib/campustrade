@@ -876,3 +876,20 @@ The board below ("Fresh on campus") still lists everyone's real posts, newest fi
 - **Add to cart:** the button has a + icon. When the item is added, marigold paint sweeps across the rose "In cart" button from left to right over 0.85 s (an animated `background-size`, so it colours gradually instead of snapping) while the text darkens and the check turns into place. `swapFragments` adds `is-swapped` to each freshly swapped element, so this plays only after a real add, not on every page load.
 - **Remove:** the × spins a quarter turn as it turns red on hover.
 - **Navbar cart icon:** turns marigold on hover.
+
+## 22. Cart items open their listing
+
+**What:** clicking anywhere on a cart row (the picture, the title or the empty space) opens that item's listing page. On hover the title turns the same darker gold as order items. The Remove button still works on its own.
+
+**Why:** in the cart you could only see the title and price. To check the photos or the description again you had to find the post on the board.
+
+**How:**
+- The title is a link whose `::after` covers the whole row (`after:absolute after:inset-0`, with the row as `relative`). This is the same "stretched link" trick the board cards use.
+- The price and Remove column is `relative z-10`, so it sits above the link and Remove stays clickable.
+- `@can('view', $listing)` only links listings that still have a public page. Withdrawn or expired listings give other students a 404, so their title stays plain text.
+
+**Files:** `resources/views/cart/partials/board.blade.php`, `tests/Feature/Cart/CartUiTest.php`.
+
+**Concepts to review:** stretched links; `@can` in Blade with a Policy; stacking with `z-index`.
+
+---
