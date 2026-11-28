@@ -6,6 +6,7 @@ use App\Http\Controllers\FakeGatewayController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingActionController;
 use App\Http\Controllers\ListingController;
+use App\Http\Controllers\ListingQuestionController;
 use App\Http\Controllers\OrderActionController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentCallbackController;
@@ -37,6 +38,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/listings/{listing}/withdraw', [ListingActionController::class, 'withdraw'])->whereNumber('listing')->name('listings.withdraw');
     Route::post('/listings/{listing}/republish', [ListingActionController::class, 'republish'])->whereNumber('listing')->name('listings.republish');
     Route::post('/listings/{listing}/mark-sold', [ListingActionController::class, 'markSold'])->whereNumber('listing')->name('listings.mark-sold');
+
+    // F21 Listing questions (public Q&A)
+    Route::post('/listings/{listing}/questions', [ListingQuestionController::class, 'store'])->whereNumber('listing')->middleware('throttle:10,1')->name('questions.store');
+    Route::put('/questions/{question}/answer', [ListingQuestionController::class, 'answer'])->whereNumber('question')->name('questions.answer');
+    Route::delete('/questions/{question}', [ListingQuestionController::class, 'destroy'])->whereNumber('question')->name('questions.destroy');
 
     // F6 Shopping Cart
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
