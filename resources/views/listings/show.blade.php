@@ -139,4 +139,6 @@
             </aside>
         </div>
     </section>
+
+    <x-listing-questions :listing="$listing" />
 </x-site-layout>
