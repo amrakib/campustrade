@@ -91,7 +91,7 @@ function revealOnScroll() {
 document.addEventListener('DOMContentLoaded', revealOnScroll);
 
 /* Painted picker (resources/views/components/paint-select.blade.php): category, condition, sort. */
-Alpine.data('paintSelect', (options, initial) => ({
+Alpine.data('paintSelect', (options, initial, autosubmit = true) => ({
     options,
     value: initial,
     open: false,
@@ -138,7 +138,7 @@ Alpine.data('paintSelect', (options, initial) => ({
         this.value = this.options[i].value;
         this.close(true);
         // Apply right away: submit the search form, which loads the board in place.
-        this.$nextTick(() => this.$root.closest('form')?.requestSubmit());
+        if (autosubmit) this.$nextTick(() => this.$root.closest('form')?.requestSubmit());
     },
 }));
 

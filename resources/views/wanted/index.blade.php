@@ -2,8 +2,6 @@
 @php
     use App\Enums\WantedRequestStatus;
     use App\Services\CartSummary;
-
-    $field = 'field-input h-12 w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 text-base font-medium text-ink placeholder:text-ink-soft/80 focus:border-ink focus:outline-none focus:ring-0 focus:shadow-[0_0_0_3px_var(--color-cobalt)] aria-[invalid=true]:border-danger aria-[invalid=true]:bg-[#fff6f6]';
 @endphp
 <x-site-layout title="Wanted">
     <section class="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-10 sm:px-6 md:py-12 lg:px-8" aria-labelledby="wanted-title">
@@ -23,15 +21,8 @@
                 </div>
                 <div>
                     <x-input-label for="category_id" value="Category" />
-                    <div class="relative">
-                        <select id="category_id" name="category_id" class="{{ $field }} appearance-none pr-10" aria-invalid="{{ $errors->has('category_id') ? 'true' : 'false' }}">
-                            <option value="">Any category</option>
-                            @foreach ($categories as $category)
-                                <option value="{{ $category->id }}" @selected((string) old('category_id') === (string) $category->id)>{{ $category->name }}</option>
-                            @endforeach
-                        </select>
-                        <svg class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-                    </div>
+                    <x-paint-select name="category_id" id="category_id" label="Category" :value="(string) old('category_id', '')" :autosubmit="false" bordered
+                                    :options="collect([['value' => '', 'label' => 'Any category']])->merge($categories->map(fn ($c) => ['value' => (string) $c->id, 'label' => $c->name]))->values()->all()" />
                     <x-input-error :messages="$errors->get('category_id')" />
                 </div>
                 <div>
