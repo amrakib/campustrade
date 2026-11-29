@@ -133,6 +133,14 @@ class Listing extends Model
             ->when($max !== null, fn (Builder $q) => $q->whereRaw('coalesce(price, daily_rate) <= ?', [$max]));
     }
 
+    /** F2: the price slider's top end: the highest price on sale (a rental's daily rate), rounded up to 500. */
+    public static function priceCeiling(): int
+    {
+        $highest = (float) static::active()->selectRaw('max(coalesce(price, daily_rate)) as highest')->value('highest');
+
+        return max(1000, (int) ceil($highest / 500) * 500);
+    }
+
     /** F2: board order. Ties fall back to newest first so paging is stable. */
     public function scopeSorted(Builder $query, string $sort): void
     {

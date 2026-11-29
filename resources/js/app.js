@@ -84,14 +84,14 @@ function revealOnScroll() {
                 observer.unobserve(entry.target);
             }
         });
-    }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px -8% 0px' }); // 0: a long list of cards must not wait for 15% of itself
     targets.forEach((el) => observer.observe(el));
 }
 
 document.addEventListener('DOMContentLoaded', revealOnScroll);
 
-/* Painted category picker (resources/views/components/category-select.blade.php). */
-Alpine.data('categorySelect', (options, initial) => ({
+/* Painted picker (resources/views/components/paint-select.blade.php): category, condition, sort. */
+Alpine.data('paintSelect', (options, initial) => ({
     options,
     value: initial,
     open: false,
@@ -127,7 +127,7 @@ Alpine.data('categorySelect', (options, initial) => ({
         this.active = (this.active + step + this.options.length) % this.options.length;
         // Keep the active option visible by scrolling the list only, never the page.
         const list = this.$refs.list;
-        const item = list.querySelector('#category-option-' + this.active);
+        const item = list.querySelectorAll('[role=option]')[this.active];
         if (item) {
             if (item.offsetTop < list.scrollTop) list.scrollTop = item.offsetTop - 6;
             else if (item.offsetTop + item.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = item.offsetTop + item.offsetHeight - list.clientHeight + 6;
@@ -140,9 +140,37 @@ Alpine.data('categorySelect', (options, initial) => ({
         // Apply right away: submit the search form, which loads the board in place.
         this.$nextTick(() => this.$root.closest('form')?.requestSubmit());
     },
+}));
 
-    sync(category) {
-        this.value = category ?? '';
+// F2 on phones: whether the filter bar is open. A store, so it stays open while the board reloads in place.
+Alpine.store('boardFilters', { open: false });
+
+/*
+ * F2 price slider: two thumbs over one track, kept in step with the Tk boxes.
+ * An empty box means "no limit", so a full-range price never lands in the URL.
+ */
+Alpine.data('priceRange', (ceiling, min, max) => ({
+    ceiling,
+    min: min ?? '',
+    max: max ?? '',
+
+    amount(text, fallback) {
+        const n = parseFloat(String(text).replace(/[, ]/g, ''));
+        return Number.isNaN(n) ? fallback : Math.min(Math.max(n, 0), this.ceiling);
+    },
+    get loVal() { return this.amount(this.min, 0); },
+    get hiVal() { return this.amount(this.max, this.ceiling); },
+
+    // The thumbs never cross: each stops at the other.
+    slideMin(event) {
+        const v = Math.min(Number(event.target.value), this.hiVal);
+        event.target.value = v;
+        this.min = v > 0 ? String(v) : '';
+    },
+    slideMax(event) {
+        const v = Math.max(Number(event.target.value), this.loVal);
+        event.target.value = v;
+        this.max = v < this.ceiling ? String(v) : '';
     },
 }));
 

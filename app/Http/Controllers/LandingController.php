@@ -46,6 +46,7 @@ class LandingController extends Controller
             'query' => $request->boardQuery(),
             'sorts' => LandingSearchRequest::SORTS,
             'conditions' => ListingCondition::options(),
+            'priceCeiling' => Listing::priceCeiling(),
             'canFilterCampus' => $request->user()?->campus !== null,
             // F6: which board items are already in the signed-in student's cart.
             'cartListingIds' => $request->user()?->cartItems()->pluck('listing_id')->all() ?? [],
