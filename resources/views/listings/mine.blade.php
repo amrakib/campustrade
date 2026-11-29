@@ -23,7 +23,7 @@
         </div>
 
         @if ($counts['all'] > 0)
-            <nav class="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Filter my listings">
+            <nav class="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 py-1 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Filter my listings">
                 @foreach ($filters as $key => $label)
                     <a href="{{ route('listings.mine', $key === 'all' ? [] : ['show' => $key]) }}" class="chip" @if ($show === $key) aria-current="true" @endif>
                         {{ $label }}
@@ -50,7 +50,7 @@
                 <div class="ornament-band hidden border-y-0 border-l-2 sm:block" aria-hidden="true"></div>
             </div>
         @else
-            <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+            <ul class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
                 @foreach ($listings as $listing)
                     @php
                         $status = $listing->status;

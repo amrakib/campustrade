@@ -14,8 +14,8 @@
 <body class="flex min-h-dvh flex-col bg-tin font-sans text-ink antialiased">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn-paint btn-marigold">Skip to content</a>
 
-    <header class="hood sticky top-0 z-40" x-data="{ open: false }" @keydown.escape.window="open = false">
-        <nav class="mx-auto flex h-16 max-w-7xl 2xl:max-w-[90rem] items-center gap-6 pl-12 pr-4 sm:px-14 lg:pl-14 lg:px-8" aria-label="Main">
+    <header class="hood sticky top-0 z-40" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
+        <nav class="mx-auto flex h-14 sm:h-16 max-w-7xl 2xl:max-w-[90rem] items-center gap-6 pl-12 pr-4 sm:px-14 lg:pl-14 lg:px-8" aria-label="Main">
             <a href="{{ route('home') }}" class="hood-tab shrink-0" aria-label="CampusTrade home"><x-wordmark class="vt-wordmark" /><svg class="hood-shoulder is-left" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#b9475f" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg><svg class="hood-shoulder is-right" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#b9475f" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg></a>
 
             <ul class="mb-[7px] hidden items-center gap-1 md:flex">
@@ -41,7 +41,7 @@
                     </form>
                 @else
                     <a href="{{ route('login') }}" class="pill pill-dark relative rounded-[var(--radius-control)] px-3 py-2 font-semibold">Log in</a>
-                    <a href="{{ route('register') }}" class="btn-paint btn-rani">Join free</a>
+                    <a href="{{ route('register') }}" class="btn-paint btn-rani hover:!translate-none">Join free</a>
                 @endauth
             </div>
 
@@ -52,11 +52,15 @@
                     @include('cart.partials.count', ['cartCount' => $cartCount ?? 0, 'mirror' => true])
                 </a>
             @endauth
-            <button type="button" class="btn-paint btn-plate mb-[7px] !min-h-10 !px-2.5 md:hidden {{ auth()->check() ? '' : 'ml-auto' }}"
+            <button type="button" class="pill pill-dark relative mb-[7px] inline-flex items-center rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold md:hidden {{ auth()->check() ? '' : 'ml-auto' }}" :class="open && 'text-marigold'"
                     @click="open = !open" :aria-expanded="open.toString()" aria-controls="mobile-menu">
                 <span class="sr-only" x-text="open ? 'Close menu' : 'Open menu'">Open menu</span>
-                <x-icon name="menu" x-show="!open" />
-                <x-icon name="close" x-show="open" x-cloak />
+                {{-- Three bars that fold into an X and back. --}}
+                <span class="relative block size-6" aria-hidden="true">
+                    <span class="absolute inset-x-[3px] top-[6px] h-0.5 rounded-full bg-current transition-[translate,rotate] duration-300 ease-[var(--ease-out-expo)] motion-reduce:transition-none" :class="{ 'translate-y-[5px] rotate-45': open }"></span>
+                    <span class="absolute inset-x-[3px] top-[11px] h-0.5 rounded-full bg-current transition-opacity duration-200" :class="{ 'opacity-0': open }"></span>
+                    <span class="absolute inset-x-[3px] top-[16px] h-0.5 rounded-full bg-current transition-[translate,rotate] duration-300 ease-[var(--ease-out-expo)] motion-reduce:transition-none" :class="{ '-translate-y-[5px] -rotate-45': open }"></span>
+                </span>
             </button>
         </nav>
 
@@ -64,26 +68,30 @@
         <svg class="hood-progress" aria-hidden="true" focusable="false"><defs><pattern id="hood-hazard" patternUnits="userSpaceOnUse" width="18" height="18" patternTransform="rotate(45)"><g class="hazard-slide"><rect x="-18" width="9" height="18" fill="#f7c531" /><rect x="-9" width="9" height="18" fill="#16120f" /><rect width="9" height="18" fill="#f7c531" /><rect x="9" width="9" height="18" fill="#16120f" /></g></pattern><mask id="hood-progress-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><path class="hood-progress-path" pathLength="1" d="" /></mask></defs><g mask="url(#hood-progress-reveal)"><path class="hood-progress-tape" d="" /><path class="hood-progress-stripes" d="" /></g></svg>
 
         <div id="mobile-menu" x-show="open" x-cloak
-             class="anim-drop border-t-2 border-ink bg-plate md:hidden">
-            <ul class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4">
-                <li><a @click="open = false" href="{{ route('home') }}#fresh" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative">Browse</a></li>
-                <li><a @click="open = false" href="{{ route('home') }}#how" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative">How it works</a></li>
+             x-transition:enter="transition-[clip-path] duration-[350ms] ease-[cubic-bezier(0.33,1,0.68,1)] motion-reduce:transition-none"
+             x-transition:enter-start="[clip-path:inset(0_0_100%_0)]" x-transition:enter-end="[clip-path:inset(0_0_0_0)]"
+             x-transition:leave="transition-[clip-path] duration-300 ease-in motion-reduce:transition-none"
+             x-transition:leave-start="[clip-path:inset(0_0_0_0)]" x-transition:leave-end="[clip-path:inset(0_0_100%_0)]"
+             class="absolute inset-x-2 top-full -z-10 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-b-[1.25rem] border-2 border-t-0 border-ink bg-plate text-ink shadow-[0_18px_40px_-14px_rgb(22_18_15/0.45)] md:hidden">
+            <ul class="mx-auto flex max-w-7xl flex-col divide-y-2 divide-dashed divide-tin-deep px-4 pb-3 pt-6">
+                <li><a @click="open = false" href="{{ route('home') }}#fresh" class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative">Browse</a></li>
+                <li><a @click="open = false" href="{{ route('home') }}#how" class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative">How it works</a></li>
                 @auth
-                    <li><a href="{{ route('orders.index') }}" @if (request()->routeIs('orders.*')) aria-current="page" @endif class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Orders</a></li>
-                    <li><a href="{{ route('listings.mine') }}" @if (request()->routeIs('listings.mine', 'listings.create', 'listings.edit')) aria-current="page" @endif class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">My listings</a></li>
+                    <li><a href="{{ route('orders.index') }}" @if (request()->routeIs('orders.*')) aria-current="page" @endif class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Orders</a></li>
+                    <li><a href="{{ route('listings.mine') }}" @if (request()->routeIs('listings.mine', 'listings.create', 'listings.edit')) aria-current="page" @endif class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">My listings</a></li>
                 @endauth
                 @auth
-                    <li><a href="{{ route('dashboard') }}" class="block rounded-[var(--radius-control)] px-3 py-3 font-semibold pill relative">Dashboard</a></li>
+                    <li><a href="{{ route('dashboard') }}" class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative">Dashboard</a></li>
                     <li>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="w-full rounded-[var(--radius-control)] px-3 py-3 text-left font-semibold pill relative">Log out</button>
+                            <button type="submit" class="w-full rounded-[var(--radius-control)] px-3 py-3.5 text-left font-semibold pill relative">Log out</button>
                         </form>
                     </li>
                 @else
-                    <li class="mt-2 grid grid-cols-2 gap-2">
+                    <li class="grid grid-cols-2 gap-2 pt-3">
                         <a href="{{ route('login') }}" class="btn-paint btn-plate">Log in</a>
-                        <a href="{{ route('register') }}" class="btn-paint btn-rani">Join free</a>
+                        <a href="{{ route('register') }}" class="btn-paint btn-rani hover:!translate-none">Join free</a>
                     </li>
                 @endauth
             </ul>
