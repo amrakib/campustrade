@@ -58,12 +58,34 @@ class Listing {
   +isAvailable() bool
   +hasActiveOrder() bool
   +lockForCheckout(ids) Collection$
+  +search(terms) Builder
+  +fromCampus(campus) Builder
+  +priceBetween(min, max) Builder
+  +sorted(sort) Builder
+  +priceCeiling() int$
 }
 
 class ListingImage {
   -string path
   -int position
+  -int focus_x
+  -int focus_y
+  -int zoom
   +url() string
+  +cropStyle() string
+}
+
+class ListingView {
+  -int view_count
+  -datetime last_viewed_at
+}
+
+class AdminAction {
+  -AdminActionType action
+  -string target_type
+  -int target_id
+  -string note
+  -datetime created_at
 }
 
 class ListingQuestion {
@@ -225,6 +247,8 @@ User "1" --> "0..*" Wishlist : saves
 Wishlist "0..*" --> "1" Listing : watches
 User "1" --> "0..*" WantedRequest : posts
 WantedRequest "0..*" --> "0..1" Category : in
+User "1" --> "0..*" ListingView : views
+ListingView "0..*" --> "1" Listing : of
 
 %% Buying flow
 User "1" --> "0..*" Payment : pays
@@ -260,6 +284,8 @@ Wallet "1" *-- "0..*" WalletTransaction : records
 Wallet "1" *-- "0..*" PayoutRequest : withdraws via
 User "1" --> "0..*" Report : files
 Report "0..*" --> "1" Listing : reports
+User "1" --> "0..*" AdminAction : performs (admin)
+Report "0..1" o-- "0..*" AdminAction : resolved by
 ```
 
 ## Figure 2: Inheritance, interfaces and the service layer
@@ -353,6 +379,62 @@ OrderService ..> Order : moves through transitionTo
 Order ..> OrderStatusChanged : fires after commit
 Order ..> OrderStatus : moves through
 
+class ListingService {
+  +create(User, data, photos, layout) Listing
+  +update(Listing, User, data, removeIds, photos, layout) Listing
+  +withdraw(Listing, User) Listing
+  +republish(Listing, User) Listing
+  +markSold(Listing, User) Listing
+  +delete(Listing, User) void
+}
+class ListingPolicy {
+  +view(User, Listing) bool
+  +create(User) bool
+  +update(User, Listing) bool
+  +withdraw(User, Listing) bool
+  +republish(User, Listing) bool
+  +markSold(User, Listing) bool
+  +delete(User, Listing) bool
+}
+class ListingQuestionPolicy {
+  +ask(User, Listing) bool
+  +answer(User, ListingQuestion) bool
+  +delete(User, ListingQuestion) bool
+}
+ListingService ..> ListingPolicy : re-checks on the locked row
+ListingService ..> Listing : locks with lockForCheckout
+ListingService ..> ListingImage : orders and frames
+
+class FormRequest {
+  <<abstract>>
+  +authorize() bool
+  +rules() array
+}
+class ListingRequest {
+  <<abstract>>
+  #detailRules() array
+  #listingType() ListingType
+  +photoLayout() array
+}
+class StoreListingRequest {
+  +rules() array
+}
+class UpdateListingRequest {
+  +rules() array
+  +removeImageIds() array
+}
+class LandingSearchRequest {
+  +rules() array
+  +terms() string
+  +campus() string
+  +sort() string
+  +boardQuery() array
+}
+FormRequest <|-- ListingRequest
+ListingRequest <|-- StoreListingRequest
+ListingRequest <|-- UpdateListingRequest
+FormRequest <|-- LandingSearchRequest
+
 class Controller {
   <<abstract>>
 }
@@ -392,6 +474,38 @@ class OrderActionController {
 }
 OrderActionController --> OrderService
 
+Controller <|-- LandingController
+Controller <|-- ListingController
+Controller <|-- ListingActionController
+Controller <|-- ListingQuestionController
+class LandingController {
+  +__invoke(LandingSearchRequest) Response
+}
+class ListingController {
+  +mine(Request) View
+  +create() View
+  +store(StoreListingRequest) RedirectResponse
+  +show(Request, Listing) View
+  +edit(Request, Listing) View
+  +update(UpdateListingRequest, Listing) RedirectResponse
+  +destroy(Request, Listing) RedirectResponse
+}
+class ListingActionController {
+  +withdraw(Request, Listing) RedirectResponse
+  +republish(Request, Listing) RedirectResponse
+  +markSold(Request, Listing) RedirectResponse
+}
+class ListingQuestionController {
+  +store(AskQuestionRequest, Listing) RedirectResponse
+  +answer(AnswerQuestionRequest, ListingQuestion) RedirectResponse
+  +destroy(ListingQuestion) RedirectResponse
+}
+LandingController ..> LandingSearchRequest : validated by
+LandingController ..> Listing : searches, filters, sorts
+ListingController --> ListingService
+ListingActionController --> ListingService
+ListingQuestionController ..> ListingQuestionPolicy : authorizes with
+
 class DomainException
 class RuntimeException
 DomainException <|-- CartRefusal
@@ -399,6 +513,10 @@ DomainException <|-- CheckoutRefusal
 RuntimeException <|-- PaymentGatewayError
 DomainException <|-- InvalidOrderTransition
 DomainException <|-- OrderChanged
+DomainException <|-- ListingChanged
+DomainException <|-- ListingRefusal
+ListingService ..> ListingChanged : throws
+ListingService ..> ListingRefusal : throws
 
 class OrderStatus {
   <<enumeration>>
@@ -430,7 +548,8 @@ class PaymentStatus {
 ```
 
 Every entity class in Figure 1 inherits from `Model` (Laravel's Eloquent base class). Figure 2 shows
-seven of them to keep the figure readable.
+seven of them to keep the figure readable. Query scopes such as `Listing::fromCampus()` are shown by
+the name the code calls them with (Laravel defines them as `scopeFromCampus()`).
 
 ## How to read the relationships
 
