@@ -83,12 +83,10 @@ class Listing {
   +isOwnedBy(user : User) : boolean
   +isAvailable() : boolean
   +hasActiveOrder() : boolean
-  {static} +lockForCheckout(ids : int[]) : Listing[]
   {static} +search(terms : String) : Listing[]
   {static} +fromCampus(campus : String) : Listing[]
   {static} +priceBetween(min : double, max : double) : Listing[]
   {static} +sorted(sort : String) : Listing[]
-  {static} +priceCeiling() : int
 }
 
 class ListingImage {
@@ -98,7 +96,6 @@ class ListingImage {
   -focusY : int
   -zoom : int
   +url() : String
-  +cropStyle() : String
 }
 
 class ListingQuestion {
@@ -162,7 +159,6 @@ class Order {
   -status : String
   -subtotal : double
   -commissionAmount : double
-  -handoverCodeHash : String
   -handoverAttempts : int
   -handedOverAt : Date
   -completedAt : Date
@@ -208,7 +204,7 @@ class Rental {
   -startDate : Date
   -endDate : Date
   -dailyRate : double
-  -/rentalAmount : double
+  -rentalAmount : double
   -depositAmount : double
   -status : String
   -pickedUpAt : Date
@@ -216,7 +212,7 @@ class Rental {
   -lateDays : int
   -lateFee : double
   -damageFee : double
-  -/depositRefund : double
+  -depositRefund : double
   +days() : int
   {static} +daysBetween(start : Date, end : Date) : int
 }
@@ -277,7 +273,7 @@ class Wallet {
 class WalletTransaction {
   -type : String
   -amount : double
-  -/balanceAfter : double
+  -balanceAfter : double
   -description : String
   -createdAt : Date
 }
@@ -298,11 +294,12 @@ class PayoutRequest {
 Model <|-- Authenticatable
 Authenticatable <|-- User
 
-note as PersistenceNote
+note right of Model
   Every other class in this diagram also
   extends the abstract class <i>Model</i>
   (generalization lines omitted for readability).
 end note
+
 ' Listings and discovery
 User "1" -- "0..*" Listing : sells >
 Category "1" o-- "0..*" Listing : groups >
@@ -357,19 +354,27 @@ User "1" -- "0..*" Review : is rated in >
 Review "0..*" -- "0..1" Order : rates >
 Review "0..*" -- "0..1" Rental : rates >
 Review "0..*" -- "0..1" ServiceBooking : rates >
+note bottom of Review
+  {xor} a review rates exactly one of
+  Order, Rental or ServiceBooking
+end note
 
 ' Moderation (a report targets exactly one Listing or User)
 User "1" -- "0..*" Report : files >
 Report "0..*" -- "0..1" Listing : reports >
 Report "0..*" -- "0..1" User : reports >
+note bottom of Report
+  {xor} a report targets exactly one of
+  Listing or User
+end note
 User "0..1" -- "0..*" Report : resolves >
 User "1" -- "0..*" AdminAction : performs >
 Report "0..1" -- "0..*" AdminAction : leads to >
 
 ' Wallet and payouts
-User "1" *-- "0..1" Wallet : owns >
-Wallet "1" *-- "0..*" WalletTransaction : records >
-Wallet "1" *-- "0..*" PayoutRequest : requests >
+User "1" -- "0..1" Wallet : owns >
+Wallet "1" -- "0..*" WalletTransaction : records >
+Wallet "1" -- "0..*" PayoutRequest : requests >
 User "0..1" -- "0..*" PayoutRequest : reviews >
 
 @enduml
