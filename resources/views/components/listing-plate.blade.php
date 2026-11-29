@@ -16,7 +16,7 @@
 <article {{ $attributes->merge(['class' => 'plate group relative flex flex-col overflow-hidden']) }}>
     <div class="ornament-band h-3 border-t-0" aria-hidden="true"></div>
 
-    <div class="relative aspect-[4/3] overflow-hidden border-b-2 border-ink skeleton-tin">
+    <div class="relative {{ $isLarge ? 'aspect-[4/3] lg:aspect-[16/10]' : 'aspect-[4/3]' }} overflow-hidden border-b-2 border-ink skeleton-tin">
         @if ($image)
             <img src="{{ $image->url() }}" alt="{{ $listing->title }}" loading="lazy" decoding="async" style="{{ $image->cropStyle() }}"
                  class="size-full object-cover transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-[1.03]">
@@ -36,7 +36,7 @@
         {{ $overlay ?? '' }}
     </div>
 
-    <div class="flex flex-1 flex-col gap-1.5 sm:gap-2 {{ $isLarge ? 'p-5' : 'p-3 sm:p-4' }}">
+    <div class="flex flex-1 flex-col gap-1.5 sm:gap-2 {{ $isLarge ? 'p-5 lg:px-5 lg:py-4' : 'p-3 sm:p-4' }}">
         {{-- F1: the title links to the listing page and its hit area covers the whole plate; the footer sits above it. --}}
         <h3 class="{{ $isLarge ? 'text-xl' : 'min-h-[2lh] text-sm sm:text-base' }} font-bold leading-snug line-clamp-2">
             @if ($listing->exists)

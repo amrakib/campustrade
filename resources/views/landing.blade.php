@@ -1,10 +1,11 @@
 <x-site-layout description="Buy, sell, rent and book services from students on your campus. Real listings, campus pickup, and every sale protected until the handover.">
 
     {{-- ============ First viewport: the green enamel field ============ --}}
-    <section class="on-field relative z-10 overflow-x-clip bg-field text-field-ink" aria-labelledby="hero-title">
+    {{-- Large screens: exactly one screen tall under the 4rem navbar, so the board below starts after the first scroll. --}}
+    <section class="on-field relative z-10 overflow-x-clip bg-field text-field-ink lg:flex lg:min-h-[calc(100dvh-4rem)] lg:flex-col" aria-labelledby="hero-title">
 
-        <div class="lg:px-8 lg:py-8">
-        <div class="painted-frame-lg mx-auto grid max-w-7xl 2xl:max-w-[90rem] gap-10 px-4 py-10 sm:px-6 md:py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-14 lg:px-10 lg:py-12">
+        <div class="lg:flex lg:flex-1 lg:flex-col lg:px-8 lg:py-8">
+        <div class="painted-frame-lg mx-auto grid w-full max-w-7xl 2xl:max-w-[90rem] gap-10 px-4 py-10 sm:px-6 md:py-14 lg:flex-1 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-14 lg:px-10 lg:py-6">
             <div class="flex flex-col gap-6">
                 <h1 id="hero-title" class="sign-paint m-paint text-[2.6rem] sm:text-6xl lg:text-7xl">
                     Buy, sell, rent and book <span class="accent">on campus.</span>
@@ -48,7 +49,7 @@
 
             {{-- The mechanism, demonstrated on a sample item (never a real student's listing) --}}
             @if ($showcase)
-                <div x-data="handoverDemo" class="m-hang mx-auto flex w-full max-w-md flex-col gap-4">
+                <div x-data="handoverDemo" class="m-hang mx-auto flex w-full max-w-md flex-col gap-4 lg:gap-3">
                     <x-listing-plate :listing="$showcase" size="large" class="text-ink">
                         <x-slot:overlay>
                             {{-- Reserved: hazard tape with the hold counter --}}
@@ -88,7 +89,7 @@
                         @endforeach
                     </div>
 
-                    <p class="min-h-[4.5rem] text-base leading-relaxed" aria-live="polite">
+                    <p class="min-h-[4.5rem] text-base leading-relaxed lg:min-h-[3.25rem]" aria-live="polite">
                         <span x-show="step === 0" class="anim-fade">Add it to your cart. Checking out reserves it for you.</span>
                         <span x-show="step === 1" x-cloak class="anim-fade">Held for you for 15 minutes while you pay. Nobody else can pay for it.</span>
                         <span x-show="step === 2" x-cloak class="anim-fade">Paid. At the meetup you give the seller your one-time code.</span>
