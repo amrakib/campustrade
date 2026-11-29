@@ -67,12 +67,15 @@
         {{-- Scroll progress: a yellow line that follows the navbar edge and its curves (path laid out by app.js). --}}
         <svg class="hood-progress" aria-hidden="true" focusable="false"><defs><pattern id="hood-hazard" patternUnits="userSpaceOnUse" width="18" height="18" patternTransform="rotate(45)"><g class="hazard-slide"><rect x="-18" width="9" height="18" fill="#f7c531" /><rect x="-9" width="9" height="18" fill="#16120f" /><rect width="9" height="18" fill="#f7c531" /><rect x="9" width="9" height="18" fill="#16120f" /></g></pattern><mask id="hood-progress-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><path class="hood-progress-path" pathLength="1" d="" /></mask></defs><g mask="url(#hood-progress-reveal)"><path class="hood-progress-tape" d="" /><path class="hood-progress-stripes" d="" /></g></svg>
 
+        {{-- A drawer: the whole card slides down from under the navbar (the frame hides what is still tucked up),
+             so it is always drawn complete, rounded bottom edge first. The frame lets taps through except on the card. --}}
         <div id="mobile-menu" x-show="open" x-cloak
-             x-transition:enter="transition-[clip-path] duration-[350ms] ease-[cubic-bezier(0.33,1,0.68,1)] motion-reduce:transition-none"
-             x-transition:enter-start="[clip-path:inset(0_0_100%_0)]" x-transition:enter-end="[clip-path:inset(0_0_0_0)]"
-             x-transition:leave="transition-[clip-path] duration-300 ease-in motion-reduce:transition-none"
-             x-transition:leave-start="[clip-path:inset(0_0_0_0)]" x-transition:leave-end="[clip-path:inset(0_0_100%_0)]"
-             class="absolute inset-x-2 top-full -z-10 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-b-[1.25rem] border-2 border-t-0 border-ink bg-plate text-ink shadow-[0_18px_40px_-14px_rgb(22_18_15/0.45)] md:hidden">
+             x-transition:enter="transition-opacity duration-300 [&>div]:transition-transform [&>div]:duration-300 [&>div]:ease-[cubic-bezier(0.33,1,0.68,1)] motion-reduce:[&>div]:transition-none"
+             x-transition:enter-start="[&>div]:-translate-y-full" x-transition:enter-end="[&>div]:translate-y-0"
+             x-transition:leave="transition-opacity duration-[250ms] [&>div]:transition-transform [&>div]:duration-[250ms] [&>div]:ease-in motion-reduce:[&>div]:transition-none"
+             x-transition:leave-start="[&>div]:translate-y-0" x-transition:leave-end="[&>div]:-translate-y-full"
+             class="pointer-events-none absolute inset-x-0 top-full -z-10 overflow-hidden px-2 pb-8 md:hidden">
+        <div class="pointer-events-auto max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-b-[1.25rem] border-2 border-t-0 border-ink bg-plate text-ink shadow-[0_18px_40px_-14px_rgb(22_18_15/0.45)]">
             <ul class="mx-auto flex max-w-7xl flex-col divide-y-2 divide-dashed divide-tin-deep px-4 pb-3 pt-6">
                 <li><a @click="open = false" href="{{ route('home') }}#fresh" class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative">Browse</a></li>
                 <li><a @click="open = false" href="{{ route('home') }}#how" class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative">How it works</a></li>
@@ -95,6 +98,7 @@
                     </li>
                 @endauth
             </ul>
+        </div>
         </div>
     </header>
 

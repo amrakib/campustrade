@@ -1147,3 +1147,14 @@ Problem: at first it stalled at 12px. My closed-state rules sat in `@layer compo
 - Phones: the Filters button sits on its own line below the category chips (the chips get the full width to scroll); tablets and desktop keep it at the end of the chip row.
 - Cart badge: it used to sit 8px above the icon, which ran off the top of the screen. On phones it now sits on the icon's top edge (`top-0 -right-2`, top 4.5px). On desktop it keeps its original place, only 2px lower (`-top-1.5 -right-2`).
 - The filter bar now has a gap below the Filters button: 12px on phones, plus 4px on larger screens where the chip row's padding adds the rest. The gap shrinks with the bar when it closes (`margin` is in the close transition), so the listings return to exactly where they were.
+
+## 30. Phone menu as a drawer
+
+**What and why:** the phone menu was revealed by a `clip-path` wipe from the top, so halfway through you saw the items with no bottom edge, which looked broken. A pop (fade and scale) doesn't suit such a tall panel. Now the menu is a drawer: the whole card, rounded bottom edge first, slides down from under the navbar (`translate-y` from `-100%` to `0`, 300ms ease-out; 250ms back up on close), so it's always drawn complete.
+
+**How:**
+- An outer frame sits just below the navbar (`top-full`, `overflow-hidden`), so the part of the card still tucked up is hidden and never paints over the navbar.
+- The frame has `pointer-events: none`, with `auto` on the card, so taps in the empty space beside or below the card reach the page, and a tap outside still closes the menu (`@click.outside` on the header). It has room below (`pb-8`) for the card's shadow.
+- Alpine `x-transition` runs on the frame with `[&>div]:` classes that move the card. The frame has a matching dummy opacity transition so Alpine waits for the card's slide before hiding it.
+
+Checked at 440×956: the card slides from 102px above to its place in about 150ms, the closing frame shows the whole card rising, items work, taps below the card reach the page, and tapping outside closes it.
