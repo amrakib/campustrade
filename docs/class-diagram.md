@@ -1,5 +1,11 @@
 # CampusTrade: Class Diagram
 
+**The single class diagram (PlantUML, for submission):** source [class-diagram.puml](class-diagram.puml),
+rendered [PNG](media/class-diagram.png) and [SVG](media/class-diagram.svg). It shows the key classes with their
+attributes and operations, and every kind of relationship: association, inheritance and realization,
+aggregation, composition and dependency. The two Mermaid figures below are the same model split in two,
+with every attribute, for reading on screen.
+
 CSE 470 project: a campus marketplace where students buy, sell and rent items and book peer services
 (Laravel 12, MVC). The diagram comes in two figures, so each stays readable:
 
