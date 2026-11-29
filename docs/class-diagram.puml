@@ -6,6 +6,8 @@
 ' derived attributes with "/". Only four relationship kinds: association (label with a direction triangle),
 ' aggregation, composition and generalization. Dependencies and reflexive links are not drawn.
 ' Source of truth: app/Models and database/migrations.
+' Layout only: "together" keeps related classes side by side and a longer link (---) places a class one row lower;
+' neither changes what a relationship means.
 
 title CampusTrade: Class Diagram
 
@@ -16,8 +18,8 @@ skinparam backgroundColor white
 skinparam defaultFontName Arial
 skinparam defaultFontSize 13
 skinparam titleFontSize 20
-skinparam nodesep 45
-skinparam ranksep 70
+skinparam nodesep 22
+skinparam ranksep 60
 skinparam note {
   BackgroundColor white
   BorderColor black
@@ -32,7 +34,7 @@ skinparam class {
   StereotypeFontColor black
 }
 
-' ======================= Generalization =======================
+' ======================= Generalization and users (top) =======================
 
 abstract class Model {
   +save() : boolean
@@ -40,8 +42,6 @@ abstract class Model {
 }
 
 class Authenticatable
-
-' ======================= Users =======================
 
 class User {
   -name : String
@@ -60,239 +60,259 @@ class User {
   {static} +hasUniversityEmail(email : String) : boolean
 }
 
-' ======================= Listings and discovery =======================
+' ======================= Trust and moderation (left of User) =======================
 
-class Category {
-  -name : String
-  -slug : String
+together {
+  class Review {
+    -rating : int
+    -comment : String
+  }
+
+  class Report {
+    -reason : String
+    -details : String
+    -status : String
+    -resolvedAt : Date
+  }
+
+  class AdminAction {
+    -action : String
+    -note : String
+    -createdAt : Date
+  }
 }
 
-class Listing {
-  -type : String
-  -title : String
-  -description : String
-  -condition : String
-  -price : double
-  -dailyRate : double
-  -depositAmount : double
-  -status : String
-  -reservedUntil : Date
-  -pickupLocation : String
-  -expiresAt : Date
-  -viewsCount : int
-  +isOwnedBy(user : User) : boolean
-  +isAvailable() : boolean
-  +hasActiveOrder() : boolean
-  {static} +search(terms : String) : Listing[]
-  {static} +fromCampus(campus : String) : Listing[]
-  {static} +priceBetween(min : double, max : double) : Listing[]
-  {static} +sorted(sort : String) : Listing[]
+' ======================= Wallet and payouts (right of User) =======================
+
+together {
+  class Wallet {
+    -balance : double
+  }
+
+  class WalletTransaction {
+    -type : String
+    -amount : double
+    -balanceAfter : double
+    -description : String
+    -createdAt : Date
+  }
+
+  class PayoutRequest {
+    -amount : double
+    -method : String
+    -status : String
+    -accountNumber : String
+    -reviewedAt : Date
+    -note : String
+  }
 }
 
-class ListingImage {
-  -path : String
-  -position : int
-  -focusX : int
-  -focusY : int
-  -zoom : int
-  +url() : String
-}
+' ======================= Messaging =======================
 
-class ListingQuestion {
-  -body : String
-  -answer : String
-  -answeredAt : Date
-  +isAnswered() : boolean
-}
+together {
+  class Conversation {
+    -lastMessageAt : Date
+    +hasParticipant(user : User) : boolean
+  }
 
-class ListingView {
-  -viewCount : int
-  -lastViewedAt : Date
-}
-
-class Wishlist {
-  -createdAt : Date
-}
-
-class WantedRequest {
-  -keywords : String
-  -maxPrice : double
-  -status : String
-  -expiresAt : Date
+  class Message {
+    -body : String
+    -readAt : Date
+  }
 }
 
 ' ======================= Buying =======================
 
-class CartItem {
-  -createdAt : Date
-  +isAvailable() : boolean
+together {
+  class Coupon {
+    -code : String
+    -discountType : String
+    -discountValue : double
+    -maxDiscount : double
+    -minOrderAmount : double
+    -startsAt : Date
+    -endsAt : Date
+    -usageLimit : int
+    -usedCount : int
+    -isActive : boolean
+    +isUsedUp() : boolean
+  }
+
+  class Payment {
+    -tranId : String
+    -purpose : String
+    -subtotal : double
+    -discountAmount : double
+    -/amount : double
+    -status : String
+    -expiresAt : Date
+    -paidAt : Date
+    +isExpired() : boolean
+  }
 }
 
-class Coupon {
-  -code : String
-  -discountType : String
-  -discountValue : double
-  -maxDiscount : double
-  -minOrderAmount : double
-  -startsAt : Date
-  -endsAt : Date
-  -usageLimit : int
-  -usedCount : int
-  -isActive : boolean
-  +isUsedUp() : boolean
-}
+together {
+  class Order {
+    -number : String
+    -status : String
+    -subtotal : double
+    -commissionAmount : double
+    -handoverAttempts : int
+    -handedOverAt : Date
+    -completedAt : Date
+    -cancelledAt : Date
+    -cancellationReason : String
+    +transitionTo(to : String, by : User, note : String) : void
+    +hasBeenPlaced() : boolean
+    +isHandoverLocked() : boolean
+  }
 
-class Payment {
-  -tranId : String
-  -purpose : String
-  -subtotal : double
-  -discountAmount : double
-  -/amount : double
-  -status : String
-  -expiresAt : Date
-  -paidAt : Date
-  +isExpired() : boolean
-}
+  class OrderItem {
+    -title : String
+    -price : double
+  }
 
-class Order {
-  -number : String
-  -status : String
-  -subtotal : double
-  -commissionAmount : double
-  -handoverAttempts : int
-  -handedOverAt : Date
-  -completedAt : Date
-  -cancelledAt : Date
-  -cancellationReason : String
-  +transitionTo(to : String, by : User, note : String) : void
-  +hasBeenPlaced() : boolean
-  +isHandoverLocked() : boolean
-}
+  class OrderStatusHistory {
+    -fromStatus : String
+    -toStatus : String
+    -note : String
+    -createdAt : Date
+  }
 
-class OrderItem {
-  -title : String
-  -price : double
-}
+  class Meetup {
+    -location : String
+    -scheduledAt : Date
+    -status : String
+    -agreedAt : Date
+  }
 
-class OrderStatusHistory {
-  -fromStatus : String
-  -toStatus : String
-  -note : String
-  -createdAt : Date
-}
-
-class Meetup {
-  -location : String
-  -scheduledAt : Date
-  -status : String
-  -agreedAt : Date
-}
-
-class Offer {
-  -amount : double
-  -counterAmount : double
-  -status : String
-  -expiresAt : Date
-  -respondedAt : Date
-  +isOpen() : boolean
-  +agreedAmount() : double
+  class Offer {
+    -amount : double
+    -counterAmount : double
+    -status : String
+    -expiresAt : Date
+    -respondedAt : Date
+    +isOpen() : boolean
+    +agreedAmount() : double
+  }
 }
 
 ' ======================= Rentals and services =======================
 
-class Rental {
-  -startDate : Date
-  -endDate : Date
-  -dailyRate : double
-  -rentalAmount : double
-  -depositAmount : double
-  -status : String
-  -pickedUpAt : Date
-  -returnedAt : Date
-  -lateDays : int
-  -lateFee : double
-  -damageFee : double
-  -depositRefund : double
-  +days() : int
-  {static} +daysBetween(start : Date, end : Date) : int
+together {
+  class Rental {
+    -startDate : Date
+    -endDate : Date
+    -dailyRate : double
+    -rentalAmount : double
+    -depositAmount : double
+    -status : String
+    -pickedUpAt : Date
+    -returnedAt : Date
+    -lateDays : int
+    -lateFee : double
+    -damageFee : double
+    -depositRefund : double
+    +days() : int
+    {static} +daysBetween(start : Date, end : Date) : int
+  }
+
+  class ServiceSlot {
+    -dayOfWeek : int
+    -startTime : String
+    -endTime : String
+    -isActive : boolean
+  }
+
+  class ServiceBooking {
+    -sessionDate : Date
+    -startsAt : Date
+    -price : double
+    -status : String
+    -meetingUrl : String
+    -cancelledAt : Date
+    +canBeCancelled() : boolean
+  }
 }
 
-class ServiceSlot {
-  -dayOfWeek : int
-  -startTime : String
-  -endTime : String
-  -isActive : boolean
+' ======================= Buyer activity on listings =======================
+
+together {
+  class CartItem {
+    -createdAt : Date
+    +isAvailable() : boolean
+  }
+
+  class Wishlist {
+    -createdAt : Date
+  }
+
+  class ListingView {
+    -viewCount : int
+    -lastViewedAt : Date
+  }
+
+  class WantedRequest {
+    -keywords : String
+    -maxPrice : double
+    -status : String
+    -expiresAt : Date
+  }
 }
 
-class ServiceBooking {
-  -sessionDate : Date
-  -startsAt : Date
-  -price : double
-  -status : String
-  -meetingUrl : String
-  -cancelledAt : Date
-  +canBeCancelled() : boolean
-}
+' ======================= Listings (bottom) =======================
 
-' ======================= Messaging, trust and moderation =======================
+together {
+  class Category {
+    -name : String
+    -slug : String
+  }
 
-class Conversation {
-  -lastMessageAt : Date
-  +hasParticipant(user : User) : boolean
-}
+  class Listing {
+    -type : String
+    -title : String
+    -description : String
+    -condition : String
+    -price : double
+    -dailyRate : double
+    -depositAmount : double
+    -status : String
+    -reservedUntil : Date
+    -pickupLocation : String
+    -expiresAt : Date
+    -viewsCount : int
+    +isOwnedBy(user : User) : boolean
+    +isAvailable() : boolean
+    +hasActiveOrder() : boolean
+    {static} +search(terms : String) : Listing[]
+    {static} +fromCampus(campus : String) : Listing[]
+    {static} +priceBetween(min : double, max : double) : Listing[]
+    {static} +sorted(sort : String) : Listing[]
+  }
 
-class Message {
-  -body : String
-  -readAt : Date
-}
+  class ListingImage {
+    -path : String
+    -position : int
+    -focusX : int
+    -focusY : int
+    -zoom : int
+    +url() : String
+  }
 
-class Review {
-  -rating : int
-  -comment : String
-}
-
-class Report {
-  -reason : String
-  -details : String
-  -status : String
-  -resolvedAt : Date
-}
-
-class AdminAction {
-  -action : String
-  -note : String
-  -createdAt : Date
-}
-
-' ======================= Wallet and payouts =======================
-
-class Wallet {
-  -balance : double
-}
-
-class WalletTransaction {
-  -type : String
-  -amount : double
-  -balanceAfter : double
-  -description : String
-  -createdAt : Date
-}
-
-class PayoutRequest {
-  -amount : double
-  -method : String
-  -status : String
-  -accountNumber : String
-  -reviewedAt : Date
-  -note : String
+  class ListingQuestion {
+    -body : String
+    -answer : String
+    -answeredAt : Date
+    +isAnswered() : boolean
+  }
 }
 
 ' ======================= Relationships =======================
 
 ' Generalization: User extends Authenticatable, which extends the abstract Eloquent Model.
 ' Every other class also extends Model directly; those generalization lines are omitted for readability (see note).
-Model <|-- Authenticatable
-Authenticatable <|-- User
+Model <|-down- Authenticatable
+Authenticatable <|-down- User
 
 note right of Model
   Every other class in this diagram also
@@ -300,22 +320,43 @@ note right of Model
   (generalization lines omitted for readability).
 end note
 
-' Listings and discovery
-User "1" -- "0..*" Listing : sells >
-Category "1" o-- "0..*" Listing : groups >
-Listing "1" *-- "1..5" ListingImage : shows >
-Listing "1" *-- "0..*" ListingQuestion : receives >
-User "1" -- "0..*" ListingQuestion : asks >
-User "1" -- "0..*" ListingView : records >
-ListingView "0..*" -- "1" Listing : counts >
-User "1" -- "0..*" Wishlist : saves >
-Wishlist "0..*" -- "1" Listing : watches >
-User "1" -- "0..*" WantedRequest : posts >
-WantedRequest "0..*" -- "0..1" Category : targets >
+' Reviews and trust (a review rates exactly one of Order, Rental or ServiceBooking)
+User "1" -- "0..*" Review : writes >
+User "1" -- "0..*" Review : is rated in >
+Review "0..*" -- "0..1" Order : rates >
+Review "0..*" -- "0..1" Rental : rates >
+Review "0..*" -- "0..1" ServiceBooking : rates >
+note bottom of Review
+  {xor} a review rates exactly one of
+  Order, Rental or ServiceBooking
+end note
+
+' Moderation (a report targets exactly one Listing or User)
+User "1" -- "0..*" Report : files >
+Report "0..*" -- "0..1" User : reports >
+User "0..1" -- "0..*" Report : resolves >
+Report "0..*" -- "0..1" Listing : reports >
+note bottom of Report
+  {xor} a report targets exactly one of
+  Listing or User
+end note
+User "1" -- "0..*" AdminAction : performs >
+Report "0..1" -- "0..*" AdminAction : leads to >
+
+' Wallet and payouts
+User "1" -- "0..1" Wallet : owns >
+Wallet "1" -- "0..*" WalletTransaction : records >
+Wallet "1" -- "0..*" PayoutRequest : requests >
+User "0..1" -- "0..*" PayoutRequest : reviews >
+
+' Messaging
+User "1" -- "0..*" Conversation : opens as buyer >
+User "1" -- "0..*" Conversation : answers as seller >
+Conversation "1" *-- "0..*" Message : contains >
+User "1" -- "0..*" Message : sends >
+Conversation "0..*" -- "1" Listing : discusses >
 
 ' Buying
-User "1" -- "0..*" CartItem : adds >
-CartItem "0..*" -- "1" Listing : holds >
 User "0..1" -- "0..*" Coupon : creates >
 User "1" -- "0..*" Payment : makes >
 Coupon "0..1" -- "0..*" Payment : discounts >
@@ -341,40 +382,19 @@ ServiceSlot "1" -- "0..*" ServiceBooking : booked as >
 User "1" -- "0..*" ServiceBooking : books >
 Payment "0..1" -- "0..1" ServiceBooking : pays for >
 
-' Messaging
-Conversation "0..*" -- "1" Listing : discusses >
-User "1" -- "0..*" Conversation : opens as buyer >
-User "1" -- "0..*" Conversation : answers as seller >
-Conversation "1" *-- "0..*" Message : contains >
-User "1" -- "0..*" Message : sends >
-
-' Reviews and trust (a review rates exactly one of Order, Rental or ServiceBooking)
-User "1" -- "0..*" Review : writes >
-User "1" -- "0..*" Review : is rated in >
-Review "0..*" -- "0..1" Order : rates >
-Review "0..*" -- "0..1" Rental : rates >
-Review "0..*" -- "0..1" ServiceBooking : rates >
-note bottom of Review
-  {xor} a review rates exactly one of
-  Order, Rental or ServiceBooking
-end note
-
-' Moderation (a report targets exactly one Listing or User)
-User "1" -- "0..*" Report : files >
-Report "0..*" -- "0..1" Listing : reports >
-Report "0..*" -- "0..1" User : reports >
-note bottom of Report
-  {xor} a report targets exactly one of
-  Listing or User
-end note
-User "0..1" -- "0..*" Report : resolves >
-User "1" -- "0..*" AdminAction : performs >
-Report "0..1" -- "0..*" AdminAction : leads to >
-
-' Wallet and payouts
-User "1" -- "0..1" Wallet : owns >
-Wallet "1" -- "0..*" WalletTransaction : records >
-Wallet "1" -- "0..*" PayoutRequest : requests >
-User "0..1" -- "0..*" PayoutRequest : reviews >
+' Buyer activity and listings
+User "1" --- "0..*" CartItem : adds >
+CartItem "0..*" -- "1" Listing : holds >
+User "1" --- "0..*" Wishlist : saves >
+Wishlist "0..*" -- "1" Listing : watches >
+User "1" --- "0..*" ListingView : records >
+ListingView "0..*" -- "1" Listing : counts >
+User "1" --- "0..*" WantedRequest : posts >
+WantedRequest "0..*" -- "0..1" Category : targets >
+User "1" -- "0..*" Listing : sells >
+Category "1" o-- "0..*" Listing : groups >
+Listing "1" *-- "1..5" ListingImage : shows >
+Listing "1" *-- "0..*" ListingQuestion : receives >
+User "1" -- "0..*" ListingQuestion : asks >
 
 @enduml
