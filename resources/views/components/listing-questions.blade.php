@@ -1,4 +1,5 @@
-{{-- F21: public questions under a listing. Students ask, only the seller answers. Rules: ListingQuestionPolicy. --}}
+@props(['listing'])
+{{-- F21: public questions under a listing (loaded by ListingController::show). Students ask, only the seller answers. Rules: ListingQuestionPolicy. --}}
 @php
     use App\Enums\ListingStatus;
     use App\Models\ListingQuestion;
@@ -6,6 +7,7 @@
     $field = 'block w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 py-2.5 leading-relaxed text-ink placeholder:text-ink-soft/80 focus:border-ink focus:outline-none focus:ring-0 focus:shadow-[0_0_0_3px_var(--color-cobalt)] aria-[invalid=true]:border-danger aria-[invalid=true]:bg-[#fff6f6]';
     $firstName = fn ($user) => Str::of($user->name)->before(' ');
     $answering = (int) old('answering');
+    $questions = $listing->questions;
 @endphp
 
 <section id="questions" class="mx-auto max-w-6xl scroll-mt-24 px-4 pb-10 sm:px-6 md:pb-14 lg:px-8" aria-labelledby="questions-title">

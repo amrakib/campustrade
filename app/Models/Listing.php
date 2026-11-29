@@ -90,9 +90,10 @@ class Listing extends Model
         return $this->hasMany(Conversation::class);
     }
 
+    /** F21: public questions. Each loaded question gets this listing as its `listing` (no extra query). */
     public function questions(): HasMany
     {
-        return $this->hasMany(ListingQuestion::class);
+        return $this->hasMany(ListingQuestion::class)->chaperone();
     }
 
     // ---- Scopes -----------------------------------------------------------

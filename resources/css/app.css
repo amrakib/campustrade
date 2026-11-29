@@ -41,8 +41,8 @@
     --color-plate: #ffffff;        /* white enamel plates */
     --color-field: #24272c;        /* graphite field: hero and auth panels */
     --color-field-ink: #ecebe6;    /* text on the graphite field */
-    --color-rani: #b9475f;         /* muted rose: primary action, ornament ground */
-    --color-rani-deep: #963a4e;
+    --color-rani: #bb3f5a;         /* rose, between muted and bold: primary action, ornament ground */
+    --color-rani-deep: #9b344a;
     --color-marigold: #f7c531;     /* chrome yellow: search action, highlights */
     --color-cobalt: #3b5a8f;       /* muted slate blue: links and focus */
     --color-chrome: #d5dae0;       /* hood band metal */
@@ -65,7 +65,7 @@
     --color-base-200: #f6f5f1;
     --color-base-300: #e6e4dd;
     --color-base-content: #16120f;
-    --color-primary: #b9475f;
+    --color-primary: #bb3f5a;
     --color-primary-content: #ffffff;
     --color-secondary: #24272c;
     --color-secondary-content: #ffffff;
@@ -109,6 +109,13 @@
     ::selection {
         background: var(--color-marigold);
         color: var(--color-ink);
+    }
+
+    /* Tailwind 4 resets buttons to the arrow cursor; every working button should show the hand. */
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    summary {
+        cursor: pointer;
     }
 
     input, textarea, select {
@@ -181,7 +188,7 @@
     .painted-frame-lg {
         @media (width >= 64rem) {
             border: 32px solid var(--color-rani);
-            border-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2772%27 height=%2772%27 viewBox=%270 0 72 72%27%3E%3Crect width=%2772%27 height=%2772%27 fill=%27%23b9475f%27/%3E%3Crect x=%271%27 y=%271%27 width=%2770%27 height=%2770%27 fill=%27none%27 stroke=%27%2316120f%27 stroke-width=%272%27/%3E%3Crect x=%2723%27 y=%2723%27 width=%2726%27 height=%2726%27 fill=%27none%27 stroke=%27%2316120f%27 stroke-width=%272%27/%3E%3Cg transform=%27translate(12 12)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cg transform=%27translate(60 12)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cg transform=%27translate(12 60)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cg transform=%27translate(60 60)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cpath d=%27M27 12c4-6 14-6 18 0-4 6-14 6-18 0z%27 fill=%27%2324272c%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2722%27 cy=%2712%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2750%27 cy=%2712%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Cpath d=%27M27 60c4-6 14-6 18 0-4 6-14 6-18 0z%27 fill=%27%2324272c%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2722%27 cy=%2760%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2750%27 cy=%2760%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Cpath d=%27M12 27c6 4 6 14 0 18-6-4-6-14 0-18z%27 fill=%27%2324272c%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2712%27 cy=%2722%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2712%27 cy=%2750%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Cpath d=%27M60 27c6 4 6 14 0 18-6-4-6-14 0-18z%27 fill=%27%2324272c%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2760%27 cy=%2722%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2760%27 cy=%2750%27 r=%271.4%27 fill=%27%23fff%27/%3E%3C/svg%3E") 24 round;
+            border-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2772%27 height=%2772%27 viewBox=%270 0 72 72%27%3E%3Crect width=%2772%27 height=%2772%27 fill=%27%23bb3f5a%27/%3E%3Crect x=%271%27 y=%271%27 width=%2770%27 height=%2770%27 fill=%27none%27 stroke=%27%2316120f%27 stroke-width=%272%27/%3E%3Crect x=%2723%27 y=%2723%27 width=%2726%27 height=%2726%27 fill=%27none%27 stroke=%27%2316120f%27 stroke-width=%272%27/%3E%3Cg transform=%27translate(12 12)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cg transform=%27translate(60 12)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cg transform=%27translate(12 60)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cg transform=%27translate(60 60)%27 fill=%27%23f7c531%27 stroke=%27%2316120f%27 stroke-width=%271.2%27%3E%3Cellipse rx=%273%27 ry=%278%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(60)%27/%3E%3Cellipse rx=%273%27 ry=%278%27 transform=%27rotate(120)%27/%3E%3Ccircle r=%272.8%27 fill=%27%23fff%27/%3E%3C/g%3E%3Cpath d=%27M27 12c4-6 14-6 18 0-4 6-14 6-18 0z%27 fill=%27%2324272c%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2722%27 cy=%2712%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2750%27 cy=%2712%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Cpath d=%27M27 60c4-6 14-6 18 0-4 6-14 6-18 0z%27 fill=%27%2324272c%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2722%27 cy=%2760%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2750%27 cy=%2760%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Cpath d=%27M12 27c6 4 6 14 0 18-6-4-6-14 0-18z%27 fill=%27%2324272c%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2712%27 cy=%2722%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2712%27 cy=%2750%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Cpath d=%27M60 27c6 4 6 14 0 18-6-4-6-14 0-18z%27 fill=%27%2324272c%27 stroke=%27%2316120f%27 stroke-width=%271.2%27/%3E%3Ccircle cx=%2760%27 cy=%2722%27 r=%271.4%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2760%27 cy=%2750%27 r=%271.4%27 fill=%27%23fff%27/%3E%3C/svg%3E") 24 round;
         }
     }
 
@@ -253,6 +260,13 @@
     .btn-marigold { background: var(--color-marigold); color: var(--color-ink); }
     .btn-rani { background: var(--color-rani); color: #ffffff; }
     .btn-rani:hover { background: var(--color-rani-deep); }
+
+    /* Join free: switches straight to marigold with ink text on hover (no fade in). */
+    .btn-paint.btn-fill-marigold:is(:hover, :focus-visible) {
+        background: var(--color-marigold);
+        color: var(--color-ink);
+        transition: none;
+    }
     .btn-plate { background: var(--color-plate); color: var(--color-ink); }
     .btn-ghost-field { background: transparent; color: var(--color-field-ink); border-color: var(--color-field-ink); }
 
@@ -387,6 +401,11 @@
     /* Page-to-page continuity (cross-document View Transitions; ignored where unsupported). */
     @view-transition { navigation: auto; }
 
+    /* Hold every animation on its first frame until the page is on screen (partials/motion-ready sets .ready). */
+    .js:not(.ready) *,
+    .js:not(.ready) *::before,
+    .js:not(.ready) *::after { animation-play-state: paused !important; }
+
     ::view-transition-old(root) { animation: 160ms ease-in both fade-out; }
     ::view-transition-new(root) { animation: 260ms var(--ease-out-expo) both fade-in; }
     ::view-transition-group(auth-plate),
@@ -499,7 +518,7 @@
     .js .doodle :is(path, circle, rect, ellipse) {
         stroke-dasharray: 1;
         stroke-dashoffset: 1;
-        animation: doodle-draw 1800ms var(--ease-out-expo) var(--d, 0ms) forwards;
+        animation: doodle-draw 1300ms cubic-bezier(0.33, 1, 0.68, 1) var(--d, 0ms) forwards; /* staggered 0-430ms; the first ones start before the panels */
     }
 }
 
@@ -514,30 +533,14 @@
 
 /* ---- Scroll-linked motion (only where the browser supports it) ------------- */
 
-@keyframes progress-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes band-roll { from { background-position: 0 center; } to { background-position: 480px center; } }
 @keyframes sign-scrub {
     from { clip-path: inset(-12% 100% -12% -3%); }
     to { clip-path: inset(-12% -4% -12% -3%); }
 }
 
-.scroll-tape { display: none; }
-
 @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-        /* Hazard-tape progress under the hood band: how far down the board you are. */
-        .scroll-tape {
-            display: block;
-            position: fixed;
-            inset: 4rem 0 auto 0;
-            height: 6px;
-            z-index: 39;
-            transform-origin: 0 50%;
-            border-bottom: 1px solid var(--color-ink);
-            animation: progress-fill linear both;
-            animation-timeline: scroll(root);
-        }
-
         /* Ornament bands roll sideways as the page scrolls past them. */
         .ornament-band.roll {
             animation: band-roll linear both;
@@ -740,6 +743,55 @@
     .price-range input[type="range"]:focus-visible::-moz-range-thumb {
         box-shadow: 0 0 0 3px var(--color-cobalt);
     }
+}
+
+/* F2 filter bar. Opening: the whole box pops in (fade, settle, a hair of scale) at its full height.
+   Closing: it fades while its height, padding and border shrink to nothing, so the listings glide up.
+   interpolate-size lets height animate to and from auto; where unsupported, closing only fades.
+   Unlayered on purpose: it must outrank the bar's own utility classes (flex, p-1.5) when closed. */
+.board-filters {
+    interpolate-size: allow-keywords;
+    transition: opacity 200ms var(--ease-out-expo), translate 200ms var(--ease-out-expo), scale 200ms var(--ease-out-expo);
+}
+
+@starting-style {
+    .board-filters:not(.is-instant) { opacity: 0; translate: 0 -6px; scale: 0.98; }
+}
+
+.board-filters.is-closed {
+    display: none;
+    height: 0;
+    overflow: hidden;
+    opacity: 0;
+    padding-block: 0;
+    margin-top: 0;
+    border-block-width: 0;
+    transition:
+        height 280ms cubic-bezier(0.4, 0, 0.2, 1),
+        padding 280ms cubic-bezier(0.4, 0, 0.2, 1),
+        margin 280ms cubic-bezier(0.4, 0, 0.2, 1),
+        border-width 280ms cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 200ms ease-out,
+        display 280ms allow-discrete;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .board-filters,
+    .board-filters.is-closed { transition: none; }
+}
+
+@layer components {
+    /* Filters icon: the two knobs slide apart along their lines on hover, like moving a real slider. */
+    .slider-knob {
+        fill: var(--color-plate);
+        transition: translate 320ms var(--ease-out-expo);
+    }
+
+    .group:hover .slider-knob.is-a,
+    .group:focus-visible .slider-knob.is-a { translate: -6px 0; }
+
+    .group:hover .slider-knob.is-b,
+    .group:focus-visible .slider-knob.is-b { translate: 6px 0; }
 }
 
 @layer components {

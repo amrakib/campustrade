@@ -1038,3 +1038,112 @@ Checked at 440×956 as a student and as a guest.
 - The logo sits 7px lower on phones (`.hood-tab` `padding-top: 28px` below 40rem). With the shorter navbar, the graduation cap's tip was going off the top of the screen; now there's less space under the logo and the whole cap shows.
 - The phone menu now unrolls more slowly: a 350ms `clip-path` wipe (500ms felt too slow) from the top, on a gentle ease-out (`cubic-bezier(0.33, 1, 0.68, 1)`). It rolls back up over 300ms when closed; before, it simply vanished. Both directions use Alpine `x-transition`. I deleted the old `.anim-drop` keyframe animation: its `both` fill held the last frame and overrode the closing transition.
 - Board and My listings cards on phones went back to 16px of space on each side, the same as the hero's sample card, which is what I wanted them to match. The 20px gap between cards stays.
+
+## 26. Login and register pages enter as one
+
+**What and why:** on the login and register pages, things arrived at different times:
+- The background doodles each had their own delay (0 to 1,080ms) on a 1.8s draw, so the last ones finished nearly 3s in.
+- The dark "One account. Every trade." panel had no entrance and popped in instantly.
+- The login card rose 120ms later.
+
+Now one entrance: both panels rise together from the start (`m-rise`, 560ms), and every doodle draws at the same moment over 1.2s. The panel's stickers (tape, code, stamp) keep their short sequence inside that window. I deleted the per-doodle delay column from `campus-doodles.blade.php`, since nothing uses it any more.
+
+Measured at 1920×918: at 200ms both panels are up and the doodles are drawn; by 500ms the stickers have landed and the page is still.
+
+**Files:** `resources/views/components/campus-doodles.blade.php`, `resources/views/layouts/guest.blade.php`, `resources/css/app.css`.
+
+**Follow-up (entrance skipping on load):** the entrance animations started as soon as the styles applied, but the browser was often still busy loading (fonts, scripts, the page-to-page crossfade from `@view-transition`). By the time it painted, the animations were half over, so they seemed to "skip". Now:
+- Every animation is held on its first frame until the page is really on screen: `.js:not(.ready) :is(*, *::before, *::after) { animation-play-state: paused !important }`. All the entrances already start from their hidden pose, so nothing flashes.
+- `partials/motion-ready.blade.php` (included in the head of both layouts, and replacing the old one-line `.js` script) adds `.ready` once the (preloaded) fonts are in and, when arriving through a view transition, that transition has started (the `pagereveal` event). It then waits two painted frames. It doesn't wait for the full page load: over Wi-Fi that could hold the page back for over a second.
+- A 600ms safety timer means the page never waits long.
+
+Measured: clicking through from the landing page, the login card fades in smoothly from 0. On a direct load, it now starts invisible and plays from the beginning.
+
+## 27. Two MVC tidy-ups, and a quicker login entrance
+
+**MVC fix 1: the Q&A section no longer queries the database itself.** `<x-listing-questions>` had a component class that loaded the questions; that's a view fetching data. Now:
+- `ListingController::show` loads them along with the listing (`questions` with each `asker`, newest first). This is Arnab's controller, so I'm telling him about the change.
+- `Listing::questions()` uses `->chaperone()`, so each loaded question gets this listing as its `listing` with no extra query; the policy checks need it.
+- The component is a plain Blade view (`@props(['listing'])`), and I deleted `app/View/Components/ListingQuestions.php`.
+- Test: the listing page's view data has the questions, their askers and their listing already loaded.
+
+**MVC fix 2: the board's filter data comes from the Form Request.** `LandingSearchRequest` now provides:
+- `activeFilterCount()`: the phone's Filters badge, with a price range counting once;
+- `conditionOptions()` and `sortOptions()`: ready-made `[value, label]` lists for the pickers.
+
+`LandingController` passes these to the view, and the Blade no longer counts or reshapes anything. Tests cover the count (none, a price range, three filters) and both option lists.
+
+**Login entrance:**
+- It now starts at the page's first painted frame. It no longer waits for the fonts, which are preloaded anyway.
+- Clicking "Log in": the card is half visible about 0.3s after the click (it was 0.5s) and fully in by about 0.5s.
+- The doodles draw over 2s on a gentler ease-out (`cubic-bezier(0.33, 1, 0.68, 1)`), so you can watch the lines draw instead of seeing them snap in.
+
+**Phones:** the dark "One account. Every trade." panel stays hidden on phones, on purpose. On a small screen the person came to log in, and the panel would push the form below the fold.
+
+**Follow-up (filters closed on every screen):** the filter bar now starts closed on desktop too and unrolls from the "Filters" button, as on phones.
+- The button sits at the right end of the category chip row (one flex row: the chips scroll in their own `nav`, and the button is `shrink-0`), which saves a whole row on every screen size.
+- The badge still counts the active filters.
+
+**Follow-up (login order):** the panels rose in 0.56s while the doodles took 2s, so the boxes seemed to arrive first and everything else after. The doodles now draw over 1s on the same gentle curve, visibly drawn but finishing as the panels settle. At 0.35s the panels are up, the doodles are mid-draw and the stickers are landing, all together.
+- The Filters button no longer darkens on hover (I removed `step-btn`), and the bar opens faster (200ms; measured fully open by about 80ms).
+- "Join free" in the navbar and the phone menu: the text turns marigold on hover and focus, now that the button no longer lifts.
+
+**Follow-up (the hold never worked, now fixed):** the rule meant to pause every animation until `.ready` was `.js:not(.ready) :is(*, *::before, *::after)`. Pseudo-elements aren't allowed inside `:is()`, so the browser silently dropped the whole rule, and every entrance had been starting at load. It's now three plain selectors (`*`, `*::before`, `*::after`), and I checked in the built CSS and on the page that everything holds at its first frame until `.ready`.
+
+**Login entrance order (as I asked: doodles first, text with its box):**
+- The doodles start drawing at once and take 700ms.
+- Both panels rise 100ms later (`--d: 100ms`, 560ms), so all of it finishes together, around 0.7s.
+- "One account. Every trade." no longer has its separate paint-wipe (`m-paint`). It comes in with the panel.
+- The three stickers start with the panel (`animation-delay: 100ms` on that list) instead of one after another.
+
+Lesson: when CSS "does nothing", check the built CSS for the rule. An invalid selector removes the whole rule without any error.
+
+## 28. A richer rose, Join free on hover, doodle timing, and a cleanup
+
+**The rose:** the brand colour (`--color-rani`) went from `#b9475f` to `#bb3f5a`, with hover `#963a4e` → `#9b344a`.
+- The original read a little washed out. A deep crimson (`#b3243f`) read as plain red, and a deep rani pink (`#ae3260`) looked wrong too, so it settled between: the same 347° hue at 50% saturation instead of 45%.
+- The taste skill doesn't pick a colour for a brand that already has one. Its rule is to keep the client's colour and only darken it if white text on it would fall below 4.5:1 or the colour below 3:1 on the backgrounds; it accepted `#bb3f5a` as it is.
+- Lesson: the rose was muted on purpose, to sit calmly beside the bright marigold. Bolder versions fought it.
+- I changed it wherever it was written out, not just the token:
+  - the logo (`wordmark.blade.php`) and the navbar curve SVGs in both layouts;
+  - the URL-encoded painted-frame border image in `app.css`;
+  - the demo picture colours in `DemoSeeder`;
+  - `DESIGN.md` and `docs/DESIGN.md`.
+- I recoloured the already-generated demo pictures in `storage` in place.
+
+**Join free (navbar):**
+- On hover it switches straight to marigold with ink text: `.btn-paint.btn-fill-marigold:is(:hover, :focus-visible)`, with `transition: none`. Yellow text alone looked wrong, and an animated fill from the centre felt slower than the snap.
+- It's 40px tall, matching "Log in", instead of the painted buttons' 44px; 36px was too short. The phone-menu copy stays full size for tapping.
+
+**Login doodles:** with every doodle starting on the same frame and finishing in 0.7s, the first, heaviest frame swallowed the start, so they seemed to pop in. The per-doodle delays are back, at 40% of the original (0 to about 430ms), and each draws over 1.3s on a gentle ease-out. The first ones start before the panels.
+
+**Cleanup (checked with a script for unused CSS classes, keyframes and icons):**
+- I removed the old `.scroll-tape` progress bar and its `progress-fill` keyframes. The yellow tape along the navbar edge (`.hood-progress`) replaced it long ago.
+- I removed four icons nothing draws: `menu` (replaced by the animated three-bar button), plus `clock`, `key` and `calendar`. They're easy to add back for F10 or F11.
+- The Join free hover rule went from 15 lines to 5. The old version was built for the animated fill: a transition that `.btn-paint` overrode, so it never ran, and a duplicated `background-image`.
+
+## 29. Sign-up fits the screen, hand cursor on every button, sliding Filters icon
+
+**Sign-up without scrolling:** the card was 818px tall and started 112px down, so on a 1920×918 window its bottom was below the screen. Now:
+- The password and confirm fields sit side by side on wider screens (they stack on phones).
+- The form gap went from 20px to 16px.
+- The auth page heading is 42px instead of 48px, so "Join CampusTrade" fits on one line (the login heading follows).
+- There's less space above the card on large screens (`lg:py-6`).
+- The card is now 663px tall: no scroll at 1920×918 or 1440×800. Very short laptop screens (around 657px tall) still scroll a little.
+
+**Hand cursor:** Tailwind 4 resets buttons to the default arrow cursor, so any button without its own cursor rule (Filters, "Show" password, dropdown pickers) looked unclickable. One base rule now gives `button:not(:disabled)`, `[role="button"]` and `summary` the pointer.
+
+**Filters icon:** the sliders icon now has full-length lines with filled knobs on top. On hover or focus of the button (`group`), the knobs slide 6px in opposite directions, like moving a real slider (`.slider-knob`, 320ms ease-out).
+
+**Follow-up (filter bar pops instead of unrolling):** the unroll grew the bar from zero height, so halfway through you saw its top half with no bottom edge. It looked broken or invisible. Now the bar is shown with Alpine `x-show` plus `x-transition`: the whole box fades in, settles 6px and scales from 0.98 over 200ms, and fades back up over 150ms when closed. This was simpler too: the grid-rows wrapper, `settled` and `ready` are gone, because `x-show` never animates on first render and so doesn't replay when the board reloads. Nothing clips the dropdowns any more.
+
+**Follow-up (smooth close):** with `x-show`, closing faded the bar in 150ms and then removed it, so the listings snapped up in one jump. The bar is now plain CSS (`.board-filters`, toggled by an `is-closed` class from the Alpine store):
+- **Opening:** still the pop, via `@starting-style` (opacity, a 6px settle and a hair of scale), with the bar at full height straight away.
+- **Closing:** it fades while its height, padding and border shrink to nothing over 280ms, so the listings glide up. `interpolate-size: allow-keywords` lets height animate from `auto`, and `transition-behavior: allow-discrete` keeps it displayed until the end. Browsers without `interpolate-size` just fade.
+- **Reloads:** if the bar is already open when the board reloads, it gets `is-instant`, which skips the pop.
+
+Problem: at first it stalled at 12px. My closed-state rules sat in `@layer components`, and the bar's utility classes (`p-1.5`, `flex`) beat any component rule, so its padding and display won. The rules are now unlayered, which outranks utilities. Measured: closing goes 52 → 0px (184 → 0 on phones) over about 0.3s while the first listing glides up.
+- Phone cart badge: with the shorter phone navbar, the cart icon sits about 4px from the top of the screen, so the badge (8px above the icon) was cut off. The phone copy now sits 4px up and 6px right (`-top-1 -right-1.5`); desktop is unchanged. Measured: badge top at 0.5px.
+- Phones: the Filters button sits on its own line below the category chips (the chips get the full width to scroll); tablets and desktop keep it at the end of the chip row.
+- Cart badge: it used to sit 8px above the icon, which ran off the top of the screen. On phones it now sits on the icon's top edge (`top-0 -right-2`, top 4.5px). On desktop it keeps its original place, only 2px lower (`-top-1.5 -right-2`).
+- The filter bar now has a gap below the Filters button: 12px on phones, plus 4px on larger screens where the chip row's padding adds the rest. The gap shrinks with the bar when it closes (`margin` is in the close transition), so the listings return to exactly where they were.

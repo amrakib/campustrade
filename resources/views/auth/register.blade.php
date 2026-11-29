@@ -2,7 +2,7 @@
     <x-slot:heading>Join CampusTrade</x-slot:heading>
     <x-slot:intro>Use your university email. It takes a minute, and browsing stays free without an account.</x-slot:intro>
 
-    <form method="POST" action="{{ route('register') }}" class="flex flex-col gap-5"
+    <form method="POST" action="{{ route('register') }}" class="flex flex-col gap-4"
           x-data="{ busy: false }" @submit="busy = true">
         @csrf
 
@@ -22,17 +22,20 @@
             <x-input-error :messages="$errors->get('email')" />
         </div>
 
-        <div>
-            <x-input-label for="password" value="Password" />
-            <x-password-input id="password" name="password" autocomplete="new-password" :invalid="$errors->has('password')" />
-            <p class="mt-1.5 text-sm text-ink-soft">At least 8 characters.</p>
-            <x-input-error :messages="$errors->get('password')" />
-        </div>
+        {{-- The two passwords side by side on wider screens, so the whole form fits without scrolling. --}}
+        <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+                <x-input-label for="password" value="Password" />
+                <x-password-input id="password" name="password" autocomplete="new-password" :invalid="$errors->has('password')" />
+                <p class="mt-1.5 text-sm text-ink-soft">At least 8 characters.</p>
+                <x-input-error :messages="$errors->get('password')" />
+            </div>
 
-        <div>
-            <x-input-label for="password_confirmation" value="Confirm password" />
-            <x-password-input id="password_confirmation" name="password_confirmation" autocomplete="new-password" :invalid="$errors->has('password_confirmation')" />
-            <x-input-error :messages="$errors->get('password_confirmation')" />
+            <div>
+                <x-input-label for="password_confirmation" value="Confirm password" />
+                <x-password-input id="password_confirmation" name="password_confirmation" autocomplete="new-password" :invalid="$errors->has('password_confirmation')" />
+                <x-input-error :messages="$errors->get('password_confirmation')" />
+            </div>
         </div>
 
         <x-primary-button class="h-12 w-full text-base" ::disabled="busy" ::aria-busy="busy.toString()">

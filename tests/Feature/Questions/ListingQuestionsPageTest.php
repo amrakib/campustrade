@@ -81,3 +81,12 @@ it('ties each answer box and delete button to its question for screen readers', 
         ->assertSee('id="question-'.$question->id.'-text"', false)
         ->assertSee('aria-describedby="question-'.$question->id.'-text"', false);
 });
+
+it('loads the questions in the listing controller, not the view', function () {
+    $question = ListingQuestion::factory()->create();
+
+    $this->get(route('listings.show', $question->listing))->assertOk()
+        ->assertViewHas('listing', fn ($listing) => $listing->relationLoaded('questions')
+            && $listing->questions->first()->relationLoaded('asker')
+            && $listing->questions->first()->relationLoaded('listing'));
+});

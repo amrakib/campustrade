@@ -74,7 +74,7 @@ class ListingController extends Controller
     {
         abort_unless(Gate::allows('view', $listing), 404);
 
-        $listing->load(['images', 'category', 'seller']);
+        $listing->load(['images', 'category', 'seller', 'questions' => fn ($query) => $query->with('asker')->latest()]); // F21: the Q&A section
         $user = $request->user();
 
         return view('listings.show', [

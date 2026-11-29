@@ -142,7 +142,7 @@ Alpine.data('paintSelect', (options, initial) => ({
     },
 }));
 
-// F2 on phones: whether the filter bar is open. A store, so it stays open while the board reloads in place.
+// F2: whether the board's filter bar is open (closed at first). A store, so it stays open while the board reloads in place.
 Alpine.store('boardFilters', { open: false });
 
 /*

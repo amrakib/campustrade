@@ -115,6 +115,32 @@ class LandingSearchRequest extends FormRequest
         return $this->validated('sort') ?? array_key_first(self::SORTS);
     }
 
+    /** How many filters are on (a price range counts once), for the phone's Filters badge. */
+    public function activeFilterCount(): int
+    {
+        return (int) ($this->minPrice() !== null || $this->maxPrice() !== null)
+            + (int) ($this->condition() !== null)
+            + (int) ($this->sort() !== array_key_first(self::SORTS));
+    }
+
+    /** @return list<array{value: string, label: string}> the condition picker's options, "Any" first */
+    public static function conditionOptions(): array
+    {
+        return self::pickerOptions(['' => 'Any'] + ListingCondition::options());
+    }
+
+    /** @return list<array{value: string, label: string}> the sort picker's options, the default first */
+    public static function sortOptions(): array
+    {
+        return self::pickerOptions(self::SORTS);
+    }
+
+    /** @param  array<string, string>  $labels  value => label */
+    private static function pickerOptions(array $labels): array
+    {
+        return array_map(fn ($value, $label) => ['value' => (string) $value, 'label' => $label], array_keys($labels), $labels);
+    }
+
     /** The campus to narrow to. Guests and admins have no campus, so they always see every campus. */
     public function campus(): ?string
     {

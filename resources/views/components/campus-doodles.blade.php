@@ -1,7 +1,7 @@
 {{--
     Decorative line-art of campus life behind the auth pages: towers, columns,
     books, a bicycle, a microscope, tea, a handshake and a market stall.
-    Drawn in one stroke style; each draws itself in once (see .doodle in app.css).
+    Drawn in one stroke style; they draw themselves in once, a few at a time (see .doodle in app.css).
 --}}
 @php
     $art = [
@@ -18,26 +18,26 @@
     // [object, left %, top %, size px, colour, rotation, delay ms, show on small screens]
     $placements = [
         ['tower', 2, 8, 203, 'text-marigold/80', 0, 0, false],
-        ['book', 18, 6, 105, 'text-marigold/80', -12, 120, true],
-        ['bicycle', 39, 6, 130, 'text-field/45', 0, 240, true],
-        ['microscope', 56, 4, 103, 'text-field/50', 0, 180, false],
-        ['cup', 70, 6, 95, 'text-rani/45', 0, 300, true],
-        ['columns', 86, 8, 203, 'text-rani/40', 0, 60, false],
-        ['book', 1, 46, 97, 'text-rani/45', 14, 360, false],
-        ['cup', 4, 62, 89, 'text-rani/40', 0, 420, false],
-        ['handshake', 89, 40, 113, 'text-rani/40', -8, 480, false],
-        ['handshake', 88, 62, 100, 'text-rani/35', 6, 540, false],
-        ['tower', 1, 80, 189, 'text-marigold/75', 0, 300, false],
-        ['bicycle', 22, 88, 122, 'text-field/45', 0, 600, true],
-        ['microscope', 37, 86, 95, 'text-field/50', 0, 660, false],
-        ['stall', 50, 84, 111, 'text-marigold/80', 0, 720, true],
-        ['stall', 61, 86, 108, 'text-rani/40', 0, 780, false],
-        ['bicycle', 46, 1, 118, 'text-rani/35', 0, 840, false],
-        ['book', 30, 90, 90, 'text-field/40', 10, 900, false],
-        ['cup', 74, 90, 84, 'text-marigold/80', 0, 960, false],
-        ['microscope', 12, 30, 92, 'text-field/45', 0, 1020, false],
-        ['stall', 76, 24, 96, 'text-marigold/75', 0, 1080, false],
-        ['columns', 84, 80, 216, 'text-field/45', 0, 240, false],
+        ['book', 18, 6, 105, 'text-marigold/80', -12, 48, true],
+        ['bicycle', 39, 6, 130, 'text-field/45', 0, 96, true],
+        ['microscope', 56, 4, 103, 'text-field/50', 0, 72, false],
+        ['cup', 70, 6, 95, 'text-rani/45', 0, 120, true],
+        ['columns', 86, 8, 203, 'text-rani/40', 0, 24, false],
+        ['book', 1, 46, 97, 'text-rani/45', 14, 144, false],
+        ['cup', 4, 62, 89, 'text-rani/40', 0, 168, false],
+        ['handshake', 89, 40, 113, 'text-rani/40', -8, 192, false],
+        ['handshake', 88, 62, 100, 'text-rani/35', 6, 216, false],
+        ['tower', 1, 80, 189, 'text-marigold/75', 0, 120, false],
+        ['bicycle', 22, 88, 122, 'text-field/45', 0, 240, true],
+        ['microscope', 37, 86, 95, 'text-field/50', 0, 264, false],
+        ['stall', 50, 84, 111, 'text-marigold/80', 0, 288, true],
+        ['stall', 61, 86, 108, 'text-rani/40', 0, 312, false],
+        ['bicycle', 46, 1, 118, 'text-rani/35', 0, 336, false],
+        ['book', 30, 90, 90, 'text-field/40', 10, 360, false],
+        ['cup', 74, 90, 84, 'text-marigold/80', 0, 384, false],
+        ['microscope', 12, 30, 92, 'text-field/45', 0, 408, false],
+        ['stall', 76, 24, 96, 'text-marigold/75', 0, 432, false],
+        ['columns', 84, 80, 216, 'text-field/45', 0, 96, false],
     ];
 @endphp
 

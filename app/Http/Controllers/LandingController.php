@@ -44,8 +44,9 @@ class LandingController extends Controller
             'perPageOptions' => LandingSearchRequest::PER_PAGE_OPTIONS,
             // F2: the active search and filters, kept on every board link and in the filter form.
             'query' => $request->boardQuery(),
-            'sorts' => LandingSearchRequest::SORTS,
-            'conditions' => ListingCondition::options(),
+            'conditionOptions' => LandingSearchRequest::conditionOptions(),
+            'sortOptions' => LandingSearchRequest::sortOptions(),
+            'activeFilters' => $request->activeFilterCount(),
             'priceCeiling' => Listing::priceCeiling(),
             'canFilterCampus' => $request->user()?->campus !== null,
             // F6: which board items are already in the signed-in student's cart.

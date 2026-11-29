@@ -46,7 +46,9 @@
             </div>
         </div>
 
-        <nav class="-mx-4 mt-4 overflow-x-auto px-4 pb-4 pt-3 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:-mx-2 sm:px-2" aria-label="Categories">
+        {{-- Phones: Filters sits below the chips. Larger screens: at the end of the chip row. --}}
+        <div class="mt-4 flex flex-col items-start sm:flex-row sm:items-center sm:gap-3">
+        <nav class="-mx-4 min-w-0 self-stretch overflow-x-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-ml-2 sm:mr-0 sm:flex-1 sm:self-auto sm:pl-2 sm:pr-1" aria-label="Categories">
             <ul class="flex gap-2">
                 <li><a href="{{ $link(['category' => null]) }}" class="chip" data-fresh-link aria-current="{{ $activeCategory ? 'false' : 'true' }}">All</a></li>
                 @foreach ($categories as $category)
@@ -57,6 +59,17 @@
                 @endforeach
             </ul>
         </nav>
+            {{-- The filter bar folds behind this button (closed at first). --}}
+            <button type="button" x-data @if ($errors->hasAny(['min_price', 'max_price', 'condition', 'sort'])) x-init="$store.boardFilters.open = true" @endif @click="$store.boardFilters.open = ! $store.boardFilters.open" :aria-expanded="$store.boardFilters.open.toString()" aria-controls="board-filters"
+                    class="group relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border-2 border-ink bg-plate px-3 text-[0.8125rem] font-bold sm:h-9 sm:px-3.5 sm:text-sm">
+                <x-icon name="sliders" class="size-4" />
+                Filters
+                @if ($activeFilters)
+                    <span class="numerals grid min-w-5 place-items-center rounded-full bg-ink px-1.5 text-xs text-marigold">{{ $activeFilters }}<span class="sr-only"> on</span></span>
+                @endif
+                <svg class="size-4 transition-transform duration-300 ease-[var(--ease-out-expo)]" :class="$store.boardFilters.open && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+        </div>
 
         {{-- F2: price range, condition, sort and campus, styled like the hero search: tin controls on one plate.
              Condition and sort apply at once; the price applies with the arrow or Enter. --}}
@@ -64,30 +77,13 @@
             $priceBox = 'flex h-9 items-center gap-1 rounded-xl bg-tin pl-2.5 pr-1 text-sm font-medium text-ink-soft focus-within:ring-2 focus-within:ring-cobalt';
             $priceInput = 'h-full w-16 border-0 bg-transparent p-0 text-sm font-semibold text-ink [font-variant-numeric:lining-nums_proportional-nums] placeholder:text-ink-soft focus:outline-none focus:ring-0';
         @endphp
-        @php
-            // How many filters are on (price counts once), shown on the phone's Filters button.
-            $activeFilters = (int) (isset($query['min_price']) || isset($query['max_price'])) + (int) isset($query['condition']) + (int) isset($query['sort']);
-        @endphp
-        {{-- Phones: the bar folds behind this button so the listings start higher. Larger screens always show it. --}}
-        <button type="button" x-data @if ($errors->hasAny(['min_price', 'max_price', 'condition', 'sort'])) x-init="$store.boardFilters.open = true" @endif @click="$store.boardFilters.open = ! $store.boardFilters.open" :aria-expanded="$store.boardFilters.open.toString()" aria-controls="board-filters"
-                class="step-btn relative mb-2 inline-flex h-8 items-center gap-1.5 rounded-full border-2 border-ink bg-plate px-3 text-[0.8125rem] font-bold sm:hidden">
-            <x-icon name="sliders" class="size-4" />
-            Filters
-            @if ($activeFilters)
-                <span class="numerals grid min-w-5 place-items-center rounded-full bg-ink px-1.5 text-xs text-marigold">{{ $activeFilters }}<span class="sr-only"> on</span></span>
-            @endif
-            <svg class="size-4 transition-transform duration-300 ease-[var(--ease-out-expo)]" :class="$store.boardFilters.open && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-        </button>
-        {{-- Phones: the bar unrolls from the top (its row grows from 0fr to 1fr). It clips only while moving, so the
-             dropdowns can open past it, and it doesn't animate when the board reloads. Larger screens: always open. --}}
-        <div x-data="{ settled: false, ready: false }"
-             x-init="settled = $store.boardFilters.open; $watch('$store.boardFilters.open', open => { if (! open) settled = false }); requestAnimationFrame(() => ready = true)"
-             @transitionend.self="settled = $store.boardFilters.open"
-             :class="{ 'grid-rows-[1fr]': $store.boardFilters.open, 'grid-rows-[0fr]': ! $store.boardFilters.open, 'transition-[grid-template-rows] duration-300 ease-[var(--ease-out-expo)] motion-reduce:transition-none': ready }"
-             class="grid grid-rows-[0fr] sm:!grid-rows-[1fr]">
-        <div class="min-h-0 overflow-hidden sm:!overflow-visible" :class="{ 'overflow-hidden': ! settled }">
-        <form id="board-filters" method="GET" action="{{ route('home') }}#fresh" data-fresh-form aria-label="Filter and sort"
-              class="plate flex flex-wrap items-center gap-x-4 gap-y-2 !rounded-[1.25rem] p-1.5 text-sm">
+        {{-- Opening pops the whole bar in; closing fades it while its space closes smoothly (.board-filters in app.css).
+             If the bar is already open when the board reloads in place, it appears without replaying the pop. --}}
+        <form id="board-filters" x-data
+              x-init="if ($store.boardFilters.open) $el.classList.add('is-instant'); $watch('$store.boardFilters.open', () => $el.classList.remove('is-instant'))"
+              :class="{ 'is-closed': ! $store.boardFilters.open }"
+              method="GET" action="{{ route('home') }}#fresh" data-fresh-form aria-label="Filter and sort"
+              class="board-filters is-closed mt-3 sm:mt-1 plate flex flex-wrap items-center gap-x-4 gap-y-2 !rounded-[1.25rem] p-1.5 text-sm">
             @foreach (Arr::only($query, ['q', 'category', 'campus', 'per_page']) as $name => $value)
                 <input type="hidden" name="{{ $name }}" value="{{ $value }}">
             @endforeach
@@ -117,15 +113,11 @@
                 </div>
             </div>
 
-            <x-paint-select name="condition" id="condition" label="Condition" prefix="Condition" compact :value="$query['condition'] ?? ''" class="w-full sm:w-44"
-                            :options="collect(['' => 'Any'] + $conditions)->map(fn ($label, $value) => ['value' => (string) $value, 'label' => $label])->values()->all()" />
+            <x-paint-select name="condition" id="condition" label="Condition" prefix="Condition" compact :value="$query['condition'] ?? ''" class="w-full sm:w-44" :options="$conditionOptions" />
 
-            <x-paint-select name="sort" id="sort" label="Sort" prefix="Sort" compact :value="$query['sort'] ?? array_key_first($sorts)" class="w-full sm:ml-auto sm:w-56"
-                            :options="collect($sorts)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values()->all()" />
+            <x-paint-select name="sort" id="sort" label="Sort" prefix="Sort" compact :value="$query['sort'] ?? $sortOptions[0]['value']" class="w-full sm:ml-auto sm:w-56" :options="$sortOptions" />
 
         </form>
-        </div>
-        </div>
         <x-input-error :messages="collect(['min_price', 'max_price', 'condition', 'sort', 'campus'])->flatMap(fn ($field) => $errors->get($field))->unique()->all()" />
 
         @if ($listings->isEmpty())
