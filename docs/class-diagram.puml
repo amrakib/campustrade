@@ -1,364 +1,375 @@
 @startuml CampusTrade
-' CampusTrade (CSE 470): one class diagram of the whole system.
-' Render at https://www.plantuml.com/plantuml or with any PlantUML tool.
+' CampusTrade (CSE 470, BRAC University): one class diagram of the whole system.
+' Conventions (CSE470 slides): three-compartment boxes, -attribute : Type, +operation(param : Type) : Type,
+' primitive/atomic attribute types (enumerations as String, money as double, dates and timestamps as Date),
+' no foreign-key attributes (associations show the links), static members underlined, abstract names italic,
+' derived attributes with "/". Only four relationship kinds: association (label with a direction triangle),
+' aggregation, composition and generalization. Dependencies and reflexive links are not drawn.
+' Source of truth: app/Models and database/migrations.
 
 title CampusTrade: Class Diagram
 
+hide circle
 skinparam classAttributeIconSize 0
-skinparam nodesep 40
-skinparam ranksep 55
 skinparam shadowing false
-hide empty members
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam titleFontSize 20
+skinparam nodesep 45
+skinparam ranksep 70
+skinparam note {
+  BackgroundColor white
+  BorderColor black
+  FontColor black
+}
+skinparam class {
+  BackgroundColor white
+  BorderColor black
+  ArrowColor black
+  FontColor black
+  AttributeFontColor black
+  StereotypeFontColor black
+}
 
-' ---------------- Base classes and interfaces ----------------
+' ======================= Generalization =======================
 
 abstract class Model {
-  +save(): bool
-  +delete(): bool
-  +refresh(): Model
+  +save() : boolean
+  +delete() : boolean
 }
 
-interface PaymentGateway {
-  +start(payment: Payment, user: User): string
-  +validate(valId: string): array
-}
-class SslcommerzGateway {
-  +start(payment: Payment, user: User): string
-  +validate(valId: string): array
-}
-class FakeGateway {
-  +start(payment: Payment, user: User): string
-  +validate(valId: string): array
-}
+class Authenticatable
 
-class DomainException
-class ListingRefusal
-class CartRefusal
-class CheckoutRefusal
-class InvalidOrderTransition
-
-' ---------------- Users and listings ----------------
+' ======================= Users =======================
 
 class User {
-  -id: int
-  -name: string
-  -email: string
-  -campus: string
-  -role: UserRole
-  -trustScore: decimal
-  -suspendedAt: datetime
-  +isAdmin(): bool
-  +isSuspended(): bool
-  +campusForEmail(email: string): string {static}
-  +recalculateTrustScore(): void
+  -name : String
+  -email : String
+  -/campus : String
+  -password : String
+  -role : String
+  -/trustScore : double
+  -/reviewsCount : int
+  -suspendedAt : Date
+  -suspensionReason : String
+  +isAdmin() : boolean
+  +isSuspended() : boolean
+  +recalculateTrustScore() : void
+  {static} +campusForEmail(email : String) : String
+  {static} +hasUniversityEmail(email : String) : boolean
 }
 
+' ======================= Listings and discovery =======================
+
 class Category {
-  -name: string
-  -slug: string
+  -name : String
+  -slug : String
 }
 
 class Listing {
-  -id: int
-  -type: ListingType
-  -title: string
-  -description: string
-  -condition: ListingCondition
-  -price: decimal
-  -dailyRate: decimal
-  -depositAmount: decimal
-  -status: ListingStatus
-  -pickupLocation: string
-  -expiresAt: datetime
-  +isOwnedBy(user: User): bool
-  +isAvailable(): bool
-  +hasActiveOrder(): bool
-  +lockForCheckout(ids: array): Collection {static}
-  +search(terms: string): Builder
-  +fromCampus(campus: string): Builder
-  +priceBetween(min, max): Builder
-  +sorted(sort: string): Builder
+  -type : String
+  -title : String
+  -description : String
+  -condition : String
+  -price : double
+  -dailyRate : double
+  -depositAmount : double
+  -status : String
+  -reservedUntil : Date
+  -pickupLocation : String
+  -expiresAt : Date
+  -viewsCount : int
+  +isOwnedBy(user : User) : boolean
+  +isAvailable() : boolean
+  +hasActiveOrder() : boolean
+  {static} +lockForCheckout(ids : int[]) : Listing[]
+  {static} +search(terms : String) : Listing[]
+  {static} +fromCampus(campus : String) : Listing[]
+  {static} +priceBetween(min : double, max : double) : Listing[]
+  {static} +sorted(sort : String) : Listing[]
+  {static} +priceCeiling() : int
 }
 
 class ListingImage {
-  -path: string
-  -position: int
-  -focusX: int
-  -focusY: int
-  -zoom: int
-  +url(): string
-  +cropStyle(): string
+  -path : String
+  -position : int
+  -focusX : int
+  -focusY : int
+  -zoom : int
+  +url() : String
+  +cropStyle() : String
 }
 
 class ListingQuestion {
-  -body: string
-  -answer: string
-  -answeredAt: datetime
-  +isAnswered(): bool
+  -body : String
+  -answer : String
+  -answeredAt : Date
+  +isAnswered() : boolean
 }
 
 class ListingView {
-  -viewCount: int
-  -lastViewedAt: datetime
-}
-
-class WantedRequest {
-  -keywords: string
-  -maxPrice: decimal
-  -status: WantedRequestStatus
+  -viewCount : int
+  -lastViewedAt : Date
 }
 
 class Wishlist {
-  -createdAt: datetime
+  -createdAt : Date
 }
 
-' ---------------- Buying ----------------
+class WantedRequest {
+  -keywords : String
+  -maxPrice : double
+  -status : String
+  -expiresAt : Date
+}
+
+' ======================= Buying =======================
 
 class CartItem {
-  +isAvailable(): bool
-}
-
-class Payment {
-  -tranId: string
-  -purpose: PaymentPurpose
-  -amount: decimal
-  -status: PaymentStatus
-  -expiresAt: datetime
-  +isExpired(): bool
+  -createdAt : Date
+  +isAvailable() : boolean
 }
 
 class Coupon {
-  -code: string
-  -discountType: DiscountType
-  -discountValue: decimal
-  -usageLimit: int
-  +isUsedUp(): bool
+  -code : String
+  -discountType : String
+  -discountValue : double
+  -maxDiscount : double
+  -minOrderAmount : double
+  -startsAt : Date
+  -endsAt : Date
+  -usageLimit : int
+  -usedCount : int
+  -isActive : boolean
+  +isUsedUp() : boolean
+}
+
+class Payment {
+  -tranId : String
+  -purpose : String
+  -subtotal : double
+  -discountAmount : double
+  -/amount : double
+  -status : String
+  -expiresAt : Date
+  -paidAt : Date
+  +isExpired() : boolean
 }
 
 class Order {
-  -number: string
-  -status: OrderStatus
-  -subtotal: decimal
-  -commissionAmount: decimal
-  -handoverAttempts: int
-  +transitionTo(status: OrderStatus, by: User, note: string): void
-  +hasBeenPlaced(): bool
-  +isHandoverLocked(): bool
+  -number : String
+  -status : String
+  -subtotal : double
+  -commissionAmount : double
+  -handoverCodeHash : String
+  -handoverAttempts : int
+  -handedOverAt : Date
+  -completedAt : Date
+  -cancelledAt : Date
+  -cancellationReason : String
+  +transitionTo(to : String, by : User, note : String) : void
+  +hasBeenPlaced() : boolean
+  +isHandoverLocked() : boolean
 }
 
 class OrderItem {
-  -title: string
-  -price: decimal
+  -title : String
+  -price : double
 }
 
 class OrderStatusHistory {
-  -fromStatus: OrderStatus
-  -toStatus: OrderStatus
-  -createdAt: datetime
+  -fromStatus : String
+  -toStatus : String
+  -note : String
+  -createdAt : Date
 }
 
 class Meetup {
-  -location: string
-  -scheduledAt: datetime
-  -status: MeetupStatus
+  -location : String
+  -scheduledAt : Date
+  -status : String
+  -agreedAt : Date
 }
 
 class Offer {
-  -amount: decimal
-  -counterAmount: decimal
-  -status: OfferStatus
-  +isOpen(): bool
-  +agreedAmount(): decimal
+  -amount : double
+  -counterAmount : double
+  -status : String
+  -expiresAt : Date
+  -respondedAt : Date
+  +isOpen() : boolean
+  +agreedAmount() : double
 }
 
-' ---------------- Rentals and services ----------------
+' ======================= Rentals and services =======================
 
 class Rental {
-  -startDate: date
-  -endDate: date
-  -rentalAmount: decimal
-  -status: RentalStatus
-  +days(): int
+  -startDate : Date
+  -endDate : Date
+  -dailyRate : double
+  -/rentalAmount : double
+  -depositAmount : double
+  -status : String
+  -pickedUpAt : Date
+  -returnedAt : Date
+  -lateDays : int
+  -lateFee : double
+  -damageFee : double
+  -/depositRefund : double
+  +days() : int
+  {static} +daysBetween(start : Date, end : Date) : int
 }
 
 class ServiceSlot {
-  -dayOfWeek: int
-  -startTime: time
-  -endTime: time
+  -dayOfWeek : int
+  -startTime : String
+  -endTime : String
+  -isActive : boolean
 }
 
 class ServiceBooking {
-  -sessionDate: date
-  -price: decimal
-  -status: ServiceBookingStatus
-  +canBeCancelled(): bool
+  -sessionDate : Date
+  -startsAt : Date
+  -price : double
+  -status : String
+  -meetingUrl : String
+  -cancelledAt : Date
+  +canBeCancelled() : boolean
 }
 
-' ---------------- Trust, messaging, money ----------------
+' ======================= Messaging, trust and moderation =======================
 
 class Conversation {
-  -lastMessageAt: datetime
-  +hasParticipant(user: User): bool
+  -lastMessageAt : Date
+  +hasParticipant(user : User) : boolean
 }
 
 class Message {
-  -body: string
-  -readAt: datetime
+  -body : String
+  -readAt : Date
 }
 
 class Review {
-  -rating: int
-  -comment: string
+  -rating : int
+  -comment : String
 }
 
 class Report {
-  -reason: ReportReason
-  -status: ReportStatus
+  -reason : String
+  -details : String
+  -status : String
+  -resolvedAt : Date
 }
 
 class AdminAction {
-  -action: AdminActionType
-  -note: string
-  -createdAt: datetime
+  -action : String
+  -note : String
+  -createdAt : Date
 }
 
+' ======================= Wallet and payouts =======================
+
 class Wallet {
-  -balance: decimal
+  -balance : double
 }
 
 class WalletTransaction {
-  -type: WalletTransactionType
-  -amount: decimal
-  -balanceAfter: decimal
+  -type : String
+  -amount : double
+  -/balanceAfter : double
+  -description : String
+  -createdAt : Date
 }
 
 class PayoutRequest {
-  -amount: decimal
-  -method: PayoutMethod
-  -status: PayoutStatus
+  -amount : double
+  -method : String
+  -status : String
+  -accountNumber : String
+  -reviewedAt : Date
+  -note : String
 }
 
-' ---------------- Services (business logic) ----------------
+' ======================= Relationships =======================
 
-class ListingService {
-  +create(seller: User, data, photos): Listing
-  +update(listing: Listing, seller: User, data): Listing
-  +withdraw(listing: Listing, seller: User): Listing
-  +markSold(listing: Listing, seller: User): Listing
-  +delete(listing: Listing, seller: User): void
-}
+' Generalization: User extends Authenticatable, which extends the abstract Eloquent Model.
+' Every other class also extends Model directly; those generalization lines are omitted for readability (see note).
+Model <|-- Authenticatable
+Authenticatable <|-- User
 
-class CheckoutService {
-  +start(buyer: User, listingIds, expectedTotal: int): Payment
-  +cancel(payment: Payment): bool
-  +releaseExpired(): int
-}
-
-class PaymentCallbackService {
-  -gateway: PaymentGateway
-  -checkout: CheckoutService
-  +handle(tranId: string, outcome: string, payload: array): Payment
-}
-
-class OrderService {
-  +confirm(order: Order, seller: User): Order
-  +markHandedOver(order: Order, seller: User): Order
-  +cancel(order: Order, actor: User, reason: string): Order
-  +autoComplete(): int
-}
-
-enum ListingStatus {
-  ACTIVE
-  RESERVED
-  SOLD
-  WITHDRAWN
-  EXPIRED
-  REMOVED
-}
-
-enum OrderStatus {
-  PENDING_PAYMENT
-  PLACED
-  CONFIRMED
-  HANDED_OVER
-  COMPLETED
-  CANCELLED
-}
-
-' ================= Relationships =================
-
-' Inheritance and realization
-Model <|-- User
-Model <|-- Listing
-Model <|-- Order
-Model <|-- Payment
-Model <|-- Rental
-Model <|-- Wallet
-PaymentGateway <|.. SslcommerzGateway
-PaymentGateway <|.. FakeGateway
-DomainException <|-- ListingRefusal
-DomainException <|-- CartRefusal
-DomainException <|-- CheckoutRefusal
-DomainException <|-- InvalidOrderTransition
-
+note as PersistenceNote
+  Every other class in this diagram also
+  extends the abstract class <i>Model</i>
+  (generalization lines omitted for readability).
+end note
 ' Listings and discovery
-User "1" --> "0..*" Listing : sells >
+User "1" -- "0..*" Listing : sells >
 Category "1" o-- "0..*" Listing : groups >
-Listing "1" *-- "1..5" ListingImage : photos >
-Listing "1" *-- "0..*" ListingQuestion : Q&A >
-User "1" --> "0..*" ListingQuestion : asks >
-User "1" --> "0..*" ListingView : views >
-ListingView "0..*" --> "1" Listing
-User "1" --> "0..*" WantedRequest : posts >
-WantedRequest "0..*" --> "0..1" Category
-User "1" --> "0..*" Wishlist : saves >
-Wishlist "0..*" --> "1" Listing
-Listing ..> ListingStatus
+Listing "1" *-- "1..5" ListingImage : shows >
+Listing "1" *-- "0..*" ListingQuestion : receives >
+User "1" -- "0..*" ListingQuestion : asks >
+User "1" -- "0..*" ListingView : records >
+ListingView "0..*" -- "1" Listing : counts >
+User "1" -- "0..*" Wishlist : saves >
+Wishlist "0..*" -- "1" Listing : watches >
+User "1" -- "0..*" WantedRequest : posts >
+WantedRequest "0..*" -- "0..1" Category : targets >
 
 ' Buying
-User "1" *-- "0..*" CartItem : cart >
-CartItem "0..*" --> "1" Listing
-User "1" --> "0..*" Payment : pays >
-Payment "0..*" --> "0..1" Coupon : discounted by >
-Payment "1" o-- "1..*" Order : one per seller >
-User "1" --> "0..*" Order : buys / sells >
+User "1" -- "0..*" CartItem : adds >
+CartItem "0..*" -- "1" Listing : holds >
+User "0..1" -- "0..*" Coupon : creates >
+User "1" -- "0..*" Payment : makes >
+Coupon "0..1" -- "0..*" Payment : discounts >
+Payment "1" -- "0..*" Order : pays for >
+User "1" -- "0..*" Order : buys >
+User "1" -- "0..*" Order : sells in >
 Order "1" *-- "1..*" OrderItem : contains >
-Order "1" *-- "1..*" OrderStatusHistory : logs >
-Order "1" *-- "0..1" Meetup : handover >
-OrderItem "0..*" --> "1" Listing : snapshot of >
-User "1" --> "0..*" Offer : makes >
-Offer "0..*" --> "1" Listing : on >
-Order ..> OrderStatus
+OrderItem "0..*" -- "1" Listing : sells >
+Offer "0..1" -- "0..1" OrderItem : prices >
+Order "1" *-- "1..*" OrderStatusHistory : records >
+User "0..1" -- "0..*" OrderStatusHistory : changes >
+Order "1" *-- "0..1" Meetup : schedules >
+User "1" -- "0..*" Meetup : proposes >
+User "1" -- "0..*" Offer : makes >
+Offer "0..*" -- "1" Listing : targets >
 
 ' Rentals and services
-User "1" --> "0..*" Rental : rents >
-Rental "0..*" --> "1" Listing
-Rental "0..1" --> "0..1" Payment : paid by >
-Listing "1" *-- "0..*" ServiceSlot : weekly slots >
-ServiceSlot "1" --> "0..*" ServiceBooking : booked as >
-User "1" --> "0..*" ServiceBooking : books >
+User "1" -- "0..*" Rental : rents >
+Rental "0..*" -- "1" Listing : books >
+Payment "0..1" -- "0..1" Rental : pays for >
+Listing "1" *-- "0..*" ServiceSlot : offers >
+ServiceSlot "1" -- "0..*" ServiceBooking : booked as >
+User "1" -- "0..*" ServiceBooking : books >
+Payment "0..1" -- "0..1" ServiceBooking : pays for >
 
-' Trust, messaging, money
-Conversation "0..*" --> "1" Listing : about >
-User "1" --> "0..*" Conversation : takes part >
+' Messaging
+Conversation "0..*" -- "1" Listing : discusses >
+User "1" -- "0..*" Conversation : opens as buyer >
+User "1" -- "0..*" Conversation : answers as seller >
 Conversation "1" *-- "0..*" Message : contains >
-User "1" --> "0..*" Review : writes >
-Review "0..*" --> "1" Order : rates >
-User "1" --> "0..*" Report : files >
-Report "0..1" o-- "0..*" AdminAction : resolved by >
+User "1" -- "0..*" Message : sends >
+
+' Reviews and trust (a review rates exactly one of Order, Rental or ServiceBooking)
+User "1" -- "0..*" Review : writes >
+User "1" -- "0..*" Review : is rated in >
+Review "0..*" -- "0..1" Order : rates >
+Review "0..*" -- "0..1" Rental : rates >
+Review "0..*" -- "0..1" ServiceBooking : rates >
+
+' Moderation (a report targets exactly one Listing or User)
+User "1" -- "0..*" Report : files >
+Report "0..*" -- "0..1" Listing : reports >
+Report "0..*" -- "0..1" User : reports >
+User "0..1" -- "0..*" Report : resolves >
+User "1" -- "0..*" AdminAction : performs >
+Report "0..1" -- "0..*" AdminAction : leads to >
+
+' Wallet and payouts
 User "1" *-- "0..1" Wallet : owns >
 Wallet "1" *-- "0..*" WalletTransaction : records >
-Wallet "1" *-- "0..*" PayoutRequest : withdraws via >
-
-' Services
-ListingService ..> Listing : manages >
-ListingService ..> ListingRefusal : throws >
-CheckoutService ..> Payment : creates >
-CheckoutService ..> Order : creates >
-PaymentCallbackService --> PaymentGateway : validates with >
-PaymentCallbackService --> CheckoutService : uses >
-CheckoutService ..> CheckoutRefusal : throws >
-OrderService ..> Order : moves status >
-Order ..> InvalidOrderTransition : throws >
+Wallet "1" *-- "0..*" PayoutRequest : requests >
+User "0..1" -- "0..*" PayoutRequest : reviews >
 
 @enduml
