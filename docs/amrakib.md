@@ -934,3 +934,107 @@ The board below ("Fresh on campus") still lists everyone's real posts, newest fi
 - Why escaping output (`{{ }}`) prevents XSS.
 
 ---
+
+## 24. Board filter bar restyled (Arnab's F2 controls)
+
+**What:** the board's filter bar now looks like the hero search bar:
+- one plate holding tin controls, with no white boxes inside it;
+- price is a single pill, "Price Tk [Min] – [Max]", with an arrow button at the end that applies it;
+- Condition and Sort use the same painted dropdown as the hero's category picker (ink highlight, marigold text, a tick on the chosen option) instead of the browser's blue menu, and their labels sit inside the control;
+- on a phone, the controls stack full width.
+
+**Why:** the old bar had white bordered fields inside a bordered plate (boxes inside boxes), tiny grey labels, a lonely Apply button, and native menus that clashed with the rest of the site. The taste and impeccable checklists both point to one control style across the page and no more than two boxes deep.
+
+**How:**
+- The category picker became a general `<x-paint-select>` component (name, id, label, prefix, options, value). `<x-category-select>` is now a thin wrapper around it.
+- The Alpine data was renamed from `categorySelect` to `paintSelect`, and it finds options by `role=option` instead of category-specific ids.
+- Picking an option submits the surrounding form, so Condition and Sort still apply at once.
+- The behaviour is unchanged: same field names, same URLs, same validation. Arnab's tests pass untouched.
+
+**Files:** `resources/views/components/paint-select.blade.php` (new), `resources/views/components/category-select.blade.php`, `resources/js/app.js`, `resources/views/partials/landing-fresh.blade.php`.
+
+**Concepts to review:** reusable Blade components with props, `$attributes` pass-through, and the ARIA listbox pattern (`aria-activedescendant`, `role=option`).
+
+---
+
+**Follow-up (slider):** the bar was still too big, and the price part didn't make clear where to click. Changes:
+- The controls are now 40px tall with smaller text (`<x-paint-select compact>`).
+- **Price is a two-handle slider**, like big shopping sites use, plus "Tk" boxes you can type in. The slider runs from 0 to `Listing::priceCeiling()`: the highest price on sale, rounded up to the next 500, and at least 1000 (tested in `tests/Feature/Search/PriceRangeTest.php`).
+- The handles stop at each other, so they can't cross.
+- An empty box means "no limit", so a full-range price never appears in the URL.
+- Dragging only changes the numbers. The black arrow applies them, and so does Enter in a box.
+- The arrow no longer jumps on hover; it starts white and turns marigold.
+- The slider is two native `<input type="range">` laid over one track, so the keyboard and screen readers work out of the box. The CSS draws the ink fill between the handles from `--lo` and `--hi`.
+
+**Follow-up (tighter bar):**
+- The bar is shorter (controls 36px, bar 52px) with rounder corners (the bar 1.25rem, the controls 0.75rem).
+- The black arrow box is rounded, and its arrow is thicker (`stroke-width="2.75"`; `<x-icon>` lets a passed attribute win).
+- Sort sits at the right end. For guests, who get no campus toggle, the bar now ends in a control instead of empty space.
+- "Join free" in the navbar no longer lifts on hover (`hover:!translate-none`).
+- I decided against a gradient background. The taste skill keeps gradients and other background effects for tech products. A marketplace gets flat colour and patterns, and our "Rickshaw Enamel" design system is flat painted enamel whose decoration is the painted border frame.
+
+**Follow-up (arrow fill):** on hover the black arrow box fills with marigold from the centre outward. The fill is a `::before` layer in the box's own rounded-square shape, scaling from 0 to 1 over 350ms. It fills the whole box. I tried leaving a 3px black outline but preferred it without. The rounded edges would otherwise show a thin dark rim, where the browser blends the two edges, so the box's own background turns marigold once the fill has grown (a 300ms-delayed `background-color` transition on hover, none on the way back). My first try, a 700ms circle, felt slow and looked round. The arrow turns ink on the yellow so it stays readable. Keyboard focus does the same, and with reduced motion it switches straight to yellow.
+
+**Follow-up (campus toggle):** the "All campuses / Your campus" toggle now slides. It was already loading the board in place, but the server's new HTML replaced the toggle too, so the black pill just jumped. Now:
+- The pill is its own element, absolutely placed under two equal-width options (`grid-cols-2`).
+- Clicking moves it straight away with Alpine (`mine`, `translate-x-full`, 300ms ease-out), and the board then swaps in behind it.
+- The server renders the pill already in the right place, so the swapped-in HTML matches and nothing flickers.
+- I used Alpine's object form of `:class` (`{ 'text-marigold': ... }`) because it also removes the colour classes the server rendered; the string form only adds.
+
+**Follow-up (one sliding toggle):** the sliding pill is now a component, `<x-slide-toggle label :options>`, used for both "Show 8 / 16 / 24" and the campus toggle.
+- The options sit in equal-width columns, and the black pill moves with `translate: i * 100%`.
+- Clicking moves it at once (Alpine `i`); the board then loads in behind it.
+- The campus toggle moved up from the filter bar to sit beside "Show", so all the board's view settings are together. The filter bar now holds just price, condition and sort.
+
+**Follow-up (arrow fill timing):** the fill seemed to stop just short of the edges, with a black rim, then snap full. The `ease-out-expo` curve covers most of the box quickly and then crawls through the last few percent. The fill now grows to 1.15× (the box clips it), so it reaches the edges in about 60–80ms, and the box background flips to marigold at 140ms, right behind it.
+
+**Follow-up (phone Filters button):** on phones the filter bar stacked into four rows, about 250px, before the first listing. It now folds behind a "Filters" button:
+- The button shows how many filters are on (price counts once).
+- It opens the bar in place, with no popup.
+- The open/closed state lives in an Alpine store (`$store.boardFilters`), so the bar stays open while the board reloads after each change.
+- A rejected price opens it automatically, so the error isn't hidden.
+- On tablets and desktops the bar is always shown, and the button is hidden (`sm:hidden`, `max-sm:hidden`).
+- Lesson: an element that uses `$store` or `@click` still needs its own `x-data`, or Alpine ignores it.
+
+I kept the bar below the category chips on purpose. The page reads broad to narrow (count and view settings, then category, then fine filters, then listings), and the board is an "Operate" surface where controls people already know should stay visible.
+
+**Follow-up (phone polish, checked at 440×956):**
+- The heading row now reads "13 listings · Clear" on the left with "Show 8 16 24" on the right, and the campus toggle full width underneath (CSS `order` and `w-full`, phones only).
+- The category chips' sideways scrollbar is hidden on phones, where you swipe the row anyway; it was running into the Filters button.
+- The single column of cards has 32px of space on each side instead of 16px, so the cards no longer fill the whole screen.
+
+## 25. Phone menu fixed
+
+**What and why:** on phones the menu button was a white box on the dark navbar, and tapping it opened an empty-looking white panel. The items were there, but in white text: the navbar (`.hood`) sets `color: #fff` for its dark band, and the menu panel inside the header inherited it. The panel also opened inside the header, so it pushed the page down and broke the navbar's painted bottom edge.
+
+**Fix (`resources/views/layouts/site.blade.php`):**
+- The panel has `text-ink` and drops over the page (`absolute inset-x-0 top-full`, with a shadow, and scrolls if it's taller than the screen). The navbar keeps its shape and the page doesn't move.
+- Tapping outside closes it (`@click.outside` on the header); Escape already did.
+- The button is now a plain icon, like the cart beside it (`pill pill-dark`, a 24px icon), and turns marigold while the menu is open or hovered.
+
+Checked at 440×956 as a student and as a guest.
+
+**Follow-up (phone menu and filters, round 2):**
+- **Menu over the logo tab:** the panel sits one layer under the header's children (`-z-10` inside the sticky header). The logo tab and its painted shoulders now hang over the menu's top edge instead of being cut off.
+- **Menu items:** separated by dashed lines (`divide-y-2 divide-dashed`) and a little taller.
+- **Menu button:** the ☰ is three bars that fold into an ✕ and back (the top and bottom bars move 5px and rotate ±45°, the middle one fades), instead of swapping two icons.
+- **Filters panel on phones:** it unrolls from the top. Its row grows from `0fr` to `1fr` (a CSS grid trick that animates to the content's natural height), about 150ms.
+  - It clips only while moving (`settled`, set on `transitionend`), so the Condition and Sort lists can open past its edge.
+  - Its transition is switched on one frame after it appears (`ready`), so it doesn't re-animate every time the board reloads.
+  - Tablets and desktops are unaffected (`sm:!grid-rows-[1fr]`).
+- **Price boxes:** typed and placeholder prices use proportional figures, so "11,000" no longer spreads out the way tabular digits do.
+- **LAN testing:** `php artisan serve --host=0.0.0.0 --port=8000 --no-reload`, then open `http://<PC's IP>:8000` on the phone (same Wi-Fi).
+
+**Follow-up (phones, round 3):**
+- **Clipped count badges on My listings:** in a sideways-scrolling row, flex items shrink to fit, and chips hide their overflow, so the badges were cut off. `.chip` now has `flex-shrink: 0`, which fixes every chip row. The My listings tab row also hides its scrollbar on phones.
+- **Posts appearing late:** the scroll reveal waited until 15% of the whole card list was on screen. With no filter, 8 cards in one tall phone column make that about 600px of scrolling. Shorter filtered lists showed sooner, which is why only the unfiltered board seemed slow. The threshold is now 0, so a list starts its fade as soon as its top edge is in view (measured: 9ms).
+- **My listings cards on phones:** the same spacing as the board (`gap-5 px-4`, 32px each side).
+- **Smaller controls on phones:** chips are 32px tall at 13px text, the sliding toggles 28px at 12px text, and the Filters button 32px.
+
+**Follow-up (phone navbar):**
+- The navbar is 56px tall on phones (`h-14 sm:h-16`). The logo tab, its dip and its curved shoulders are all positioned from the navbar's bottom edge, so they still line up.
+- The menu is a card hanging under the navbar: 8px in from the screen edges, with rounded bottom corners (`rounded-b-[1.25rem]`, a border on three sides).
+- The sliding toggles went back up to 32px on phones, matching the chips; 28px looked squeezed.
+- The logo sits 7px lower on phones (`.hood-tab` `padding-top: 28px` below 40rem). With the shorter navbar, the graduation cap's tip was going off the top of the screen; now there's less space under the logo and the whole cap shows.
+- The phone menu now unrolls more slowly: a 350ms `clip-path` wipe (500ms felt too slow) from the top, on a gentle ease-out (`cubic-bezier(0.33, 1, 0.68, 1)`). It rolls back up over 300ms when closed; before, it simply vanished. Both directions use Alpine `x-transition`. I deleted the old `.anim-drop` keyframe animation: its `both` fill held the last frame and overrode the closing transition.
+- Board and My listings cards on phones went back to 16px of space on each side, the same as the hero's sample card, which is what I wanted them to match. The 20px gap between cards stays.
