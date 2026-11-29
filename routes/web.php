@@ -11,6 +11,7 @@ use App\Http\Controllers\OrderActionController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentCallbackController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\WantedRequestController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -43,6 +44,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/listings/{listing}/questions', [ListingQuestionController::class, 'store'])->whereNumber('listing')->middleware('throttle:10,1')->name('questions.store');
     Route::put('/questions/{question}/answer', [ListingQuestionController::class, 'answer'])->whereNumber('question')->name('questions.answer');
     Route::delete('/questions/{question}', [ListingQuestionController::class, 'destroy'])->whereNumber('question')->name('questions.destroy');
+
+    // F3 Wanted requests
+    Route::get('/wanted', [WantedRequestController::class, 'index'])->name('wanted.index');
+    Route::post('/wanted', [WantedRequestController::class, 'store'])->name('wanted.store');
+    Route::post('/wanted/{wantedRequest}/close', [WantedRequestController::class, 'close'])->whereNumber('wantedRequest')->name('wanted.close');
 
     // F6 Shopping Cart
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
