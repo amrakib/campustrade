@@ -2,6 +2,7 @@
 
 use App\Services\CheckoutService;
 use App\Services\OrderService;
+use App\Services\WantedRequestService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -21,3 +22,9 @@ Artisan::command('orders:auto-complete', function (OrderService $orders) {
 })->purpose('Complete handed-over orders the buyer has not confirmed within 24 hours');
 
 Schedule::command('orders:auto-complete')->everyTenMinutes()->withoutOverlapping();
+
+Artisan::command('wanted:expire', function (WantedRequestService $wanted) {
+    $this->info('Expired '.$wanted->expireOld().' wanted request(s).');
+})->purpose('Close wanted requests that are past their 30 days (F3)');
+
+Schedule::command('wanted:expire')->hourly()->withoutOverlapping();

@@ -10,6 +10,7 @@ use App\Models\Rental;
 use App\Models\Report;
 use App\Models\ServiceBooking;
 use App\Models\User;
+use App\Notifications\WantedListingPosted;
 use App\Services\CartService;
 use App\Services\Payments\FakeGateway;
 use App\Services\Payments\PaymentGateway;
@@ -51,6 +52,8 @@ class AppServiceProvider extends ServiceProvider
         View::composer('layouts.site', function ($view) {
             $user = auth()->user();
             $view->with('cartCount', $user ? app(CartService::class)->count($user) : 0);
+            // F3: listings matching my wanted requests that I haven't looked at yet.
+            $view->with('wantedCount', $user ? $user->unreadNotifications()->where('type', WantedListingPosted::class)->count() : 0);
         });
 
         // Catch N+1 queries and silently dropped attributes during development.

@@ -1,13 +1,14 @@
-@props(['name', 'id', 'label', 'options', 'value' => '', 'prefix' => null, 'compact' => false])
+@props(['name', 'id', 'label', 'options', 'value' => '', 'prefix' => null, 'compact' => false, 'autosubmit' => true, 'bordered' => false])
 {{--
     Painted picker (replaces the browser's native select menu). $options: [['value' => ..., 'label' => ...], ...].
     Keyboard: Enter/Space/Down opens, Up/Down move, Enter picks, Esc closes.
-    Picking an option submits the surrounding form right away.
+    Picking an option submits the surrounding form right away, unless :autosubmit="false" (e.g. inside a form with other fields).
+    bordered: white with an ink border, to sit beside the regular form inputs.
 --}}
 @php
     $current = collect($options)->firstWhere('value', $value) ?? $options[0];
 @endphp
-<div x-data="paintSelect(@js($options), @js($value))" {{ $attributes->merge(['class' => 'relative']) }}
+<div x-data="paintSelect(@js($options), @js($value), @js($autosubmit))" {{ $attributes->merge(['class' => 'relative']) }}
      @click.outside="close()" @keydown.escape.prevent.stop="close(true)">
     <input type="hidden" name="{{ $name }}" :value="value" value="{{ $value }}">
 
@@ -15,7 +16,7 @@
             @keydown.arrow-down.prevent="openList()" @keydown.arrow-up.prevent="openList()"
             aria-haspopup="listbox" :aria-expanded="open.toString()" aria-controls="{{ $id }}-list"
             aria-label="{{ $label }}"
-            class="step-btn relative flex {{ $compact ? 'h-9 rounded-xl text-sm' : 'h-12 rounded-[var(--radius-control)]' }} w-full items-center justify-between gap-2 bg-tin pl-3 pr-2.5 text-left font-semibold">
+            class="step-btn relative flex {{ $compact ? 'h-9 rounded-xl text-sm' : 'h-12 rounded-[var(--radius-control)]' }} w-full items-center justify-between gap-2 {{ $bordered ? 'border-2 border-ink bg-white' : 'bg-tin' }} pl-3 pr-2.5 text-left font-semibold">
         <span class="truncate">
             @if ($prefix)<span class="mr-1 font-medium text-ink-soft">{{ $prefix }}</span>@endif
             <span x-text="label">{{ $current['label'] }}</span>

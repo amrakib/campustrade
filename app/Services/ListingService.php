@@ -29,6 +29,8 @@ class ListingService
 {
     private const DISK = 'public';
 
+    public function __construct(private readonly WantedRequestService $wanted) {}
+
     /**
      * @param  list<UploadedFile>  $photos  in upload order; without a layout the first one becomes the cover
      * @param  list<array{ref: string, x: int, y: int, z?: int}>  $layout  chosen order and framing ("n{i}" = i-th upload)
@@ -38,7 +40,7 @@ class ListingService
         $stored = [];
 
         try {
-            return DB::transaction(function () use ($seller, $data, $photos, $layout, &$stored) {
+            $listing = DB::transaction(function () use ($seller, $data, $photos, $layout, &$stored) {
                 $listing = $seller->listings()->make($this->details($data, ListingType::from($data['type'])));
                 $listing->type = $data['type'];
                 $listing->expires_at = now()->addDays((int) config('campustrade.listing_lifetime_days'));
@@ -54,6 +56,11 @@ class ListingService
 
             throw $e;
         }
+
+        // F3: tell students waiting for something like this, once the listing is saved for good.
+        $this->wanted->notifyMatches($listing);
+
+        return $listing;
     }
 
     /**
