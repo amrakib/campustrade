@@ -42,6 +42,7 @@ it('lets only the owner change a listing, and only in the right status', functio
     'update' => ['update', ['active', 'withdrawn', 'expired']],
     'withdraw' => ['withdraw', ['active']],
     'republish' => ['republish', ['withdrawn']],
+    'renew' => ['renew', ['expired']], // active ones only in their last 3 days (ListingExpiryTest)
     'markSold' => ['markSold', ['active']],
     'delete' => ['delete', ['active', 'withdrawn', 'expired']],
 ]);
