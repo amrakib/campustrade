@@ -53,22 +53,33 @@ class Offer extends Model
     }
 
     /**
-     * F9: the buyer's accepted, unexpired offers on these listings, as listing id => [offer, agreed poisha].
-     * Callers charge the lower of this and the current price (the seller may have dropped the price since).
+     * F9: what this buyer pays for each listing, in poisha: the price of their accepted, unexpired offer,
+     * or the listing price if that is lower (the seller may have dropped it since). `offer_id` is set
+     * only when the offer's price applies. The cart, checkout and late payments all price through here.
      *
-     * @param  list<int>  $listingIds
-     * @return array<int, array{offer: self, poisha: int}>
+     * @param  iterable<Listing>  $listings
+     * @return array<int, array{poisha: int, offer_id: ?int}>
      */
-    public static function agreedPricesFor(User $buyer, array $listingIds): array
+    public static function pricesFor(User $buyer, iterable $listings): array
     {
-        return static::query()
+        $listings = collect($listings);
+        $deals = static::query()
             ->where('buyer_id', $buyer->id)
-            ->whereIn('listing_id', $listingIds)
+            ->whereIn('listing_id', $listings->pluck('id'))
             ->where('status', OfferStatus::Accepted)
             ->where('expires_at', '>', now())
             ->get()
-            ->mapWithKeys(fn (self $offer) => [$offer->listing_id => ['offer' => $offer, 'poisha' => CartSummary::poisha($offer->agreedAmount())]])
-            ->all();
+            ->keyBy('listing_id');
+
+        return $listings->mapWithKeys(function (Listing $listing) use ($deals) {
+            $price = CartSummary::poisha($listing->price);
+            $deal = $deals->get($listing->id);
+            $agreed = $deal ? CartSummary::poisha($deal->agreedAmount()) : null;
+
+            return [$listing->id => $agreed !== null && $agreed < $price
+                ? ['poisha' => $agreed, 'offer_id' => $deal->id]
+                : ['poisha' => $price, 'offer_id' => null]];
+        })->all();
     }
 
     /** The price both sides agreed on: the counter if the buyer accepted one, else the offer. */

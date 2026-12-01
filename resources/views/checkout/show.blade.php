@@ -43,7 +43,7 @@
                                             <p class="mt-0.5 inline-flex items-center gap-1 text-sm text-ink-soft"><x-icon name="pin" class="size-4" />{{ $item->listing->pickup_location }}</p>
                                         @endif
                                     </div>
-                                    <p class="numerals shrink-0 text-lg font-extrabold">{{ CartSummary::moneyFromDecimal($item->listing->price) }}</p>
+                                    <p class="numerals shrink-0 text-lg font-extrabold">{{ CartSummary::money($item->pricePoisha) }}</p>
                                 </li>
                             @endforeach
                         </ul>

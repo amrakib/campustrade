@@ -17,6 +17,11 @@ class CartItem extends Model
     /** Set by CartService::summary: the buyer's own open checkout is holding this listing, so they may pay again. */
     public bool $heldByBuyer = false;
 
+    /** F9: set by CartService::summary(): the poisha this buyer pays, and whether their accepted offer set it. */
+    public ?int $pricePoisha = null;
+
+    public bool $offerPrice = false;
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

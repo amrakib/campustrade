@@ -10,6 +10,7 @@ use App\Enums\PaymentStatus;
 use App\Exceptions\CheckoutRefusal;
 use App\Models\CartItem;
 use App\Models\Listing;
+use App\Models\Offer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
@@ -80,7 +81,7 @@ class CheckoutService
                 throw CheckoutRefusal::changed($bad);
             }
 
-            $totalPoisha = $listings->sum(fn (Listing $l) => CartSummary::poisha($l->price));
+            $totalPoisha = array_sum(array_column(Offer::pricesFor($buyer, $listings), 'poisha')); // F9: agreed offer prices
             if ($totalPoisha !== $expectedTotal) {
                 throw CheckoutRefusal::totalChanged(CartSummary::money($totalPoisha));
             }
@@ -113,9 +114,10 @@ class CheckoutService
     public function createOrders(Payment $payment, User $buyer, Collection $listings): Collection
     {
         $rate = (float) config('campustrade.commission_rate');
+        $prices = Offer::pricesFor($buyer, $listings); // F9: an accepted offer sets the price paid
 
-        return $listings->groupBy('user_id')->map(function ($items, $sellerId) use ($payment, $buyer, $rate) {
-            $subtotal = $items->sum(fn (Listing $l) => CartSummary::poisha($l->price));
+        return $listings->groupBy('user_id')->map(function ($items, $sellerId) use ($payment, $buyer, $rate, $prices) {
+            $subtotal = $items->sum(fn (Listing $l) => $prices[$l->id]['poisha']);
             $id = DB::selectOne("select nextval('orders_id_seq') as id")->id;
 
             $order = new Order([
@@ -132,7 +134,12 @@ class CheckoutService
             ])->save();
 
             foreach ($items as $listing) {
-                $order->items()->create(['listing_id' => $listing->id, 'title' => $listing->title, 'price' => $listing->price]);
+                $order->items()->create([
+                    'listing_id' => $listing->id,
+                    'title' => $listing->title,
+                    'price' => $prices[$listing->id]['poisha'] / 100,
+                    'offer_id' => $prices[$listing->id]['offer_id'],
+                ]);
             }
 
             return $order;

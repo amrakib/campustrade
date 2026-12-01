@@ -72,7 +72,11 @@
                                     </div>
 
                                     <div class="relative z-10 flex shrink-0 flex-col items-end gap-2">
-                                        <p class="numerals text-lg font-extrabold {{ $available ? '' : 'text-ink-soft line-through' }}">{{ CartSummary::moneyFromDecimal($listing->price) }}</p>
+                                        <p class="numerals text-lg font-extrabold {{ $available ? '' : 'text-ink-soft line-through' }}">{{ CartSummary::money($item->pricePoisha) }}</p>
+                                        @if ($item->offerPrice)
+                                            {{-- F9: the buyer's accepted offer sets this price. --}}
+                                            <p class="numerals -mt-1.5 text-xs text-ink-soft">Your offer · <span class="line-through">{{ CartSummary::moneyFromDecimal($listing->price) }}</span></p>
+                                        @endif
                                         <form method="POST" action="{{ route('cart.destroy', $item) }}" data-cart-form x-data="{ busy: false }" @submit="busy = true" @cart-done="busy = false">
                                             @csrf
                                             @method('DELETE')

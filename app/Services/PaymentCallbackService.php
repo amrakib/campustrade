@@ -8,6 +8,7 @@ use App\Enums\PaymentStatus;
 use App\Exceptions\PaymentGatewayError;
 use App\Models\CartItem;
 use App\Models\Listing;
+use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Services\Payments\PaymentGateway;
@@ -80,7 +81,7 @@ class PaymentCallbackService
             $wanted = $late ? ListingStatus::Active : ListingStatus::Reserved;
             $free = $listings->every(fn (Listing $l) => $l->status === $wanted)
                 // A late payment gets orders at today's prices, so they must still add up to what was paid.
-                && (! $late || $listings->sum(fn (Listing $l) => CartSummary::poisha($l->price)) === CartSummary::poisha($locked->amount));
+                && (! $late || array_sum(array_column(Offer::pricesFor($locked->user, $listings), 'poisha')) === CartSummary::poisha($locked->amount));
 
             $locked->forceFill([
                 'status' => PaymentStatus::Paid,

@@ -8,6 +8,7 @@ use App\Enums\PaymentStatus;
 use App\Exceptions\CartRefusal;
 use App\Models\CartItem;
 use App\Models\Listing;
+use App\Models\Offer;
 use App\Models\OrderItem;
 use App\Models\User;
 
@@ -67,12 +68,19 @@ class CartService
             ->pluck('listing_id');
         $items->each(fn (CartItem $item) => $item->heldByBuyer = $held->contains($item->listing_id));
 
+        // F9: an accepted offer is this buyer's price (see Offer::pricesFor()).
+        $prices = Offer::pricesFor($user, $items->pluck('listing'));
+        $items->each(function (CartItem $item) use ($prices) {
+            $item->pricePoisha = $prices[$item->listing_id]['poisha'];
+            $item->offerPrice = $prices[$item->listing_id]['offer_id'] !== null;
+        });
+
         $groups = $items
             ->groupBy(fn (CartItem $item) => $item->listing->user_id)
             ->map(fn ($sellerItems) => [
                 'seller' => $sellerItems->first()->listing->seller,
                 'items' => $sellerItems->values(),
-                'subtotal' => $sellerItems->filter->isAvailable()->sum(fn (CartItem $item) => CartSummary::poisha($item->listing->price)),
+                'subtotal' => $sellerItems->filter->isAvailable()->sum(fn (CartItem $item) => $item->pricePoisha),
             ])
             ->sortBy(fn (array $group) => $group['seller']->name)
             ->values();
