@@ -327,7 +327,7 @@ async function sendCartForm(form) {
         response = await fetch(form.action, {
             method: 'POST', // _method=DELETE travels in the form data
             headers: { 'X-Fragment': 'cart', Accept: 'text/html' },
-            body: new FormData(form),
+            body: new URLSearchParams(new FormData(form)), // plain form encoding: no files here, and every server parses it
         });
     } catch {
         form.submit(); // network failure: let the browser do a normal request

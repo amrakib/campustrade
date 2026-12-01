@@ -38,3 +38,6 @@ auth.json
 /.zed
 /.nova
 
+
+# Pest browser test failure screenshots
+/tests/Browser/Screenshots

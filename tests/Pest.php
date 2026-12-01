@@ -22,6 +22,11 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
 
+// Browser tests (Pest browser plugin) run the app in-process, so the same database reset works.
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
+    ->in('Browser');
+
 // Concurrency tests commit real rows so a second DB session can see them: no RefreshDatabase.
 pest()->extend(TestCase::class)->in('Concurrency');
 

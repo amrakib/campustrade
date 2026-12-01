@@ -1299,3 +1299,34 @@ Checked at 440×956: the card slides from 102px above to its place in about 150m
 **Files:** `app/Events/LiveUpdate.php`, `app/Services/LiveUpdates.php`, `app/Services/NavCounts.php`, `app/Listeners/PushOrderUpdate.php`, `app/Listeners/PushNotificationUpdate.php`, `resources/js/live.js`, `resources/js/echo.js`, `routes/channels.php`, the services and views above, `tests/Feature/Live/LiveUpdatesTest.php` (6 tests, including "still saves the change when Reverb is not running").
 
 **Concepts to review:** WebSockets vs request/response; public vs private channels and channel authorization (`/broadcasting/auth`); `ShouldBroadcastNow` vs queued broadcasts; after-commit side effects; progressive enhancement (the page works without the live layer).
+
+## 36. Full end-to-end test run, and Pest browser tests
+
+**End-to-end run (not committed, it's a test harness):** I ran every feature in real browsers against a separate copy of the database (`campustrade_e2e`, port 8001, fake payment page), so my own demo data stayed untouched. 96 checks passed, with no JavaScript errors and no server errors:
+- every main page on desktop and phone, with no sideways scrolling;
+- cart add and remove in place;
+- checkout with two sellers, a failed payment, and the 15-minute hold running out;
+- the full handover: confirm, code, meetup proposed and agreed, wrong code, right code, received;
+- a seller cancelling;
+- offer, counter, accept and paying the agreed price, plus the offer rules;
+- questions and answers;
+- posting, editing, withdrawing, republishing, renewing (F4) and deleting a listing;
+- a wanted match (F3) and search;
+- the live updates for all of the above.
+
+**Pest browser tests (committed):** `pestphp/pest-plugin-browser` (Composer, dev) and `playwright` (npm, dev), with Chromium from `npx playwright install chromium`. `tests/Browser/BuyingFlowTest.php` runs with `php artisan test` and has 5 tests:
+- the main pages have no JavaScript errors, on desktop and phone;
+- add to cart, then checkout shows the review with the right total;
+- offer, counter, accept, then the cart shows the agreed price;
+- the buyer sees the handover code, and the seller's wrong and right codes;
+- ask a question, then the seller answers it.
+
+**Limits of the plugin I hit:**
+- Its built-in server doesn't read multipart forms (its code has a "@TODO files"), so the listing form can't be tested there.
+- Its `attach()` is refused by this Playwright version.
+- Pressing Pay on the checkout page hangs its server.
+So paying and posting listings stay covered by the feature tests and the end-to-end run, and the checkout test has a `shortcut:` note.
+
+**One app change:** the cart's in-place forms now send `URLSearchParams` instead of `FormData`. It's the same data in plain form encoding (there are no files), and every server reads it; before, the plugin's server saw an empty request.
+
+**Setup for teammates:** `composer install`, `npm install`, `npx playwright install chromium`. Failure screenshots go to `tests/Browser/Screenshots` (git-ignored).
