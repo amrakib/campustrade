@@ -1330,3 +1330,24 @@ So paying and posting listings stay covered by the feature tests and the end-to-
 **One app change:** the cart's in-place forms now send `URLSearchParams` instead of `FormData`. It's the same data in plain form encoding (there are no files), and every server reads it; before, the plugin's server saw an empty request.
 
 **Setup for teammates:** `composer install`, `npm install`, `npx playwright install chromium`. Failure screenshots go to `tests/Browser/Screenshots` (git-ignored).
+
+## 37. Code audit: security, bugs and dead code
+
+I audited the riskiest parts: payments, authorization, uploads, raw SQL, unescaped output, dependencies and time handling. These were fixed, each with a failing test first:
+- **Dependency security advisories:** Composer reported 5, all in Symfony (http-kernel, mailer, routing: forwarded headers changing URLs, a TLS bypass in mail). `composer update symfony/http-kernel symfony/mailer symfony/routing --with-dependencies` moved them to patched 7.4.x releases, and `composer audit` and `npm audit` are both clean now.
+- **Database time zone:** the time columns store a time zone (`timestamptz`), but Laravel writes times without an offset, so Postgres reads them in its session time zone. My Postgres runs on Dhaka time, so I never saw it. On a teammate's machine left at UTC, every saved time would be 6 hours off: holds, offers, meetups, expiry. `config/database.php` now sets the pgsql `timezone` to the app's zone. Test: `tests/Feature/Database/TimezoneTest.php`.
+- **Live update links:** the "View" link was a full URL. When the scheduler sends one (auto-complete, expiry reminders), it is built from `APP_URL` (localhost), which a phone can't open. `LiveUpdates` now sends just the path.
+- **Sign-up flood:** `POST /register` had no rate limit, so a script could create accounts endlessly. It now allows 6 attempts a minute, like the other auth routes.
+- **Dead code:** `Payment::isExpired()` had no callers (the hold expiry uses a query), so I deleted it.
+
+Checked and fine:
+- every query that takes user input is parameterised;
+- the one `{!! !!}` prints fixed SVG art;
+- photos are limited to JPG, PNG or WebP up to 2 MB, saved under random names;
+- every action route needs a login and a policy check;
+- the payment callback re-validates with the gateway and checks the transaction, amount and currency;
+- deleting an account with orders is refused cleanly.
+
+Not fixed, because they need a decision:
+- **Email verification is off.** `User` doesn't implement `MustVerifyEmail` and the routes don't require `verified`, so anyone can sign up with someone else's university address. Turning it on is two lines, but sign-up then needs a real mail service; with `MAIL_MAILER=log` the link only appears in `laravel.log`.
+- **SSLCommerz fail and cancel callbacks aren't signature-checked.** A forged "fail" could cancel someone's open checkout, but only with that payment's random 26-character transaction ID, which only the buyer sees. The fix is to check SSLCommerz's `verify_sign` hash, and it should be tested against the sandbox.

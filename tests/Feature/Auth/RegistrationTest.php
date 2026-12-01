@@ -41,3 +41,11 @@ test('only university email addresses can register', function (string $email, bo
     'subdomain where not allowed' => ['rafi@x.northsouth.edu', false],
     'lookalike domain' => ['rafi@evilnorthsouth.edu', false],
 ]);
+
+test('sign-up attempts are rate limited, so a script cannot mass-create accounts', function () {
+    foreach (range(1, 6) as $i) {
+        $this->post('/register', ['name' => 'Spam', 'email' => "spam{$i}@g.bracu.ac.bd", 'password' => 'short', 'password_confirmation' => 'short']);
+    }
+
+    $this->post('/register', ['name' => 'Spam', 'email' => 'spam7@g.bracu.ac.bd'])->assertStatus(429);
+});

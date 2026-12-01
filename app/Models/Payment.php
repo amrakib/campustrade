@@ -58,9 +58,4 @@ class Payment extends Model
     {
         return $this->hasOne(ServiceBooking::class);
     }
-
-    public function isExpired(): bool
-    {
-        return $this->status === PaymentStatus::Initiated && $this->expires_at->isPast();
-    }
 }

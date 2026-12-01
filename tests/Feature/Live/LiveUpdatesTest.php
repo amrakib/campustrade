@@ -47,7 +47,8 @@ it('tells the buyer about a counter offer, with fresh navbar counts', function (
     expect($toBuyer)->toHaveCount(1)
         ->and($toBuyer[0]['message'])->toBe('Mehjabin Seller countered with Tk 1,050 for Calculus book.')
         ->and($toBuyer[0]['topics'])->toBe(['offers', 'listing:'.$listing->id])
-        ->and($toBuyer[0]['counts']['offers'])->toBe(1);
+        ->and($toBuyer[0]['counts']['offers'])->toBe(1)
+        ->and($toBuyer[0]['url'])->toBe('/offers'); // relative: works from a phone, and from the scheduler (APP_URL)
     expect(liveOn(userChannel($this->seller))[0]['message'])->toBe('Rafi Buyer offered Tk 900 for Calculus book.');
 });
 

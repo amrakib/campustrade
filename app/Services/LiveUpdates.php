@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -44,7 +45,8 @@ class LiveUpdates
         $this->send(fn () => new LiveUpdate([new PrivateChannel('App.Models.User.'.$user->id)], [
             'topics' => $topics,
             'message' => $message,
-            'url' => $url,
+            // Path only: the scheduler builds URLs from APP_URL, which a phone on the Wi-Fi can't reach.
+            'url' => $url === null ? null : Str::after($url, url('/')),
             'counts' => $this->counts->for($user),
         ]));
     }

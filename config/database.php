@@ -95,6 +95,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => 'prefer',
+            // timestamptz columns, but Laravel writes times without an offset: read them in the app's zone on every machine.
+            'timezone' => env('APP_TIMEZONE', 'Asia/Dhaka'),
         ],
 
         'sqlsrv' => [
