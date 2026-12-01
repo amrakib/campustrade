@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\CheckoutService;
+use App\Services\OfferService;
 use App\Services\OrderService;
 use App\Services\WantedRequestService;
 use Illuminate\Foundation\Inspiring;
@@ -28,3 +29,9 @@ Artisan::command('wanted:expire', function (WantedRequestService $wanted) {
 })->purpose('Close wanted requests that are past their 30 days (F3)');
 
 Schedule::command('wanted:expire')->hourly()->withoutOverlapping();
+
+Artisan::command('offers:expire', function (OfferService $offers) {
+    $this->info('Expired '.$offers->expireDue().' offer(s).');
+})->purpose('Close offers nobody answered or used within 48 hours (F9)');
+
+Schedule::command('offers:expire')->everyTenMinutes()->withoutOverlapping();
