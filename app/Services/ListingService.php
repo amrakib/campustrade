@@ -9,6 +9,7 @@ use App\Exceptions\ListingRefusal;
 use App\Models\Listing;
 use App\Models\ListingImage;
 use App\Models\User;
+use App\Notifications\ListingExpiringSoon;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -101,13 +102,42 @@ class ListingService
         return $this->setStatus($listing, $seller, 'withdraw', ListingStatus::Withdrawn);
     }
 
-    /** Back on sale for a full lifetime again. Renewing expired listings is F4's job. */
+    /** Back on sale for a full lifetime again. */
     public function republish(Listing $listing, User $seller): Listing
     {
-        return $this->setStatus($listing, $seller, 'republish', ListingStatus::Active, [
-            'expires_at' => now()->addDays((int) config('campustrade.listing_lifetime_days')),
-            'expiry_reminded_at' => null,
-        ]);
+        return $this->setStatus($listing, $seller, 'republish', ListingStatus::Active, $this->freshLifetime());
+    }
+
+    /** F4: another full lifetime, for an expired listing or one about to expire. */
+    public function renew(Listing $listing, User $seller): Listing
+    {
+        return $this->setStatus($listing, $seller, 'renew', ListingStatus::Active, $this->freshLifetime());
+    }
+
+    /** F4: active listings past their lifetime leave the board. Reserved ones are not active, so they never expire. */
+    public function expireOld(): int
+    {
+        return DB::transaction(function () {
+            // Lock in id order, like checkout does, so the two can't deadlock.
+            $ids = Listing::active()->where('expires_at', '<=', now())->orderBy('id')->lockForUpdate()->pluck('id');
+
+            return Listing::whereIn('id', $ids)->update(['status' => ListingStatus::Expired]);
+        });
+    }
+
+    /** F4: tell each seller once, a few days before their listing expires. */
+    public function remindExpiring(): int
+    {
+        return Listing::active()->with('seller')
+            ->whereNull('expiry_reminded_at')
+            ->where('expires_at', '>', now())
+            ->where('expires_at', '<=', now()->addDays((int) config('campustrade.listing_expiry_reminder_days')))
+            ->get()
+            ->each(function (Listing $listing) {
+                $listing->seller->notify(new ListingExpiringSoon($listing));
+                $listing->forceFill(['expiry_reminded_at' => now()])->save();
+            })
+            ->count();
     }
 
     /** Sold outside CampusTrade (e.g. to a friend), so it leaves the board. */
@@ -212,6 +242,12 @@ class ListingService
         foreach ([...$ordered, ...array_values($pool)] as $position => $photo) {
             $listing->images()->create([...$photo, 'position' => $position]);
         }
+    }
+
+    /** @return array<string, mixed> */
+    private function freshLifetime(): array
+    {
+        return ['expires_at' => now()->addDays((int) config('campustrade.listing_lifetime_days')), 'expiry_reminded_at' => null];
     }
 
     private function setStatus(Listing $listing, User $seller, string $ability, ListingStatus $status, array $extra = []): Listing

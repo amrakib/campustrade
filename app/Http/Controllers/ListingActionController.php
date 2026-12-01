@@ -27,6 +27,13 @@ class ListingActionController extends Controller
         return $this->run($request, $listing, 'Your listing is back on sale.', fn () => $this->listings->republish($listing, $request->user()));
     }
 
+    public function renew(Request $request, Listing $listing): RedirectResponse
+    {
+        $done = 'Renewed. It stays on the board for another '.config('campustrade.listing_lifetime_days').' days.';
+
+        return $this->run($request, $listing, $done, fn () => $this->listings->renew($listing, $request->user()));
+    }
+
     public function markSold(Request $request, Listing $listing): RedirectResponse
     {
         return $this->run($request, $listing, 'Marked as sold.', fn () => $this->listings->markSold($listing, $request->user()));

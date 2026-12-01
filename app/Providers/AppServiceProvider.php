@@ -10,6 +10,7 @@ use App\Models\Rental;
 use App\Models\Report;
 use App\Models\ServiceBooking;
 use App\Models\User;
+use App\Notifications\ListingExpiringSoon;
 use App\Notifications\WantedListingPosted;
 use App\Services\CartService;
 use App\Services\Payments\FakeGateway;
@@ -53,6 +54,8 @@ class AppServiceProvider extends ServiceProvider
             $user = auth()->user();
             $view->with('cartCount', $user ? app(CartService::class)->count($user) : 0);
             // F3: listings matching my wanted requests that I haven't looked at yet.
+            // F4: reminders that one of my listings is about to expire.
+            $view->with('renewCount', $user ? $user->unreadNotifications()->where('type', ListingExpiringSoon::class)->count() : 0);
             $view->with('wantedCount', $user ? $user->unreadNotifications()->where('type', WantedListingPosted::class)->count() : 0);
         });
 

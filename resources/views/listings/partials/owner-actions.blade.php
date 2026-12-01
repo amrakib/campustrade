@@ -1,10 +1,21 @@
 {{--
-    F1: what the owner can do with this listing right now. Reversible actions are one click;
+    F1/F4: what the owner can do with this listing right now. Reversible actions are one click;
     marking sold and deleting ask once more, in place (no modal).
 --}}
 @php use App\Enums\ListingStatus; @endphp
 
 @switch($listing->status)
+    @case(ListingStatus::Active)
+        @if ($listing->expiresSoon())
+            <p class="rounded-[var(--radius-control)] border-2 border-ink bg-marigold/30 px-3 py-2.5 text-sm font-semibold">Comes off the board on <time datetime="{{ $listing->expires_at->toIso8601String() }}">{{ $listing->expires_at->format('j M') }}</time>. Renew to keep it up.</p>
+            @can('renew', $listing)
+                <form method="POST" action="{{ route('listings.renew', $listing) }}">
+                    @csrf
+                    <button type="submit" class="btn-paint btn-rani w-full">Renew for {{ config('campustrade.listing_lifetime_days') }} days</button>
+                </form>
+            @endcan
+        @endif
+        @break
     @case(ListingStatus::Reserved)
         <p class="rounded-[var(--radius-control)] border-2 border-ink bg-marigold/30 px-3 py-2.5 text-sm font-semibold">A buyer is paying for this right now. If the payment doesn't go through, it comes back on sale by itself.</p>
         @break
@@ -25,11 +36,17 @@
         @break
     @case(ListingStatus::Expired)
         <p class="mb-1 text-sm text-ink-soft">This listing expired, so it's off the board.</p>
+        @can('renew', $listing)
+            <form method="POST" action="{{ route('listings.renew', $listing) }}">
+                @csrf
+                <button type="submit" class="btn-paint btn-rani w-full">Renew for {{ config('campustrade.listing_lifetime_days') }} days</button>
+            </form>
+        @endcan
         @break
 @endswitch
 
 @can('update', $listing)
-    <a href="{{ route('listings.edit', $listing) }}" class="btn-paint {{ $listing->status === ListingStatus::Active ? 'btn-rani' : 'btn-plate' }} w-full">Edit listing</a>
+    <a href="{{ route('listings.edit', $listing) }}" class="btn-paint {{ $listing->status === ListingStatus::Active && ! $listing->expiresSoon() ? 'btn-rani' : 'btn-plate' }} w-full">Edit listing</a>
 @endcan
 
 @can('markSold', $listing)
