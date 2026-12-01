@@ -72,9 +72,17 @@
                             <x-slot:footer>
                                 <div class="flex items-center justify-between gap-2 border-t-2 border-dashed border-tin-deep pt-3">
                                     <x-listing-status :status="$status" />
-                                    @can('update', $listing)
-                                        <a href="{{ route('listings.edit', $listing) }}" class="btn-paint btn-plate !min-h-0 !px-3 !py-1 text-sm hover:!translate-none">Edit</a>
-                                    @endcan
+                                    <div class="flex items-center gap-2">
+                                        @can('renew', $listing)
+                                            <form method="POST" action="{{ route('listings.renew', $listing) }}">
+                                                @csrf
+                                                <button type="submit" class="btn-paint btn-rani !min-h-0 !px-3 !py-1 text-sm hover:!translate-none" aria-label="Renew {{ $listing->title }}">Renew</button>
+                                            </form>
+                                        @endcan
+                                        @can('update', $listing)
+                                            <a href="{{ route('listings.edit', $listing) }}" class="btn-paint btn-plate !min-h-0 !px-3 !py-1 text-sm hover:!translate-none">Edit</a>
+                                        @endcan
+                                    </div>
                                 </div>
                             </x-slot:footer>
                         </x-listing-plate>

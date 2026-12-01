@@ -45,6 +45,13 @@ class ListingPolicy
         return $this->ownsActively($user, $listing) && $listing->status === ListingStatus::Withdrawn;
     }
 
+    /** F4: an expired listing, or an active one in its last few days, gets another full lifetime. */
+    public function renew(User $user, Listing $listing): bool
+    {
+        return $this->ownsActively($user, $listing)
+            && ($listing->status === ListingStatus::Expired || $listing->expiresSoon());
+    }
+
     public function markSold(User $user, Listing $listing): bool
     {
         return $listing->isOwnedBy($user) && $listing->status === ListingStatus::Active;

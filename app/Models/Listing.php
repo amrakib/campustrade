@@ -160,6 +160,13 @@ class Listing extends Model
         return $this->user_id === $user->id;
     }
 
+    /** F4: still on the board but inside the reminder window, so the seller may renew early. */
+    public function expiresSoon(): bool
+    {
+        return $this->status === ListingStatus::Active && $this->expires_at !== null
+            && $this->expires_at->lte(now()->addDays((int) config('campustrade.listing_expiry_reminder_days')));
+    }
+
     public function isAvailable(): bool
     {
         return $this->status === ListingStatus::Active;

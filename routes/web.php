@@ -40,6 +40,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/listings/{listing}', [ListingController::class, 'destroy'])->whereNumber('listing')->name('listings.destroy');
     Route::post('/listings/{listing}/withdraw', [ListingActionController::class, 'withdraw'])->whereNumber('listing')->name('listings.withdraw');
     Route::post('/listings/{listing}/republish', [ListingActionController::class, 'republish'])->whereNumber('listing')->name('listings.republish');
+    Route::post('/listings/{listing}/renew', [ListingActionController::class, 'renew'])->whereNumber('listing')->name('listings.renew');
     Route::post('/listings/{listing}/mark-sold', [ListingActionController::class, 'markSold'])->whereNumber('listing')->name('listings.mark-sold');
 
     // F21 Listing questions (public Q&A)

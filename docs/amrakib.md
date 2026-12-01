@@ -1217,3 +1217,24 @@ Checked at 440×956: the card slides from 102px above to its place in about 150m
 **Files:** `database/migrations/2026_12_01_100000_store_handover_code_encrypted.php`, `app/Services/MeetupService.php`, `app/Http/Controllers/MeetupController.php`, `app/Http/Requests/HandOverRequest.php`, `app/Http/Requests/ProposeMeetupRequest.php`, `app/Exceptions/HandoverCodeWrong.php`, `app/Models/Order.php`, `OrderService.php`, `OrderPolicy.php`, `OrderActionController.php`, `OrderController.php`, `resources/views/orders/show.blade.php`, `DemoSeeder`, `tests/Feature/Orders/HandoverCodeTest.php` and `MeetupTest.php`; `docs/ERD.md` and the class diagram (the column rename).
 
 **Concepts to review:** encryption vs hashing (which one can be shown again); why a counter has to be committed before throwing; `datetime-local` inputs and the app timezone (Asia/Dhaka).
+
+## 33. Merged Arnab's F4 (listing expiry) into main and my branch
+
+**What:** reviewed Arnab's PR #7 (F4: listings expire after 30 days, a reminder 3 days before, one-click renew), merged it into `main` on GitHub, then merged `main` into `amrakib`.
+
+**Review:** read the whole diff and ran the suite on his branch as it was (385 passed, Pint passed) before merging. Things I checked:
+- the expiry job locks listings in id order, like checkout, so the two can't deadlock;
+- reserved listings never expire;
+- renewing goes through `ListingPolicy::renew`.
+
+**Conflicts (2):** in both, we had each added lines in the same place, so I kept both sides.
+- **`routes/console.php`:** my `offers:expire` job and his `listings:expire` job.
+- **`layouts/site.blade.php`:** my Offers link and his My listings renew badge. Arnab had replaced his Wanted badge with a shared `partials/nav-badge.blade.php`, so I switched my Offers badge to it and deleted my copy (`offers/partials/badge.blade.php`). It looks the same, and there's now one badge file for the whole navbar.
+
+**How F4 meets F9:** an expired listing isn't `active`, so its offers stop: the offer badge and the listing page skip it, and accepting or countering is refused with "no longer on sale". Renewing makes it active again and leaves the offers alone.
+
+**Commands:** `gh pr view 7`, `gh api -X PUT repos/amrakib/campustrade/pulls/7/merge -f merge_method=merge` (the GitHub CLI was newly installed with winget; `gh pr merge` hit a GitHub server error, so I used the REST endpoint), `git merge origin/main`.
+
+**Result:** 446 tests pass (my 439 + his 7), Pint passes.
+
+**Concepts to review:** a trial merge (`git merge --no-commit`, then `git merge --abort`); "both added" conflicts vs real ones; merging `main` into a feature branch.

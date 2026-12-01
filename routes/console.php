@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\CheckoutService;
+use App\Services\ListingService;
 use App\Services\OfferService;
 use App\Services\OrderService;
 use App\Services\WantedRequestService;
@@ -35,3 +36,10 @@ Artisan::command('offers:expire', function (OfferService $offers) {
 })->purpose('Close offers nobody answered or used within 48 hours (F9)');
 
 Schedule::command('offers:expire')->everyTenMinutes()->withoutOverlapping();
+
+Artisan::command('listings:expire', function (ListingService $listings) {
+    $expired = $listings->expireOld();
+    $this->info("Expired {$expired} listing(s); reminded {$listings->remindExpiring()} seller(s).");
+})->purpose('Take listings off the board after 30 days and remind sellers 3 days before (F4)');
+
+Schedule::command('listings:expire')->hourly()->withoutOverlapping();

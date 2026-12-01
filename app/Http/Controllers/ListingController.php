@@ -12,6 +12,7 @@ use App\Http\Requests\StoreListingRequest;
 use App\Http\Requests\UpdateListingRequest;
 use App\Models\Category;
 use App\Models\Listing;
+use App\Notifications\ListingExpiringSoon;
 use App\Services\ListingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,6 +44,9 @@ class ListingController extends Controller
         $counts = collect(self::MINE_FILTERS)->map(fn (?array $group) => $group === null
             ? $perStatus->sum()
             : collect($group)->sum(fn (ListingStatus $status) => $perStatus[$status->value] ?? 0));
+
+        // F4: expiry reminders are answered here, so the My listings badge clears.
+        $user->unreadNotifications()->where('type', ListingExpiringSoon::class)->update(['read_at' => now()]);
 
         return view('listings.mine', [
             'listings' => $user->listings()
