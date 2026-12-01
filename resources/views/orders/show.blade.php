@@ -37,6 +37,73 @@
                     </div>
                 </div>
 
+                {{-- F10: where and when to meet. Shown once the seller confirms; either side proposes, the other agrees. --}}
+                @php $meetup = $order->meetup; @endphp
+                @if ($meetup || Gate::allows('arrangeMeetup', $order))
+                    <div class="plate px-5 py-5" id="meetup" x-data="{ editing: {{ $errors->hasAny(['location', 'scheduled_at']) ? 'true' : 'false' }} }">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-lg font-bold">Meetup</h2>
+                            @if ($meetup)
+                                <span class="inline-flex items-center rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-bold {{ $meetup->status === \App\Enums\MeetupStatus::Agreed ? 'bg-field text-white' : 'bg-marigold text-ink' }}">
+                                    {{ $meetup->status === \App\Enums\MeetupStatus::Agreed ? 'Agreed' : 'Waiting for an answer' }}
+                                </span>
+                            @endif
+                        </div>
+
+                        @if ($meetup)
+                            <dl class="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
+                                <dt class="font-semibold text-ink-soft">Where</dt>
+                                <dd class="inline-flex items-center gap-1"><x-icon name="pin" class="size-4 shrink-0" />{{ $meetup->location }}</dd>
+                                <dt class="font-semibold text-ink-soft">When</dt>
+                                <dd class="numerals"><time datetime="{{ $meetup->scheduled_at->toIso8601String() }}">{{ $meetup->scheduled_at->format('D j M, g:i a') }}</time></dd>
+                            </dl>
+                            <p class="mt-2 text-xs text-ink-soft">
+                                Proposed by {{ $meetup->proposed_by === auth()->id() ? 'you' : Str::of(($meetup->proposed_by === $order->buyer_id ? $order->buyer : $order->seller)->name)->before(' ') }}.
+                            </p>
+                        @else
+                            <p class="mt-2 text-sm text-ink-soft">Suggest a public place on campus and a time that suits you; the other person agrees or suggests another.</p>
+                        @endif
+
+                        <div class="mt-4 flex flex-wrap items-center gap-3" x-show="!editing">
+                            @can('agreeMeetup', $order)
+                                <form method="POST" action="{{ route('orders.meetup.agree', $order) }}">@csrf<button type="submit" class="btn-paint btn-marigold !min-h-10 !py-2 text-sm">Agree to this</button></form>
+                            @endcan
+                            @can('arrangeMeetup', $order)
+                                <button type="button" @click="editing = true" class="{{ $meetup ? 'link-paint text-sm font-semibold text-cobalt underline' : 'btn-paint btn-plate !min-h-10 !py-2 text-sm' }}">
+                                    {{ $meetup ? 'Suggest another time or place' : 'Suggest a meetup' }}
+                                </button>
+                            @endcan
+                        </div>
+
+                        @can('arrangeMeetup', $order)
+                            <form method="POST" action="{{ route('orders.meetup.propose', $order) }}" class="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-start" x-show="editing" x-cloak>
+                                @csrf
+                                @method('PUT')
+                                <div>
+                                    <label for="meetup-location" class="mb-1 block text-sm font-semibold">Where</label>
+                                    <input id="meetup-location" name="location" maxlength="150" required value="{{ old('location', $meetup?->location) }}" placeholder="Library entrance"
+                                           aria-invalid="{{ $errors->has('location') ? 'true' : 'false' }}"
+                                           class="h-11 w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 focus:border-ink focus:shadow-[0_0_0_3px_var(--color-cobalt)] focus:outline-none focus:ring-0 aria-[invalid=true]:border-danger">
+                                    <x-input-error :messages="$errors->get('location')" />
+                                </div>
+                                <div>
+                                    <label for="meetup-time" class="mb-1 block text-sm font-semibold">When</label>
+                                    <input id="meetup-time" type="datetime-local" name="scheduled_at" required
+                                           min="{{ now()->format('Y-m-d\TH:i') }}" max="{{ now()->addDays(\App\Http\Requests\ProposeMeetupRequest::MAX_DAYS_AHEAD)->format('Y-m-d\TH:i') }}"
+                                           value="{{ old('scheduled_at', $meetup?->scheduled_at?->format('Y-m-d\TH:i')) }}"
+                                           aria-invalid="{{ $errors->has('scheduled_at') ? 'true' : 'false' }}"
+                                           class="numerals h-11 w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 focus:border-ink focus:shadow-[0_0_0_3px_var(--color-cobalt)] focus:outline-none focus:ring-0 aria-[invalid=true]:border-danger">
+                                    <x-input-error :messages="$errors->get('scheduled_at')" />
+                                </div>
+                                <div class="flex items-center gap-3 sm:pt-6">
+                                    <button type="submit" class="btn-paint btn-marigold !min-h-11">Propose</button>
+                                    <button type="button" @click="editing = false" class="link-paint text-sm font-semibold text-cobalt underline">Cancel</button>
+                                </div>
+                            </form>
+                        @endcan
+                    </div>
+                @endif
+
                 <div class="plate px-5 py-5">
                     <h2 class="text-lg font-bold">History</h2>
                     <ol class="mt-4 flex flex-col gap-4 border-l-2 border-ink pl-5">

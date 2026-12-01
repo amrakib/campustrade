@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\MeetupStatus;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\User;
@@ -37,6 +38,20 @@ class OrderPolicy
             $this->isBuyer($user, $order) => $order->status === OrderStatus::Placed,
             default => false,
         };
+    }
+
+    /** F10: either party proposes a meetup while the order waits for handover. */
+    public function arrangeMeetup(User $user, Order $order): bool
+    {
+        return ($this->isBuyer($user, $order) || $this->isSeller($user, $order)) && $order->status === OrderStatus::Confirmed;
+    }
+
+    /** F10: the other party agrees to the proposal; you can't agree to your own. */
+    public function agreeMeetup(User $user, Order $order): bool
+    {
+        return $this->arrangeMeetup($user, $order)
+            && $order->meetup?->status === MeetupStatus::Proposed
+            && $order->meetup->proposed_by !== $user->id;
     }
 
     public function complete(User $user, Order $order): bool

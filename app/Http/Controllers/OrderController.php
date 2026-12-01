@@ -41,7 +41,7 @@ class OrderController extends Controller
 
         Gate::authorize('view', $order);
 
-        $order->load(['items.listing.images', 'buyer', 'seller', 'payment', 'statusHistories.changedBy']);
+        $order->load(['items.listing.images', 'buyer', 'seller', 'payment', 'statusHistories.changedBy', 'meetup']); // F10: the meetup panel
         $refundDue = $order->status === OrderStatus::Cancelled && $order->payment->status === PaymentStatus::Paid;
 
         return view('orders.show', [

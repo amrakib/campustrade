@@ -7,6 +7,7 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingActionController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingQuestionController;
+use App\Http\Controllers\MeetupController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OrderActionController;
 use App\Http\Controllers\OrderController;
@@ -77,6 +78,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/orders/{order:number}/hand-over', [OrderActionController::class, 'handOver'])->name('orders.hand-over');
     Route::post('/orders/{order:number}/cancel', [OrderActionController::class, 'cancel'])->name('orders.cancel');
     Route::post('/orders/{order:number}/complete', [OrderActionController::class, 'complete'])->name('orders.complete');
+
+    // F10 Meetup
+    Route::put('/orders/{order:number}/meetup', [MeetupController::class, 'propose'])->name('orders.meetup.propose');
+    Route::post('/orders/{order:number}/meetup/agree', [MeetupController::class, 'agree'])->name('orders.meetup.agree');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
