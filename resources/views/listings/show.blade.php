@@ -136,6 +136,7 @@
                         </p>
                     @endif
                 </div>
+                @include('offers.partials.panel')
             </aside>
         </div>
     </section>

@@ -7,6 +7,7 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingActionController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingQuestionController;
+use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OrderActionController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentCallbackController;
@@ -44,6 +45,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/listings/{listing}/questions', [ListingQuestionController::class, 'store'])->whereNumber('listing')->middleware('throttle:10,1')->name('questions.store');
     Route::put('/questions/{question}/answer', [ListingQuestionController::class, 'answer'])->whereNumber('question')->name('questions.answer');
     Route::delete('/questions/{question}', [ListingQuestionController::class, 'destroy'])->whereNumber('question')->name('questions.destroy');
+
+    // F9 Offers and negotiation
+    Route::get('/offers', [OfferController::class, 'index'])->name('offers.index');
+    Route::post('/listings/{listing}/offers', [OfferController::class, 'store'])->whereNumber('listing')->middleware('throttle:10,1')->name('offers.store');
+    Route::post('/offers/{offer}/accept', [OfferController::class, 'accept'])->whereNumber('offer')->name('offers.accept');
+    Route::post('/offers/{offer}/reject', [OfferController::class, 'reject'])->whereNumber('offer')->name('offers.reject');
+    Route::post('/offers/{offer}/counter', [OfferController::class, 'counter'])->whereNumber('offer')->name('offers.counter');
+    Route::post('/offers/{offer}/withdraw', [OfferController::class, 'withdraw'])->whereNumber('offer')->name('offers.withdraw');
 
     // F3 Wanted requests
     Route::get('/wanted', [WantedRequestController::class, 'index'])->name('wanted.index');

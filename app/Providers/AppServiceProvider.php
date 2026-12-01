@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Enums\OfferStatus;
 use App\Models\Listing;
 use App\Models\ListingQuestion;
+use App\Models\Offer;
 use App\Models\Order;
 use App\Models\PayoutRequest;
 use App\Models\Rental;
@@ -54,6 +56,10 @@ class AppServiceProvider extends ServiceProvider
             $view->with('cartCount', $user ? app(CartService::class)->count($user) : 0);
             // F3: listings matching my wanted requests that I haven't looked at yet.
             $view->with('wantedCount', $user ? $user->unreadNotifications()->where('type', WantedListingPosted::class)->count() : 0);
+            // F9: offers waiting on me: pending offers on my listings, and counters on my offers.
+            $view->with('offersWaiting', $user ? Offer::query()->where('expires_at', '>', now())->where(fn ($q) => $q
+                ->where(fn ($q) => $q->where('status', OfferStatus::Pending)->whereHas('listing', fn ($l) => $l->where('user_id', $user->id)))
+                ->orWhere(fn ($q) => $q->where('status', OfferStatus::Countered)->where('buyer_id', $user->id)))->count() : 0);
         });
 
         // Catch N+1 queries and silently dropped attributes during development.

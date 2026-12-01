@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\ListingCondition;
 use App\Enums\ListingStatus;
 use App\Enums\ListingType;
+use App\Enums\OfferStatus;
 use App\Exceptions\ListingChanged;
 use App\Exceptions\ListingRefusal;
 use App\Http\Requests\StoreListingRequest;
@@ -81,6 +82,9 @@ class ListingController extends Controller
             'listing' => $listing,
             'isOwner' => $user !== null && $listing->isOwnedBy($user),
             'inCart' => $user !== null && $user->cartItems()->where('listing_id', $listing->id)->exists(),
+            // F9: the buyer's offer still in play here, and for the seller, how many offers await an answer.
+            'myOffer' => $user ? $listing->offers()->where('buyer_id', $user->id)->live()->latest()->first() : null,
+            'waitingOffers' => $user && $listing->isOwnedBy($user) ? $listing->offers()->where('status', OfferStatus::Pending)->where('expires_at', '>', now())->count() : 0,
         ]);
     }
 
