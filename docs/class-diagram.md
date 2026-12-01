@@ -134,7 +134,7 @@ class Order {
   -OrderStatus status
   -decimal subtotal
   -decimal commission_amount
-  -string handover_code_hash
+  -string handover_code
   -int handover_attempts
   -datetime completed_at
   -string cancellation_reason

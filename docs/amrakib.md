@@ -1158,3 +1158,62 @@ Problem: at first it stalled at 12px. My closed-state rules sat in `@layer compo
 - Alpine `x-transition` runs on the frame with `[&>div]:` classes that move the card. The frame has a matching dummy opacity transition so Alpine waits for the card's slide before hiding it.
 
 Checked at 440×956: the card slides from 102px above to its place in about 150ms, the closing frame shows the whole card rising, items work, taps below the card reach the page, and tapping outside closes it.
+
+## 31. F9 Offers and Negotiation
+
+**What:** a buyer can offer a price below the listing price; the seller accepts, declines or counters; the buyer accepts or declines a counter, or withdraws. Every step gives the other side 48 hours, and an accepted offer becomes the buyer's price at checkout for 48 hours.
+
+**Why it works this way:** the SRS says offers must be below the price, sellers can accept, reject or counter, and offers expire after 48 hours. I decided that accepting an offer is a price for that buyer, not a hold: the listing stays on sale, so nobody is blocked by a deal that never gets paid.
+
+**How it flows through MVC:**
+- **Model:** `Offer`.
+  - `scopeLive()` is "still in play" (pending, countered or accepted, and not past `expires_at`).
+  - `Offer::pricesFor($buyer, $listings)` is the one place the agreed price is worked out: the accepted offer's price, or the listing price if the seller has since lowered it below that. The cart, checkout and the late-payment path all use it, so they can't disagree.
+- **Policy:** `OfferPolicy` decides whose turn it is:
+  - make: a student on someone else's active sale listing;
+  - respond: the seller on a pending offer;
+  - answerCounter: the buyer on a countered offer;
+  - withdraw: the buyer while the offer is open.
+- **Service:** `OfferService` locks the offer row (`FOR UPDATE`), re-checks the policy on the locked row and only then changes it, so a stale page gets "This offer has already been answered or has expired." instead of an error.
+  - A double submit hits the database's partial unique index (one open offer per buyer per listing), and the service turns SQLSTATE 23505 into a friendly message.
+- **Controller:** `OfferController` is thin: one Form Request (`OfferAmountRequest`, which accepts "1,200") for both offers and counters, and `Gate::authorize('view')` so outsiders get 403.
+- **Views:**
+  - the listing page panel (`offers/partials/panel`): the form, or your offer's state and its buttons; for the seller, "N offers waiting";
+  - `/offers` with "Offers I made" and "Offers on my listings";
+  - an "Offers" navbar link with a badge counting offers waiting on you.
+- **Payment:** when the order is paid (`placed`), the listener `MarkOfferUsed` (on `OrderStatusChanged`, after the commit) marks the offer `used`. A cancelled checkout leaves it `accepted`, so the buyer can try again.
+- **Expiry:** `offers:expire` runs every 10 minutes.
+
+**Files:**
+- **Logic:** `app/Services/OfferService.php`, `app/Policies/OfferPolicy.php`, `app/Exceptions/OfferRefusal.php`, `app/Http/Controllers/OfferController.php`, `app/Http/Requests/OfferAmountRequest.php`, `app/Listeners/MarkOfferUsed.php`.
+- **Changed:** `app/Models/Offer.php`, `CartItem.php`, `CartService.php`, `CheckoutService.php`, `PaymentCallbackService.php`, `ListingController::show`, `AppServiceProvider`, `routes/web.php`, `routes/console.php`.
+- **Views:** `resources/views/offers/*`, and one line in `listings/show`, `layouts/site`, `cart/partials/board` and `checkout/show`.
+- **Tests:** `tests/Feature/Offers/*` (39).
+
+**Not done:** real-time status updates. They need Laravel Reverb (F16, Jami's), so statuses refresh when the page loads; it's marked with a `shortcut:` comment in `OfferService`.
+
+**Concepts to review:** row locks and re-checking a policy on the locked row; partial unique indexes; event listeners after commit; keeping one pricing rule in one place.
+
+## 32. F10 Meetup and Handover Code
+
+**What:** when the seller confirms an order, it gets a random 6-digit handover code.
+- **The buyer** sees the code on the order page.
+- **The seller** types it in to hand the order over; the old "Mark handed over" button is gone. Spaces are fine ("123 456").
+- **Wrong codes:** each one counts, and the 5th locks the handover. The seller can then only cancel, which refunds the buyer.
+- **Meetup:** either party proposes a place and a time (within 14 days), and the other agrees or suggests another.
+
+**Key decision, the code is stored encrypted, not hashed:** the column was planned as `handover_code_hash`, but a hash can't be shown again, and the buyer needs to see the code whenever they meet the seller.
+- A new migration renames it to `handover_code` (text), and `Order` uses Laravel's `encrypted` cast. It's in `$hidden`, so it never reaches JSON.
+- The migration also clears the old bcrypt values and gives already-confirmed orders a fresh code, so teammates' existing databases don't crash trying to decrypt a hash.
+
+**How:**
+- **Counting wrong codes:** `OrderService::markHandedOver($order, $seller, $code)` compares with `hash_equals`. On a wrong code it saves the new attempt count, returns from the transaction, and only *then* throws `HandoverCodeWrong`. If it threw inside the transaction, the rollback would undo the count and the lock would never trigger.
+- **Rules:** `OrderPolicy` gains `arrangeMeetup` and `agreeMeetup` (you can't agree to your own proposal), and `handOver` now also requires the handover not to be locked.
+- **Meetups:** `MeetupService` follows the same lock-and-recheck pattern as `OrderService`.
+- **Not required:** a meetup isn't needed to hand over (a seller might deliver some other way); the code alone confirms the handover.
+
+**Checked end to end in the browser:** offer Tk 900 on a Tk 1,200 book → counter Tk 1,050 → accept → the cart shows Tk 1,050 with "Your offer" → pay on the fake gateway → the order item is Tk 1,050 → confirm → the buyer sees the code → meetup proposed and agreed → wrong code ("4 tries left") → right code → handed over.
+
+**Files:** `database/migrations/2026_12_01_100000_store_handover_code_encrypted.php`, `app/Services/MeetupService.php`, `app/Http/Controllers/MeetupController.php`, `app/Http/Requests/HandOverRequest.php`, `app/Http/Requests/ProposeMeetupRequest.php`, `app/Exceptions/HandoverCodeWrong.php`, `app/Models/Order.php`, `OrderService.php`, `OrderPolicy.php`, `OrderActionController.php`, `OrderController.php`, `resources/views/orders/show.blade.php`, `DemoSeeder`, `tests/Feature/Orders/HandoverCodeTest.php` and `MeetupTest.php`; `docs/ERD.md` and the class diagram (the column rename).
+
+**Concepts to review:** encryption vs hashing (which one can be shown again); why a counter has to be committed before throwing; `datetime-local` inputs and the app timezone (Asia/Dhaka).

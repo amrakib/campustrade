@@ -173,7 +173,7 @@ erDiagram
         varchar status "pending_payment | placed | confirmed | handed_over | completed | cancelled"
         numeric subtotal
         numeric commission_amount "snapshot of platform cut (F20)"
-        varchar handover_code_hash "one-time code, hashed (F10)"
+        text handover_code "one-time code, encrypted so the buyer can see it (F10)"
         smallint handover_attempts "locks at 5"
         timestamptz handover_locked_at
         timestamptz handed_over_at "starts the 24 h auto-complete window"
