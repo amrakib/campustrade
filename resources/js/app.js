@@ -2,6 +2,7 @@ import './bootstrap';
 
 import Alpine from 'alpinejs';
 import listingForm from './listing-form';
+import { startLive } from './live';
 
 /*
  * Landing page demo: one real listing walks through the safety mechanism
@@ -381,6 +382,34 @@ window.Alpine = Alpine;
 Alpine.data('listingForm', listingForm);
 
 Alpine.start();
+
+/*
+ * Live updates (live.js). On the home board a new listing doesn't jump into view while someone is
+ * browsing: a button counts them, and a click brings the board up to date.
+ */
+let newListings = 0;
+startLive({
+    onBoardPosted() {
+        newListings += 1;
+        let bar = document.getElementById('new-listings');
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'new-listings';
+            bar.className = 'pointer-events-none fixed inset-x-0 top-24 z-40 flex justify-center px-4';
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'anim-pop pointer-events-auto btn-paint btn-marigold !min-h-10 !py-2 shadow-[0_14px_32px_-14px_rgb(22_18_15/0.5)]';
+            button.addEventListener('click', () => {
+                bar.remove();
+                newListings = 0;
+                loadFresh(window.location.href.split('#')[0] + '#fresh', { push: false, scroll: true });
+            });
+            bar.append(button);
+            document.body.append(bar);
+        }
+        bar.firstElementChild.textContent = `${newListings} new ${newListings === 1 ? 'listing' : 'listings'} · Show`;
+    },
+});
 
 /*
  * Navbar scroll-progress path: a line 5px below the painted navbar stripe that

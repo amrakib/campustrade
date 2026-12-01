@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#16120f">
+    @auth <meta name="user-id" content="{{ auth()->id() }}"> @endauth {{-- live updates listen on this student's private channel --}}
     <title>{{ isset($title) ? $title.' · ' : '' }}{{ config('app.name', 'CampusTrade') }}</title>
     <meta name="description" content="{{ $description ?? 'Buy, sell, rent and book services from students on your campus.' }}">
     @include('partials.motion-ready')
@@ -22,10 +23,10 @@
                 <li><a href="{{ route('home') }}#fresh" class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Browse</a></li>
                 <li><a href="{{ route('home') }}#how" class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">How it works</a></li>
                 @auth
-                    <li><a href="{{ route('orders.index') }}" @if (request()->routeIs('orders.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Orders @include('partials.nav-badge', ['count' => $ordersWaiting, 'label' => 'order waiting for you|orders waiting for you'])</a></li>
-                    <li><a href="{{ route('offers.index') }}" @if (request()->routeIs('offers.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Offers @include('partials.nav-badge', ['count' => $offersWaiting, 'label' => 'offer waiting for you|offers waiting for you'])</a></li>
-                    <li><a href="{{ route('listings.mine') }}" @if (request()->routeIs('listings.mine', 'listings.create', 'listings.edit')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">My listings @include('partials.nav-badge', ['count' => $renewCount, 'label' => 'listing to renew|listings to renew'])</a></li>
-                    <li><a href="{{ route('wanted.index') }}" @if (request()->routeIs('wanted.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Wanted @include('partials.nav-badge', ['count' => $wantedCount, 'label' => 'new match|new matches'])</a></li>
+                    <li><a href="{{ route('orders.index') }}" @if (request()->routeIs('orders.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Orders @include('partials.nav-badge', ['key' => 'orders', 'count' => $nav['orders'], 'label' => 'order waiting for you|orders waiting for you'])</a></li>
+                    <li><a href="{{ route('offers.index') }}" @if (request()->routeIs('offers.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Offers @include('partials.nav-badge', ['key' => 'offers', 'count' => $nav['offers'], 'label' => 'offer waiting for you|offers waiting for you'])</a></li>
+                    <li><a href="{{ route('listings.mine') }}" @if (request()->routeIs('listings.mine', 'listings.create', 'listings.edit')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">My listings @include('partials.nav-badge', ['key' => 'renew', 'count' => $nav['renew'], 'label' => 'listing to renew|listings to renew'])</a></li>
+                    <li><a href="{{ route('wanted.index') }}" @if (request()->routeIs('wanted.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Wanted @include('partials.nav-badge', ['key' => 'wanted', 'count' => $nav['wanted'], 'label' => 'new match|new matches'])</a></li>
                 @endauth
             </ul>
 
@@ -82,10 +83,10 @@
                 <li><a @click="open = false" href="{{ route('home') }}#fresh" class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative">Browse</a></li>
                 <li><a @click="open = false" href="{{ route('home') }}#how" class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative">How it works</a></li>
                 @auth
-                    <li><a href="{{ route('orders.index') }}" @if (request()->routeIs('orders.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Orders @include('partials.nav-badge', ['count' => $ordersWaiting, 'label' => 'order waiting for you|orders waiting for you'])</a></li>
-                    <li><a href="{{ route('offers.index') }}" @if (request()->routeIs('offers.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Offers @include('partials.nav-badge', ['count' => $offersWaiting, 'label' => 'offer waiting for you|offers waiting for you'])</a></li>
-                    <li><a href="{{ route('listings.mine') }}" @if (request()->routeIs('listings.mine', 'listings.create', 'listings.edit')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">My listings @include('partials.nav-badge', ['count' => $renewCount, 'label' => 'listing to renew|listings to renew'])</a></li>
-                    <li><a href="{{ route('wanted.index') }}" @if (request()->routeIs('wanted.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Wanted @include('partials.nav-badge', ['count' => $wantedCount, 'label' => 'new match|new matches'])</a></li>
+                    <li><a href="{{ route('orders.index') }}" @if (request()->routeIs('orders.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Orders @include('partials.nav-badge', ['key' => 'orders', 'count' => $nav['orders'], 'label' => 'order waiting for you|orders waiting for you'])</a></li>
+                    <li><a href="{{ route('offers.index') }}" @if (request()->routeIs('offers.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Offers @include('partials.nav-badge', ['key' => 'offers', 'count' => $nav['offers'], 'label' => 'offer waiting for you|offers waiting for you'])</a></li>
+                    <li><a href="{{ route('listings.mine') }}" @if (request()->routeIs('listings.mine', 'listings.create', 'listings.edit')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">My listings @include('partials.nav-badge', ['key' => 'renew', 'count' => $nav['renew'], 'label' => 'listing to renew|listings to renew'])</a></li>
+                    <li><a href="{{ route('wanted.index') }}" @if (request()->routeIs('wanted.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Wanted @include('partials.nav-badge', ['key' => 'wanted', 'count' => $nav['wanted'], 'label' => 'new match|new matches'])</a></li>
                 @endauth
                 @auth
                     <li><a href="{{ route('dashboard') }}" class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative">Dashboard</a></li>
@@ -114,6 +115,9 @@
 
     {{-- Polite announcements for in-place cart updates (screen readers). --}}
     <div id="cart-live" class="sr-only" aria-live="polite"></div>
+
+    {{-- Live updates (resources/js/live.js): short notes when something changes for you, bottom right (bottom on phones). --}}
+    <div id="live-toasts" class="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4 sm:inset-x-auto sm:right-6 sm:items-end sm:px-0" aria-live="polite"></div>
 
     <main id="main" class="flex-1">
         {{ $slot }}

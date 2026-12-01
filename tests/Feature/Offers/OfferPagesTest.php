@@ -67,7 +67,7 @@ it('counts offers waiting on me in the navbar', function () {
     Offer::factory()->create(['listing_id' => $this->listing->id, 'buyer_id' => $this->buyer->id, 'amount' => 1200]);
 
     $this->actingAs($this->seller)->get('/')->assertOk()->assertSee('1 offer waiting for you');
-    $this->actingAs($this->buyer)->get('/')->assertOk()->assertDontSee('offer waiting for you');
+    $this->actingAs($this->buyer)->get('/')->assertOk()->assertDontSee('offer waiting for you</span>', false); // no count read out (the label also sits in data-label)
 });
 
 it('lets the seller accept and counter over HTTP', function () {
@@ -99,8 +99,8 @@ it('does not count offers on a listing that is no longer on sale as waiting', fu
     Offer::factory()->create(['listing_id' => $this->listing->id, 'buyer_id' => $this->buyer->id, 'amount' => 1200]);
     $this->listing->forceFill(['status' => 'sold'])->save();
 
-    $this->actingAs($this->seller)->get('/')->assertOk()->assertDontSee('offer waiting for you');
-    $this->actingAs($this->seller)->get(route('listings.show', $this->listing))->assertOk()->assertDontSee('offer waiting');
+    $this->actingAs($this->seller)->get('/')->assertOk()->assertDontSee('offer waiting for you</span>', false);
+    $this->actingAs($this->seller)->get(route('listings.show', $this->listing))->assertOk()->assertDontSee('waiting for your answer');
 });
 
 it('keeps money maths out of the offer form and keeps a failed counter amount', function () {

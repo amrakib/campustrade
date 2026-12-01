@@ -14,7 +14,7 @@
     ];
 @endphp
 <x-site-layout title="My listings">
-    <section class="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-10 sm:px-6 md:py-12 lg:px-8" aria-labelledby="mine-title">
+    <section id="my-listings" data-live="my-listings {{ $listings->map(fn ($l) => 'listing:'.$l->id)->implode(' ') }}" class="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-10 sm:px-6 md:py-12 lg:px-8" aria-labelledby="mine-title">
         <div class="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
             <h1 id="mine-title" class="sign-paint text-4xl md:text-5xl">My listings</h1>
             @can('create', App\Models\Listing::class)

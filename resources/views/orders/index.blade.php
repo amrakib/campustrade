@@ -1,6 +1,6 @@
 {{-- F8 My Orders: one list per side of the trade, newest first. --}}
 <x-site-layout title="Your orders">
-    <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="orders-title">
+    <section id="orders" data-live="orders" class="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="orders-title">
         <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
             <h1 id="orders-title" class="sign-paint text-4xl md:text-5xl">Your orders</h1>
             <a href="{{ route('home') }}#fresh" class="link-paint font-semibold text-cobalt underline">Keep browsing</a>

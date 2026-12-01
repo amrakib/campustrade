@@ -7,7 +7,7 @@
     $field = 'flex h-9 min-w-0 items-center gap-1 rounded-xl border-2 border-ink bg-white px-2.5 text-sm focus-within:shadow-[0_0_0_3px_var(--color-cobalt)]';
 @endphp
 <x-site-layout title="Your offers">
-    <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="offers-title">
+    <section id="offers" data-live="offers" class="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="offers-title">
         <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
             <h1 id="offers-title" class="sign-paint text-4xl md:text-5xl">Your offers</h1>
             <a href="{{ route('home') }}#fresh" class="link-paint font-semibold text-cobalt underline">Keep browsing</a>

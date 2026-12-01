@@ -4,7 +4,7 @@
     use App\Services\CartSummary;
 @endphp
 <x-site-layout title="Wanted">
-    <section class="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-10 sm:px-6 md:py-12 lg:px-8" aria-labelledby="wanted-title">
+    <section id="wanted" data-live="wanted" class="mx-auto max-w-7xl 2xl:max-w-[90rem] px-4 py-10 sm:px-6 md:py-12 lg:px-8" aria-labelledby="wanted-title">
         <div class="mb-6">
             <h1 id="wanted-title" class="sign-paint text-4xl md:text-5xl">Wanted</h1>
             <p class="mt-3 max-w-[60ch] text-ink-soft">Say what you're looking for. When someone lists it, you'll see it here and on the Wanted link.</p>

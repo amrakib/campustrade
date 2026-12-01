@@ -16,9 +16,11 @@ use Illuminate\Support\Facades\Gate;
  */
 class MeetupService
 {
+    public function __construct(private readonly LiveUpdates $live) {}
+
     public function propose(Order $order, User $user, string $location, Carbon $at): Order
     {
-        return $this->act($order, $user, 'arrangeMeetup', function (Order $o) use ($user, $location, $at) {
+        $o = $this->act($order, $user, 'arrangeMeetup', function (Order $o) use ($user, $location, $at) {
             $meetup = $o->meetup ?? $o->meetup()->make();
             $meetup->forceFill([
                 'location' => $location,
@@ -28,11 +30,24 @@ class MeetupService
                 'agreed_at' => null,
             ])->save();
         });
+
+        return tap($o, fn () => $this->tellOther($o, $user, 'suggested meeting'));
     }
 
     public function agree(Order $order, User $user): Order
     {
-        return $this->act($order, $user, 'agreeMeetup', fn (Order $o) => $o->meetup->forceFill(['status' => MeetupStatus::Agreed, 'agreed_at' => now()])->save());
+        $o = $this->act($order, $user, 'agreeMeetup', fn (Order $o) => $o->meetup->forceFill(['status' => MeetupStatus::Agreed, 'agreed_at' => now()])->save());
+
+        return tap($o, fn () => $this->tellOther($o, $user, 'agreed to meet'));
+    }
+
+    /** Live: the other party's order page refreshes, and they read who suggested or agreed what. */
+    private function tellOther(Order $order, User $user, string $did): void
+    {
+        $order->loadMissing(['buyer', 'seller']);
+        $other = $user->is($order->buyer) ? $order->seller : $order->buyer;
+        $when = $order->meetup->scheduled_at->format('j M, g:i a');
+        $this->live->user($other, ['order:'.$order->number], "{$user->name} {$did} at {$order->meetup->location}, {$when} ({$order->number}).", route('orders.show', $order));
     }
 
     private function act(Order $order, User $user, string $ability, callable $change): Order

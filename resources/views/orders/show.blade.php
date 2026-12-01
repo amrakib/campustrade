@@ -1,6 +1,6 @@
 {{-- F8 one order: items, total, the actions this viewer may take, and every status change with its time. --}}
 <x-site-layout :title="$order->number">
-    <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="order-title">
+    <section id="order" data-live="order:{{ $order->number }}" class="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="order-title">
         <div class="mb-8 flex flex-wrap items-end justify-between gap-3">
             <div>
                 <h1 id="order-title" class="sign-paint numerals text-4xl md:text-5xl">{{ $order->number }}</h1>

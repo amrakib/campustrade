@@ -12,7 +12,7 @@ Schema: `docs/ERD.md`. Product context: `PRODUCT.md`. Setup and run commands: `R
 - PHP 8.3, Laravel 12 (MVC), Breeze (Blade) auth, Pest tests.
 - Views: Blade + Tailwind CSS 4 + daisyUI 5 + Alpine.js, built with Vite.
 - PostgreSQL 16 via Eloquent (tests also run on PostgreSQL: `campustrade_test`).
-- Real-time: Laravel Reverb + Echo (in the SRS stack; not installed yet).
+- Real-time: Laravel Reverb + Echo. Send updates with `App\Services\LiveUpdates`: it waits for the commit, and a Reverb error never breaks the action.
 - Payments: SSLCommerz sandbox only.
 - Pure server-rendered MVC. No React, Vue, Inertia or a separate frontend.
   MERN, Django and Flask are prohibited by the course.
@@ -62,6 +62,7 @@ Where your feature plugs into checkout:
 
 ## Running it
 - `php artisan schedule:work` in a second terminal: it frees unpaid checkout holds every minute.
+- `php artisan reverb:start` in a third terminal for live updates (badges, order, offer and listing pages).
 - `PAYMENT_GATEWAY=fake` (the default) gives a local payment page with Pay / Fail / Cancel, so you
   don't need SSLCommerz credentials. Use `sslcommerz` only with sandbox keys in your own `.env`.
 - In development, a missing `with()` (lazy loading) throws an error on purpose

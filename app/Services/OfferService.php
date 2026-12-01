@@ -16,10 +16,12 @@ use Illuminate\Support\Facades\Gate;
 /**
  * F9 Offers: each action locks the offer row, re-checks the policy on the locked row (the page may be
  * stale) and only then changes it. Every new offer, counter and acceptance gives the other side 48 hours.
- * shortcut: statuses refresh on page load, not live; broadcast an event once Reverb (F16) is installed.
+ * The other side hears about each change live (LiveUpdates): their badge, a message, and their open pages refresh.
  */
 class OfferService
 {
+    public function __construct(private readonly LiveUpdates $live) {}
+
     /** @throws OfferRefusal */
     public function make(User $buyer, Listing $listing, int $amountPoisha): Offer
     {
@@ -50,30 +52,40 @@ class OfferService
             throw $e->getCode() === '23505' ? OfferRefusal::alreadyOpen() : $e;
         }
 
+        $this->tell($listing->seller, $offer, "{$buyer->name} offered {$this->money($offer->amount)} for {$listing->title}.");
+
         return $offer;
     }
 
     /** The seller accepts a pending offer, or the buyer accepts the seller's counter. */
     public function accept(Offer $offer, User $user): Offer
     {
-        return $this->act($offer, function (Offer $o) use ($user) {
+        $o = $this->act($offer, function (Offer $o) use ($user) {
             $this->mustBeTheirTurn($o, $user);
             $o->forceFill(['status' => OfferStatus::Accepted, 'responded_at' => now(), 'expires_at' => $this->deadline()])->save();
         });
+
+        return tap($o, fn () => $user->is($o->buyer)
+            ? $this->tell($o->listing->seller, $o, "{$o->buyer->name} accepted your counter of {$this->money($o->counter_amount)} for {$o->listing->title}.")
+            : $this->tell($o->buyer, $o, "{$user->name} accepted your offer of {$this->money($o->amount)} for {$o->listing->title}. Add it to your cart."));
     }
 
     /** The seller rejects a pending offer, or the buyer declines the seller's counter. */
     public function reject(Offer $offer, User $user): Offer
     {
-        return $this->act($offer, function (Offer $o) use ($user) {
+        $o = $this->act($offer, function (Offer $o) use ($user) {
             $this->mustBeTheirTurn($o, $user);
             $o->forceFill(['status' => OfferStatus::Rejected, 'responded_at' => now()])->save();
         });
+
+        return tap($o, fn () => $user->is($o->buyer)
+            ? $this->tell($o->listing->seller, $o, "{$o->buyer->name} declined your counter for {$o->listing->title}.")
+            : $this->tell($o->buyer, $o, "{$user->name} declined your offer of {$this->money($o->amount)} for {$o->listing->title}."));
     }
 
     public function counter(Offer $offer, User $seller, int $amountPoisha): Offer
     {
-        return $this->act($offer, function (Offer $o) use ($seller, $amountPoisha) {
+        $o = $this->act($offer, function (Offer $o) use ($seller, $amountPoisha) {
             if (! Gate::forUser($seller)->allows('respond', $o)) {
                 throw OfferRefusal::stale();
             }
@@ -88,16 +100,20 @@ class OfferService
                 'expires_at' => $this->deadline(),
             ])->save();
         });
+
+        return tap($o, fn () => $this->tell($o->buyer, $o, "{$seller->name} countered with {$this->money($o->counter_amount)} for {$o->listing->title}."));
     }
 
     public function withdraw(Offer $offer, User $buyer): Offer
     {
-        return $this->act($offer, function (Offer $o) use ($buyer) {
+        $o = $this->act($offer, function (Offer $o) use ($buyer) {
             if (! Gate::forUser($buyer)->allows('withdraw', $o)) {
                 throw OfferRefusal::stale();
             }
             $o->forceFill(['status' => OfferStatus::Withdrawn])->save();
         });
+
+        return tap($o, fn () => $this->tell($o->listing->seller, $o, "{$buyer->name} withdrew their offer for {$o->listing->title}."));
     }
 
     /** Mark overdue open and accepted offers expired. Returns how many. */
@@ -134,11 +150,23 @@ class OfferService
     private function act(Offer $offer, callable $change): Offer
     {
         return DB::transaction(function () use ($offer, $change) {
-            $locked = Offer::query()->lockForUpdate()->with('listing')->findOrFail($offer->id);
+            $locked = Offer::query()->lockForUpdate()->with(['listing.seller', 'buyer'])->findOrFail($offer->id);
             $change($locked);
 
             return $locked;
         });
+    }
+
+    /** Live: $to's badge and offer pages refresh, and they read $message. */
+    private function tell(User $to, Offer $offer, string $message): void
+    {
+        $tab = $to->id === $offer->buyer_id ? [] : ['tab' => 'selling'];
+        $this->live->user($to, ['offers', 'listing:'.$offer->listing_id], $message, route('offers.index', $tab));
+    }
+
+    private function money(string $amount): string
+    {
+        return CartSummary::moneyFromDecimal($amount);
     }
 
     private function deadline(): Carbon

@@ -196,5 +196,5 @@ it('counts on the Orders badge only the orders waiting on me', function () {
     orderBetween($this->buyer, $this->seller, 'pending_payment');
 
     $this->actingAs($this->seller)->get('/')->assertOk()->assertSee('2 orders waiting for you');
-    $this->actingAs($this->buyer)->get('/')->assertOk()->assertDontSee('waiting for you');
+    $this->actingAs($this->buyer)->get('/')->assertOk()->assertDontSee('waiting for you</span>', false); // no count read out (the label also sits in data-label)
 });

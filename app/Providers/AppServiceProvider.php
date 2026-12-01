@@ -2,21 +2,15 @@
 
 namespace App\Providers;
 
-use App\Enums\ListingStatus;
-use App\Enums\OfferStatus;
-use App\Enums\OrderStatus;
 use App\Models\Listing;
 use App\Models\ListingQuestion;
-use App\Models\Offer;
 use App\Models\Order;
 use App\Models\PayoutRequest;
 use App\Models\Rental;
 use App\Models\Report;
 use App\Models\ServiceBooking;
 use App\Models\User;
-use App\Notifications\ListingExpiringSoon;
-use App\Notifications\WantedListingPosted;
-use App\Services\CartService;
+use App\Services\NavCounts;
 use App\Services\Payments\FakeGateway;
 use App\Services\Payments\PaymentGateway;
 use App\Services\Payments\SslcommerzGateway;
@@ -53,22 +47,11 @@ class AppServiceProvider extends ServiceProvider
             'payout_request' => PayoutRequest::class,
         ]);
 
-        // F6: the navbar cart count on every public page.
+        // The navbar counts (cart, orders, offers, wanted, renew) on every public page; live updates resend them.
         View::composer('layouts.site', function ($view) {
             $user = auth()->user();
-            $view->with('cartCount', $user ? app(CartService::class)->count($user) : 0);
-            // F3: listings matching my wanted requests that I haven't looked at yet.
-            // F4: reminders that one of my listings is about to expire.
-            $view->with('renewCount', $user ? $user->unreadNotifications()->where('type', ListingExpiringSoon::class)->count() : 0);
-            $view->with('wantedCount', $user ? $user->unreadNotifications()->where('type', WantedListingPosted::class)->count() : 0);
-            // F9: offers waiting on me: pending offers on my listings, and counters on my offers.
-            $view->with('offersWaiting', $user ? Offer::query()->where('expires_at', '>', now())->where(fn ($q) => $q
-                ->where(fn ($q) => $q->where('status', OfferStatus::Pending)->whereHas('listing', fn ($l) => $l->where('user_id', $user->id)->where('status', ListingStatus::Active)))
-                ->orWhere(fn ($q) => $q->where('status', OfferStatus::Countered)->where('buyer_id', $user->id)))->count() : 0);
-            // F8: orders waiting on me: new paid orders to confirm (seller), handed-over ones to confirm receipt (buyer).
-            $view->with('ordersWaiting', $user ? Order::query()
-                ->where(fn ($q) => $q->where('seller_id', $user->id)->where('status', OrderStatus::Placed))
-                ->orWhere(fn ($q) => $q->where('buyer_id', $user->id)->where('status', OrderStatus::HandedOver))->count() : 0);
+            $nav = $user ? app(NavCounts::class)->for($user) : ['cart' => 0, 'orders' => 0, 'offers' => 0, 'wanted' => 0, 'renew' => 0];
+            $view->with(['nav' => $nav, 'cartCount' => $nav['cart']]);
         });
 
         // Catch N+1 queries and silently dropped attributes during development.

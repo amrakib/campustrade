@@ -30,7 +30,7 @@ class ListingService
 {
     private const DISK = 'public';
 
-    public function __construct(private readonly WantedRequestService $wanted) {}
+    public function __construct(private readonly WantedRequestService $wanted, private readonly LiveUpdates $live) {}
 
     /**
      * @param  list<UploadedFile>  $photos  in upload order; without a layout the first one becomes the cover
@@ -60,6 +60,7 @@ class ListingService
 
         // F3: tell students waiting for something like this, once the listing is saved for good.
         $this->wanted->notifyMatches($listing);
+        $this->live->posted();
 
         return $listing;
     }
@@ -120,6 +121,8 @@ class ListingService
         return DB::transaction(function () {
             // Lock in id order, like checkout does, so the two can't deadlock.
             $ids = Listing::active()->where('expires_at', '<=', now())->orderBy('id')->lockForUpdate()->pluck('id');
+
+            $this->live->listings($ids); // sent after the commit
 
             return Listing::whereIn('id', $ids)->update(['status' => ListingStatus::Expired]);
         });
@@ -266,6 +269,7 @@ class ListingService
             }
 
             $change($locked);
+            $this->live->listings([$locked->id]); // anyone viewing it sees the change (after the commit)
 
             return $locked;
         });

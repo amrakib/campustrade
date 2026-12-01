@@ -19,7 +19,7 @@
 @endphp
 
 <x-site-layout :title="$listing->title" :description="Str::limit($listing->description, 150)">
-    <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12 lg:px-8" aria-labelledby="listing-title">
+    <section id="listing" data-live="listing:{{ $listing->id }}" class="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12 lg:px-8" aria-labelledby="listing-title">
         <a href="{{ $isOwner ? route('listings.mine') : route('home').'#fresh' }}" class="link-paint mb-6 inline-flex items-center gap-1.5 font-semibold text-cobalt underline">
             <x-icon name="arrow-right" class="size-4 rotate-180" />{{ $isOwner ? 'My listings' : 'Back to the board' }}
         </a>

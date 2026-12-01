@@ -1252,3 +1252,50 @@ Checked at 440×956: the card slides from 102px above to its place in about 150m
 **Files:** `app/Providers/AppServiceProvider.php`, `resources/views/layouts/site.blade.php`, `tests/Feature/Orders/OrderHttpTest.php` (one test: only my-turn orders are counted, and not for the other side).
 
 **Concepts to review:** view composers (data every page's layout needs); grouping `orWhere` conditions in a closure so they don't leak into other filters.
+
+## 35. Live updates with Laravel Reverb (F1-F4, F6-F10, F21)
+
+**What:** pages update by themselves when something changes, without a refresh:
+- **Navbar badges** (Orders, Offers, My listings, Wanted, cart) change the moment something happens, and a short note pops up in the corner ("Tanvir Ahmed offered Tk 800 for …", with a View link).
+- **Order page:** confirmed, the handover code appearing, a meetup proposed or agreed, handed over, completed, cancelled.
+- **Offers page and the offer panel on a listing:** new offers, counters, accepts, declines, withdrawals.
+- **Listing page:** reserved, sold, back on sale, edited, withdrawn, expired; new questions and answers appear for everyone viewing it, guests too.
+- **Cart, checkout and My listings:** items that get reserved or sold by someone else.
+- **Wanted page:** new matches. **Home board:** "1 new listing · Show" instead of the board jumping while someone browses.
+
+**Why Reverb, not Socket.IO:** Reverb is Laravel's own WebSocket server (PHP, `php artisan reverb:start`) and was already in the SRS stack. Socket.IO would need a separate Node server and our own bridge from Laravel, a second backend in another language. The team approved adding it.
+
+**How it works:**
+- **One message type.** `App\Events\LiveUpdate` (`ShouldBroadcastNow`, so no queue worker), sent only through `App\Services\LiveUpdates`.
+- **Three kinds of channel:**
+  - public `listings.{id}` for anyone viewing a listing; it carries no data, only which part changed;
+  - public `board` for new listings;
+  - private `App.Models.User.{id}` for one student: the topics to refresh, their navbar counts (`NavCounts`, the same numbers the layout shows) and a message.
+- **The page decides what to redraw.** Each live part of a page has an id and `data-live="order:CT-… orders"`. When a message names one of its topics, `resources/js/live.js` fetches the same URL again and swaps only those parts. Alpine starts the new markup by itself.
+- **Typing is safe:** if someone is typing in that part, or changed a field, it isn't swapped; a "This page has changed · Reload" note shows instead.
+- **Sent after the commit** (`DB::afterCommit`), so nobody hears about a change that was rolled back.
+- **Reverb down = nothing breaks.** A failed broadcast is logged with `report()` and never thrown, so checkout, offers and orders still work; pages just need a manual refresh.
+
+**Where messages come from:**
+- **Order status changes:** `PushOrderUpdate` listens to `OrderStatusChanged`, so every status change is covered in one place.
+- **Wanted matches and expiry reminders:** `PushNotificationUpdate` listens to Laravel's `NotificationSent`, so Arnab's notifications needed no change.
+- **Offers and meetups:** `OfferService` and `MeetupService`.
+- **Questions:** `ListingQuestionController`.
+- **Listings:** `ListingService::act()` (edits, status changes, deletes), `create` (the board) and `expireOld`, plus `CheckoutService::start` (reserved).
+
+**Setup:**
+- `php artisan install:broadcasting --reverb` added `laravel/reverb`, `laravel-echo` and `pusher-js`, `config/broadcasting.php`, `config/reverb.php` and `routes/channels.php`.
+- Echo connects to the page's own host, so phones on the same Wi-Fi work. It is only loaded on pages that use it.
+- Tests use `BROADCAST_CONNECTION=null`.
+- `.env.example`, the README, CONTRIBUTING and the `composer dev` script now include Reverb.
+
+**Problems:**
+- `.env` ended up with `BROADCAST_CONNECTION` twice; I removed the duplicate.
+- The running `php artisan serve --no-reload` keeps the environment it started with, so it kept using the old `log` broadcaster: channel login answered 200 with an empty body, and nothing was pushed. **After changing `.env`, restart the server.**
+- Badge tests that checked a phrase was absent started failing, because the label now also sits in a `data-label` attribute. They now check for the spoken count instead.
+
+**Checked in real browsers (Sadia, Tanvir and a guest at once):** an offer showed up on the seller's open offers page with the badge and a note; a counter changed the buyer's open listing page; a question appeared for a guest viewing the listing; a half-typed answer survived an update; the board button worked on PC and phone. I deleted the test offers and question afterwards.
+
+**Files:** `app/Events/LiveUpdate.php`, `app/Services/LiveUpdates.php`, `app/Services/NavCounts.php`, `app/Listeners/PushOrderUpdate.php`, `app/Listeners/PushNotificationUpdate.php`, `resources/js/live.js`, `resources/js/echo.js`, `routes/channels.php`, the services and views above, `tests/Feature/Live/LiveUpdatesTest.php` (6 tests, including "still saves the change when Reverb is not running").
+
+**Concepts to review:** WebSockets vs request/response; public vs private channels and channel authorization (`/broadcasting/auth`); `ShouldBroadcastNow` vs queued broadcasts; after-commit side effects; progressive enhancement (the page works without the live layer).

@@ -49,6 +49,18 @@ server in a third terminal:
 php artisan schedule:work
 ```
 
+### Live updates (Reverb)
+
+Badges, order and offer pages, listings and questions update without a refresh through Laravel Reverb.
+Run it in one more terminal (if it isn't running, everything still works; pages just need a refresh):
+
+```bash
+php artisan reverb:start
+```
+
+The `REVERB_*` values in `.env.example` work as they are for local use. After changing them, rebuild the
+assets (`npm run build`, or keep `npm run dev` running).
+
 `PAYMENT_GATEWAY` in `.env` picks the payment driver: `fake` (default, a local test page with Pay, Fail
 and Cancel) or `sslcommerz` (sandbox). Put the sandbox `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWORD`
 only in `.env`, never in committed files.
@@ -111,4 +123,5 @@ Then list that file in `.git/info/exclude` (your personal, uncommitted ignore li
 | Views     | Blade, Tailwind CSS 4, daisyUI 5, Alpine.js |
 | Database  | PostgreSQL 16, Eloquent                     |
 | Testing   | Pest                                        |
-| Planned   | Laravel Reverb + Echo, SSLCommerz sandbox   |
+| Real-time | Laravel Reverb + Echo                       |
+| Payments  | SSLCommerz sandbox                          |

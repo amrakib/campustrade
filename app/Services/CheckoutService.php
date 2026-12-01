@@ -22,6 +22,8 @@ use Illuminate\Support\Str;
 /** F7 Checkout: reserve the items, create one order per seller, and release holds. */
 class CheckoutService
 {
+    public function __construct(private readonly LiveUpdates $live) {}
+
     /**
      * Hold the posted cart items for the buyer and create the pending payment and orders.
      * Does not call the gateway; the controller does that after this succeeds.
@@ -99,6 +101,7 @@ class CheckoutService
             $this->createOrders($payment, $buyer, $listings);
 
             Listing::whereIn('id', $ids)->update(['status' => ListingStatus::Reserved, 'reserved_until' => $expiresAt]);
+            $this->live->listings($ids); // viewers and other carts see "reserved" (after the commit)
 
             return $payment->refresh()->load('orders.items');
         });

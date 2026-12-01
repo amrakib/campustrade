@@ -10,7 +10,7 @@
     $questions = $listing->questions;
 @endphp
 
-<section id="questions" class="mx-auto max-w-6xl scroll-mt-24 px-4 pb-10 sm:px-6 md:pb-14 lg:px-8" aria-labelledby="questions-title">
+<section id="questions" data-live="questions:{{ $listing->id }}" class="mx-auto max-w-6xl scroll-mt-24 px-4 pb-10 sm:px-6 md:pb-14 lg:px-8" aria-labelledby="questions-title">
     {{-- Same columns as the listing above, so this card lines up under "About this item". --}}
     <div class="grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-8">
         <div class="plate min-w-0 px-5 py-5 sm:px-6">
