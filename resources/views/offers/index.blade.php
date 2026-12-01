@@ -42,31 +42,40 @@
                                     <img src="{{ $cover->url() }}" alt="" class="size-full object-cover" style="{{ $cover->cropStyle() }}" loading="lazy">
                                 @endif
                             </div>
-                            <div class="min-w-0 flex-1">
+                            <div class="min-w-0 flex-1 basis-40">
                                 <a href="{{ route('listings.show', $listing) }}" class="font-bold transition-colors duration-300 hover:text-[#8a6200]">{{ $listing->title }}</a>
                                 <p class="text-sm text-ink-soft">
                                     {{ $tab === 'buying' ? 'From '.Str::of($listing->seller->name)->before(' ') : 'By '.Str::of($offer->buyer->name)->before(' ') }}
                                     · listed at <span class="numerals">{{ $money($listing->price) }}</span>
                                 </p>
                             </div>
-                            <div class="text-right">
-                                <p class="numerals text-lg font-extrabold">{{ $money($offer->amount) }}</p>
-                                @if ($offer->counter_amount)
-                                    <p class="numerals text-sm text-ink-soft">countered <span class="font-bold text-ink">{{ $money($offer->counter_amount) }}</span></p>
-                                @endif
+                            {{-- Phones: amounts and status take their own line under the title. --}}
+                            <div class="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-end">
+                                <div class="sm:text-right">
+                                    <p class="numerals text-lg font-extrabold">{{ $money($offer->amount) }}</p>
+                                    @if ($offer->counter_amount)
+                                        <p class="numerals text-sm text-ink-soft">countered <span class="font-bold text-ink">{{ $money($offer->counter_amount) }}</span></p>
+                                    @endif
+                                </div>
+                                @include('offers.partials.status')
                             </div>
-                            @include('offers.partials.status')
                         </div>
 
                         @if ($live && in_array($offer->status, [OfferStatus::Pending, OfferStatus::Countered, OfferStatus::Accepted], true))
                             <p class="mt-2 text-xs text-ink-soft">
-                                {{ $offer->status === OfferStatus::Accepted ? 'Buy at this price by' : 'Answer due by' }}
+                                {{ match ($offer->status) {
+                                    OfferStatus::Accepted => 'Buy at this price by',
+                                    OfferStatus::Countered => ($tab === 'buying' ? 'Your answer is due by' : 'The buyer answers by'),
+                                    default => ($tab === 'selling' ? 'Your answer is due by' : 'The seller answers by'),
+                                } }}
                                 <time class="numerals" datetime="{{ $offer->expires_at->toIso8601String() }}">{{ $offer->expires_at->format('j M, g:i a') }}</time>
                             </p>
                         @endif
 
-                        {{-- Only the moves that are this person's to make. --}}
-                        <div class="mt-3 flex flex-wrap items-center gap-2 empty:hidden">
+                        {{-- Only the moves that are this person's to make; no row at all when there are none. --}}
+                        @php $buyNow = $tab === 'buying' && $live && $offer->status === OfferStatus::Accepted; @endphp
+                        @if ($buyNow || Gate::any(['respond', 'answerCounter', 'withdraw'], $offer))
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
                             @can('respond', $offer)
                                 <form method="POST" action="{{ route('offers.accept', $offer) }}">@csrf<button type="submit" class="btn-paint btn-marigold !min-h-9 !py-1.5 text-sm">Accept</button></form>
                                 <form method="POST" action="{{ route('offers.reject', $offer) }}">@csrf<button type="submit" class="btn-paint btn-plate !min-h-9 !py-1.5 text-sm">Decline</button></form>
@@ -90,10 +99,11 @@
                             @can('withdraw', $offer)
                                 <form method="POST" action="{{ route('offers.withdraw', $offer) }}">@csrf<button type="submit" class="link-paint link-paint-danger text-sm font-semibold text-ink-soft underline">Withdraw</button></form>
                             @endcan
-                            @if ($tab === 'buying' && $live && $offer->status === OfferStatus::Accepted)
+                            @if ($buyNow)
                                 <a href="{{ route('listings.show', $listing) }}" class="btn-paint btn-rani !min-h-9 !py-1.5 text-sm">Buy at {{ $money($offer->agreedAmount()) }} <x-icon name="arrow-right" /></a>
                             @endif
                         </div>
+                        @endif
                         @isset($bag)
                             <x-input-error id="counter-{{ $offer->id }}-error" :messages="$bag->get('amount')" />
                             @php unset($bag); @endphp
