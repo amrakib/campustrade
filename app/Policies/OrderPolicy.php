@@ -24,9 +24,10 @@ class OrderPolicy
         return $this->isSeller($user, $order) && $order->status === OrderStatus::Placed;
     }
 
+    /** F10: with the buyer's code; five wrong codes lock it. */
     public function handOver(User $user, Order $order): bool
     {
-        return $this->isSeller($user, $order) && $order->status === OrderStatus::Confirmed;
+        return $this->isSeller($user, $order) && $order->status === OrderStatus::Confirmed && ! $order->isHandoverLocked();
     }
 
     public function cancel(User $user, Order $order): bool

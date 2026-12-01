@@ -23,7 +23,8 @@ class Order extends Model
     /** Status and handover fields change only through transitionTo() and services. */
     protected $fillable = ['number', 'payment_id', 'buyer_id', 'seller_id', 'subtotal', 'commission_amount'];
 
-    protected $hidden = ['handover_code_hash'];
+    /** F10: the buyer's one-time code, stored encrypted (shown to the buyer, never serialised). */
+    protected $hidden = ['handover_code'];
 
     protected function casts(): array
     {
@@ -31,6 +32,7 @@ class Order extends Model
             'status' => OrderStatus::class,
             'subtotal' => 'decimal:2',
             'commission_amount' => 'decimal:2',
+            'handover_code' => 'encrypted',
             'handover_locked_at' => 'datetime',
             'handed_over_at' => 'datetime',
             'completed_at' => 'datetime',

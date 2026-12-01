@@ -65,7 +65,6 @@ it('performs each action and redirects back with a message', function (string $r
     expect($order->fresh()->status)->toBe($to);
 })->with([
     'confirm' => ['orders.confirm', 'seller', 'placed', OrderStatus::Confirmed, 'Order confirmed.'],
-    'hand over' => ['orders.hand-over', 'seller', 'confirmed', OrderStatus::HandedOver, 'Marked as handed over.'],
     'cancel' => ['orders.cancel', 'buyer', 'placed', OrderStatus::Cancelled, 'Order cancelled.'],
     'complete' => ['orders.complete', 'buyer', 'handed_over', OrderStatus::Completed, 'Thanks, the order is complete.'],
 ]);

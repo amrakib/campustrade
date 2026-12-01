@@ -32,7 +32,6 @@ use Database\Factories\ServiceBookingFactory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -225,7 +224,7 @@ class DemoSeeder extends Seeder
             'status' => 'pending_payment',
             'subtotal' => $listing->price,
             'commission_amount' => round($listing->price * config('campustrade.commission_rate'), 2),
-            'handover_code_hash' => Hash::make('482913'),
+            'handover_code' => '482913', // F10: encrypted by the Order cast
         ]);
 
         OrderItem::factory()->create([

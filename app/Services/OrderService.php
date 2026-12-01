@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ListingStatus;
 use App\Enums\OrderStatus;
+use App\Exceptions\HandoverCodeWrong;
 use App\Exceptions\InvalidOrderTransition;
 use App\Exceptions\OrderChanged;
 use App\Models\Listing;
@@ -19,14 +20,55 @@ use Illuminate\Support\Facades\Gate;
  */
 class OrderService
 {
+    /** Confirming makes the order eligible for handover, so it gets the buyer's one-time code (F10). */
     public function confirm(Order $order, User $seller): Order
     {
-        return $this->act($order, $seller, 'confirm', fn (Order $o) => $o->transitionTo(OrderStatus::Confirmed, $seller));
+        return $this->act($order, $seller, 'confirm', function (Order $o) use ($seller) {
+            $o->transitionTo(OrderStatus::Confirmed, $seller);
+            $o->forceFill(['handover_code' => str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT)])->save();
+        });
     }
 
-    public function markHandedOver(Order $order, User $seller): Order
+    /**
+     * F10: the seller enters the buyer's code. A right code hands the order over; a wrong one counts
+     * towards the lock. The count is committed before the error is raised, so it survives the failed request.
+     *
+     * @throws HandoverCodeWrong
+     */
+    public function markHandedOver(Order $order, User $seller, string $code): Order
     {
-        return $this->act($order, $seller, 'handOver', fn (Order $o) => $o->transitionTo(OrderStatus::HandedOver, $seller));
+        $max = (int) config('campustrade.handover_max_attempts');
+
+        $result = DB::transaction(function () use ($order, $seller, $code, $max) {
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+
+            if ($locked->seller_id === $seller->id && $locked->status === OrderStatus::Confirmed && $locked->isHandoverLocked()) {
+                throw HandoverCodeWrong::locked();
+            }
+            if (! Gate::forUser($seller)->allows('handOver', $locked)) {
+                throw OrderChanged::stale();
+            }
+
+            if (! hash_equals((string) $locked->handover_code, $code)) {
+                $attempts = $locked->handover_attempts + 1;
+                $locked->forceFill([
+                    'handover_attempts' => $attempts,
+                    'handover_locked_at' => $attempts >= $max ? now() : null,
+                ])->save();
+
+                return $max - $attempts; // tries left
+            }
+
+            $locked->transitionTo(OrderStatus::HandedOver, $seller);
+
+            return $locked->fresh(['items.listing', 'statusHistories']);
+        });
+
+        if (is_int($result)) {
+            throw HandoverCodeWrong::wrong($result);
+        }
+
+        return $result;
     }
 
     public function completeByBuyer(Order $order, User $buyer): Order

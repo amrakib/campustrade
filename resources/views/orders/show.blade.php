@@ -69,6 +69,19 @@
                     <p class="mt-4 rounded-[var(--radius-control)] border-2 border-ink bg-marigold/30 px-3 py-2 text-sm font-semibold">Refund due: {{ $refundDue }}</p>
                 @endif
 
+                @php $confirmed = $order->status === \App\Enums\OrderStatus::Confirmed; @endphp
+                {{-- F10: the buyer's one-time code. The seller types it in once the item changes hands. --}}
+                @if ($confirmed && $order->buyer_id === auth()->id() && $order->handover_code)
+                    <div class="mt-4 rounded-[var(--radius-control)] border-2 border-ink bg-tin px-3.5 py-3">
+                        <p class="text-sm font-semibold">Your handover code</p>
+                        <p class="plate numerals mt-2 inline-block rotate-1 px-3 py-1.5 text-2xl font-extrabold tracking-[0.12em]">{{ substr($order->handover_code, 0, 3) }} {{ substr($order->handover_code, 3) }}</p>
+                        <p class="mt-2 text-xs text-ink-soft">Give it to the seller only once the item is in your hands. It confirms the handover.</p>
+                    </div>
+                @endif
+                @if ($confirmed && $order->seller_id === auth()->id() && $order->isHandoverLocked())
+                    <p class="mt-4 rounded-[var(--radius-control)] border-2 border-danger bg-[#fff6f6] px-3 py-2 text-sm font-semibold text-danger" role="alert">Handover is locked after too many wrong codes. Cancel the order to refund the buyer.</p>
+                @endif
+
                 <div class="mt-5 flex flex-col gap-2">
                     @can('confirm', $order)
                         <form method="POST" action="{{ route('orders.confirm', $order) }}">
@@ -77,9 +90,16 @@
                         </form>
                     @endcan
                     @can('handOver', $order)
-                        <form method="POST" action="{{ route('orders.hand-over', $order) }}">
+                        {{-- F10: the seller enters the buyer's code to hand over; wrong codes count towards a lock. --}}
+                        <form method="POST" action="{{ route('orders.hand-over', $order) }}" class="flex flex-col gap-2">
                             @csrf
-                            <button type="submit" class="btn-paint btn-marigold w-full">Mark handed over</button>
+                            <label for="code" class="text-sm font-semibold">Buyer's handover code</label>
+                            <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required placeholder="000 000"
+                                   aria-invalid="{{ $errors->has('code') ? 'true' : 'false' }}" @error('code') aria-describedby="code-error" @enderror
+                                   class="numerals h-12 rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 text-center text-xl font-extrabold tracking-[0.2em] focus:border-ink focus:shadow-[0_0_0_3px_var(--color-cobalt)] focus:outline-none focus:ring-0 aria-[invalid=true]:border-danger aria-[invalid=true]:bg-[#fff6f6]">
+                            <x-input-error id="code-error" :messages="$errors->get('code')" class="!mt-0" />
+                            <p class="text-xs text-ink-soft">Ask for it when you hand the item over. {{ config('campustrade.handover_max_attempts') }} wrong codes lock the handover.</p>
+                            <button type="submit" class="btn-paint btn-marigold w-full">Confirm handover</button>
                         </form>
                     @endcan
                     @can('complete', $order)

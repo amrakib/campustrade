@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\HandoverCodeWrong;
 use App\Exceptions\OrderChanged;
 use App\Http\Requests\CancelOrderRequest;
+use App\Http\Requests\HandOverRequest;
 use App\Models\Order;
 use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
@@ -24,9 +26,15 @@ class OrderActionController extends Controller
         return $this->run($order, 'Order confirmed.', fn () => $this->orders->confirm($order, $request->user()));
     }
 
-    public function handOver(Request $request, Order $order): RedirectResponse
+    /** F10: a wrong code comes back under the code field, with the tries left. */
+    public function handOver(HandOverRequest $request, Order $order): RedirectResponse
     {
-        return $this->run($order, 'Marked as handed over.', fn () => $this->orders->markHandedOver($order, $request->user()));
+        try {
+            return $this->run($order, 'Handover confirmed. The buyer now has 24 hours to say they got it.',
+                fn () => $this->orders->markHandedOver($order, $request->user(), $request->validated('code')));
+        } catch (HandoverCodeWrong $wrong) {
+            return redirect()->route('orders.show', $order)->withErrors(['code' => $wrong->getMessage()]);
+        }
     }
 
     public function cancel(CancelOrderRequest $request, Order $order): RedirectResponse

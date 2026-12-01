@@ -27,7 +27,7 @@ it('confirm moves placed to confirmed and records the seller', function () {
 });
 
 it('markHandedOver moves confirmed to handed over', function () {
-    $order = $this->orders->markHandedOver(orderBetween($this->buyer, $this->seller, 'confirmed'), $this->seller);
+    $order = $this->orders->markHandedOver(orderBetween($this->buyer, $this->seller, 'confirmed'), $this->seller, '123456');
 
     expect($order->status)->toBe(OrderStatus::HandedOver)
         ->and($order->handed_over_at)->not->toBeNull();

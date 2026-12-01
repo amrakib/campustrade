@@ -73,6 +73,7 @@ function orderBetween(User $buyer, User $seller, string $status = 'placed')
         'subtotal' => 750,
         'status' => $status,
         'handed_over_at' => in_array($status, ['handed_over', 'completed'], true) ? now() : null,
+        'handover_code' => $status === 'confirmed' ? '123456' : null, // F10: confirming gives the order its code
     ]);
     $order->items()->create(['listing_id' => $listing->id, 'title' => $listing->title, 'price' => 750]);
 
