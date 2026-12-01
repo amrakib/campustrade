@@ -39,7 +39,7 @@ class CartService
             throw CartRefusal::unavailable($listing->status);
         }
 
-        return $user->cartItems()->firstOrCreate(['listing_id' => $listing->id]);
+        return $user->cartItems()->createOrFirst(['listing_id' => $listing->id]); // two tabs at once: the unique index decides, no 500
     }
 
     public function remove(CartItem $item): void
