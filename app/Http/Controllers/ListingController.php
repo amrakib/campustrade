@@ -84,7 +84,7 @@ class ListingController extends Controller
             'inCart' => $user !== null && $user->cartItems()->where('listing_id', $listing->id)->exists(),
             // F9: the buyer's offer still in play here, and for the seller, how many offers await an answer.
             'myOffer' => $user ? $listing->offers()->where('buyer_id', $user->id)->live()->latest()->first() : null,
-            'waitingOffers' => $user && $listing->isOwnedBy($user) ? $listing->offers()->where('status', OfferStatus::Pending)->where('expires_at', '>', now())->count() : 0,
+            'waitingOffers' => $user && $listing->isOwnedBy($user) && $listing->status === ListingStatus::Active ? $listing->offers()->where('status', OfferStatus::Pending)->where('expires_at', '>', now())->count() : 0,
         ]);
     }
 

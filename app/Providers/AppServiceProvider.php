@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\ListingStatus;
 use App\Enums\OfferStatus;
 use App\Models\Listing;
 use App\Models\ListingQuestion;
@@ -58,7 +59,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with('wantedCount', $user ? $user->unreadNotifications()->where('type', WantedListingPosted::class)->count() : 0);
             // F9: offers waiting on me: pending offers on my listings, and counters on my offers.
             $view->with('offersWaiting', $user ? Offer::query()->where('expires_at', '>', now())->where(fn ($q) => $q
-                ->where(fn ($q) => $q->where('status', OfferStatus::Pending)->whereHas('listing', fn ($l) => $l->where('user_id', $user->id)))
+                ->where(fn ($q) => $q->where('status', OfferStatus::Pending)->whereHas('listing', fn ($l) => $l->where('user_id', $user->id)->where('status', ListingStatus::Active)))
                 ->orWhere(fn ($q) => $q->where('status', OfferStatus::Countered)->where('buyer_id', $user->id)))->count() : 0);
         });
 

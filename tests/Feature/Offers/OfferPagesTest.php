@@ -94,3 +94,21 @@ it('does not let outsiders touch an offer', function () {
     $this->actingAs(User::factory()->create())->post(route('offers.accept', $offer))->assertForbidden();
     expect($offer->fresh()->status)->toBe(OfferStatus::Pending);
 });
+
+it('does not count offers on a listing that is no longer on sale as waiting', function () {
+    Offer::factory()->create(['listing_id' => $this->listing->id, 'buyer_id' => $this->buyer->id, 'amount' => 1200]);
+    $this->listing->forceFill(['status' => 'sold'])->save();
+
+    $this->actingAs($this->seller)->get('/')->assertOk()->assertDontSee('offer waiting for you');
+    $this->actingAs($this->seller)->get(route('listings.show', $this->listing))->assertOk()->assertDontSee('offer waiting');
+});
+
+it('keeps money maths out of the offer form and keeps a failed counter amount', function () {
+    $this->actingAs($this->buyer)->get(route('listings.show', $this->listing))
+        ->assertOk()->assertSee('placeholder="Your price"', false);
+
+    $offer = Offer::factory()->create(['listing_id' => $this->listing->id, 'buyer_id' => $this->buyer->id, 'amount' => 1200]);
+    $this->actingAs($this->seller)->from(route('offers.index', ['tab' => 'selling']))
+        ->post(route('offers.counter', $offer), ['amount' => '1600'])->assertSessionHasErrors('amount', null, "counter-{$offer->id}");
+    $this->actingAs($this->seller)->get(route('offers.index', ['tab' => 'selling']))->assertSee('value="1600"', false);
+});

@@ -52,7 +52,7 @@
             <div class="flex gap-2">
                 <div class="flex h-11 min-w-0 flex-1 items-center gap-1.5 rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 focus-within:shadow-[0_0_0_3px_var(--color-cobalt)] {{ $errors->has('amount') ? '!border-danger bg-[#fff6f6]' : '' }}">
                     <span class="font-semibold text-ink-soft">Tk</span>
-                    <input id="offer-amount" name="amount" inputmode="decimal" required value="{{ old('amount') }}" placeholder="{{ number_format((float) $listing->price * 0.9) }}"
+                    <input id="offer-amount" name="amount" inputmode="decimal" required value="{{ old('amount') }}" placeholder="Your price"
                            aria-invalid="{{ $errors->has('amount') ? 'true' : 'false' }}" @error('amount') aria-describedby="offer-amount-error" @enderror
                            class="h-full min-w-0 flex-1 border-0 bg-transparent p-0 font-semibold text-ink [font-variant-numeric:lining-nums_proportional-nums] focus:outline-none focus:ring-0">
                 </div>

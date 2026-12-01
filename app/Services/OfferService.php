@@ -31,8 +31,15 @@ class OfferService
         if ($amountPoisha <= 0 || $amountPoisha >= CartSummary::poisha($listing->price)) {
             throw OfferRefusal::tooHigh($listing->price);
         }
-        if ($listing->offers()->where('buyer_id', $buyer->id)->live()->exists()) {
-            throw OfferRefusal::alreadyOpen();
+        // The scheduler may not have run yet: an offer past its 48 hours must not block a new one.
+        $listing->offers()->where('buyer_id', $buyer->id)
+            ->whereIn('status', [OfferStatus::Pending, OfferStatus::Countered, OfferStatus::Accepted])
+            ->where('expires_at', '<=', now())
+            ->update(['status' => OfferStatus::Expired, 'updated_at' => now()]);
+
+        $live = $listing->offers()->where('buyer_id', $buyer->id)->live()->first();
+        if ($live) {
+            throw $live->status === OfferStatus::Accepted ? OfferRefusal::agreed() : OfferRefusal::alreadyOpen();
         }
 
         try {
@@ -113,6 +120,7 @@ class OfferService
         if (! Gate::forUser($user)->allows('answerCounter', $offer)) {
             throw OfferRefusal::stale();
         }
+        $this->mustBeOnSale($offer);
     }
 
     private function mustBeOnSale(Offer $offer): void

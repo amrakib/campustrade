@@ -18,6 +18,11 @@ class OfferRefusal extends DomainException
         return new self('You already have an offer on this listing. Wait for the answer, or withdraw it first.');
     }
 
+    public static function agreed(): self
+    {
+        return new self('You already have an agreed price on this listing. Add it to your cart to buy at that price.');
+    }
+
     public static function tooHigh(string $price): self
     {
         return new self('An offer must be below the price of '.CartSummary::moneyFromDecimal($price).'. At that price, just add it to your cart.');

@@ -82,18 +82,18 @@
                                 <div>
                                     <label for="meetup-location" class="mb-1 block text-sm font-semibold">Where</label>
                                     <input id="meetup-location" name="location" maxlength="150" required value="{{ old('location', $meetup?->location) }}" placeholder="Library entrance"
-                                           aria-invalid="{{ $errors->has('location') ? 'true' : 'false' }}"
+                                           aria-invalid="{{ $errors->has('location') ? 'true' : 'false' }}" @error('location') aria-describedby="meetup-location-error" @enderror
                                            class="h-11 w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 focus:border-ink focus:shadow-[0_0_0_3px_var(--color-cobalt)] focus:outline-none focus:ring-0 aria-[invalid=true]:border-danger">
-                                    <x-input-error :messages="$errors->get('location')" />
+                                    <x-input-error id="meetup-location-error" :messages="$errors->get('location')" />
                                 </div>
                                 <div>
                                     <label for="meetup-time" class="mb-1 block text-sm font-semibold">When</label>
                                     <input id="meetup-time" type="datetime-local" name="scheduled_at" required
                                            min="{{ now()->format('Y-m-d\TH:i') }}" max="{{ now()->addDays(\App\Http\Requests\ProposeMeetupRequest::MAX_DAYS_AHEAD)->format('Y-m-d\TH:i') }}"
                                            value="{{ old('scheduled_at', $meetup?->scheduled_at?->format('Y-m-d\TH:i')) }}"
-                                           aria-invalid="{{ $errors->has('scheduled_at') ? 'true' : 'false' }}"
+                                           aria-invalid="{{ $errors->has('scheduled_at') ? 'true' : 'false' }}" @error('scheduled_at') aria-describedby="meetup-time-error" @enderror
                                            class="numerals h-11 w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 focus:border-ink focus:shadow-[0_0_0_3px_var(--color-cobalt)] focus:outline-none focus:ring-0 aria-[invalid=true]:border-danger">
-                                    <x-input-error :messages="$errors->get('scheduled_at')" />
+                                    <x-input-error id="meetup-time-error" :messages="$errors->get('scheduled_at')" />
                                 </div>
                                 <div class="flex items-center gap-3 sm:pt-6">
                                     <button type="submit" class="btn-paint btn-marigold !min-h-11">Propose</button>

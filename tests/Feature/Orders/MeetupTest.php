@@ -71,3 +71,12 @@ it('shows the meetup and its actions on the order page', function () {
     $this->actingAs($this->seller)->get(route('orders.show', $this->order))
         ->assertOk()->assertSee('Library entrance')->assertSee('action="'.route('orders.meetup.agree', $this->order).'"', false);
 });
+
+it('ties meetup errors to their fields for screen readers', function () {
+    propose($this, $this->buyer, ['location' => '', 'scheduled_at' => '']);
+
+    $this->actingAs($this->buyer)->get(route('orders.show', $this->order))
+        ->assertSee('aria-describedby="meetup-location-error"', false)
+        ->assertSee('id="meetup-location-error"', false)
+        ->assertSee('aria-describedby="meetup-time-error"', false);
+});

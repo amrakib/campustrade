@@ -134,3 +134,26 @@ it('expires overdue open and accepted offers', function () {
         ->and($accepted->fresh()->status)->toBe(OfferStatus::Expired)
         ->and($fresh->fresh()->status)->toBe(OfferStatus::Pending);
 });
+
+it('lets the buyer offer again once their old offer is past its 48 hours, even before the scheduler marks it', function () {
+    $this->offers->make($this->buyer, $this->listing, 120000);
+    $this->travel(49)->hours();
+
+    $offer = $this->offers->make($this->buyer, $this->listing, 125000);
+
+    expect($offer->status)->toBe(OfferStatus::Pending)
+        ->and($this->listing->offers()->where('status', 'expired')->count())->toBe(1);
+});
+
+it('does not let the buyer accept a counter once the item is no longer on sale', function () {
+    $offer = $this->offers->counter($this->offers->make($this->buyer, $this->listing, 120000), $this->seller, 140000);
+    $this->listing->forceFill(['status' => 'sold'])->save();
+
+    $this->offers->accept($offer, $this->buyer);
+})->throws(OfferRefusal::class, 'no longer on sale');
+
+it('tells a buyer with an agreed price to buy, not to withdraw', function () {
+    $this->offers->accept($this->offers->make($this->buyer, $this->listing, 120000), $this->seller);
+
+    $this->offers->make($this->buyer, $this->listing, 130000);
+})->throws(OfferRefusal::class, 'agreed price');

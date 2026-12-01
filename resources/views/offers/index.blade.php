@@ -85,7 +85,7 @@
                                     <label for="counter-{{ $offer->id }}" class="sr-only">Counter price in Taka</label>
                                     <div class="{{ $field }} {{ $bag->any() ? '!border-danger' : '' }}">
                                         <span class="font-semibold text-ink-soft">Tk</span>
-                                        <input id="counter-{{ $offer->id }}" name="amount" inputmode="decimal" required placeholder="Your price"
+                                        <input id="counter-{{ $offer->id }}" name="amount" inputmode="decimal" required placeholder="Your price" value="{{ $bag->any() ? old('amount') : '' }}"
                                                aria-invalid="{{ $bag->any() ? 'true' : 'false' }}" @if ($bag->any()) aria-describedby="counter-{{ $offer->id }}-error" @endif
                                                class="h-full w-24 min-w-0 border-0 bg-transparent p-0 font-semibold [font-variant-numeric:lining-nums_proportional-nums] focus:outline-none focus:ring-0">
                                     </div>
