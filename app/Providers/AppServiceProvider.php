@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\ListingStatus;
 use App\Enums\OfferStatus;
+use App\Enums\OrderStatus;
 use App\Models\Listing;
 use App\Models\ListingQuestion;
 use App\Models\Offer;
@@ -64,6 +65,10 @@ class AppServiceProvider extends ServiceProvider
             $view->with('offersWaiting', $user ? Offer::query()->where('expires_at', '>', now())->where(fn ($q) => $q
                 ->where(fn ($q) => $q->where('status', OfferStatus::Pending)->whereHas('listing', fn ($l) => $l->where('user_id', $user->id)->where('status', ListingStatus::Active)))
                 ->orWhere(fn ($q) => $q->where('status', OfferStatus::Countered)->where('buyer_id', $user->id)))->count() : 0);
+            // F8: orders waiting on me: new paid orders to confirm (seller), handed-over ones to confirm receipt (buyer).
+            $view->with('ordersWaiting', $user ? Order::query()
+                ->where(fn ($q) => $q->where('seller_id', $user->id)->where('status', OrderStatus::Placed))
+                ->orWhere(fn ($q) => $q->where('buyer_id', $user->id)->where('status', OrderStatus::HandedOver))->count() : 0);
         });
 
         // Catch N+1 queries and silently dropped attributes during development.

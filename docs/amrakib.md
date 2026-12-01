@@ -1238,3 +1238,17 @@ Checked at 440×956: the card slides from 102px above to its place in about 150m
 **Result:** 446 tests pass (my 439 + his 7), Pint passes.
 
 **Concepts to review:** a trial merge (`git merge --no-commit`, then `git merge --abort`); "both added" conflicts vs real ones; merging `main` into a feature branch.
+
+## 34. A badge on Orders for orders waiting on me
+
+**What:** the Orders navbar link (desktop and phone) now shows a count, like Offers. It counts orders where it's my turn to act in the app:
+- as a seller, new paid orders I need to **Confirm** (`placed`);
+- as a buyer, handed-over orders where I need to **Confirm receipt** (`handed_over`).
+
+**Why not confirmed orders:** after confirming, the next step happens in person at the meetup. Counting those would leave the badge up for days with nothing to click.
+
+**How:** the `layouts.site` view composer in `AppServiceProvider` adds `ordersWaiting` (one count query). The navbar shows it with the shared `partials/nav-badge.blade.php`, the same as Offers, My listings and Wanted. Screen readers hear ", 2 orders waiting for you".
+
+**Files:** `app/Providers/AppServiceProvider.php`, `resources/views/layouts/site.blade.php`, `tests/Feature/Orders/OrderHttpTest.php` (one test: only my-turn orders are counted, and not for the other side).
+
+**Concepts to review:** view composers (data every page's layout needs); grouping `orWhere` conditions in a closure so they don't leak into other filters.

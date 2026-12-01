@@ -188,3 +188,13 @@ it('shows each item with its cover photo and a link to the post', function () {
         ->assertOk()
         ->assertSee('/storage/listings/'.$listing->id.'/cover.jpg', false);
 });
+
+it('counts on the Orders badge only the orders waiting on me', function () {
+    orderBetween($this->buyer, $this->seller); // placed: the seller confirms
+    orderBetween($this->buyer, $this->seller, 'confirmed'); // waiting for the meetup: nobody's turn in the app
+    orderBetween($this->seller, $this->buyer, 'handed_over'); // the seller bought this one: they confirm receipt
+    orderBetween($this->buyer, $this->seller, 'pending_payment');
+
+    $this->actingAs($this->seller)->get('/')->assertOk()->assertSee('2 orders waiting for you');
+    $this->actingAs($this->buyer)->get('/')->assertOk()->assertDontSee('waiting for you');
+});
