@@ -6,8 +6,9 @@
 ' derived attributes with "/". Only four relationship kinds: association (label with a direction triangle),
 ' aggregation, composition and generalization. Dependencies and reflexive links are not drawn.
 ' Source of truth: app/Models and database/migrations.
-' Layout only: "together" keeps related classes side by side and a longer link (---) places a class one row lower;
-' neither changes what a relationship means.
+' Layout only: "together" keeps related classes side by side, a longer link (---) places a class one row lower, and
+' -up- puts the wallet, moderation and chat classes above User so its links don't all crowd one edge;
+' none of these changes what a relationship means.
 
 title CampusTrade: Class Diagram
 
@@ -18,8 +19,9 @@ skinparam backgroundColor white
 skinparam defaultFontName Arial
 skinparam defaultFontSize 13
 skinparam titleFontSize 20
-skinparam nodesep 22
-skinparam ranksep 60
+skinparam nodesep 45
+skinparam ranksep 80
+skinparam linetype polyline
 skinparam note {
   BackgroundColor white
   BorderColor black
@@ -335,28 +337,28 @@ note bottom of Review
 end note
 
 ' Moderation (a report targets exactly one Listing or User)
-User "1" -- "0..*" Report : files >
-Report "0..*" -- "0..1" User : reports >
-User "0..1" -- "0..*" Report : resolves >
+User "1" -up- "0..*" Report : files >
+Report "0..*" -down- "0..1" User : reports >
+User "0..1" -up- "0..*" Report : resolves >
 Report "0..*" -- "0..1" Listing : reports >
 note bottom of Report
   {xor} a report targets exactly one of
   Listing or User
 end note
-User "1" -- "0..*" AdminAction : performs >
+User "1" -up- "0..*" AdminAction : performs >
 Report "0..1" -- "0..*" AdminAction : leads to >
 
 ' Wallet and payouts
-User "1" -- "0..1" Wallet : owns >
+User "1" -up- "0..1" Wallet : owns >
 Wallet "1" -- "0..*" WalletTransaction : records >
 Wallet "1" -- "0..*" PayoutRequest : requests >
-User "0..1" -- "0..*" PayoutRequest : reviews >
+User "0..1" -up- "0..*" PayoutRequest : reviews >
 
 ' Messaging
-User "1" -- "0..*" Conversation : opens as buyer >
-User "1" -- "0..*" Conversation : answers as seller >
+User "1" -up- "0..*" Conversation : opens as buyer >
+User "1" -up- "0..*" Conversation : answers as seller >
 Conversation "1" *-- "0..*" Message : contains >
-User "1" -- "0..*" Message : sends >
+User "1" -up- "0..*" Message : sends >
 Conversation "0..*" -- "1" Listing : discusses >
 
 ' Buying

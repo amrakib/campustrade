@@ -1427,3 +1427,18 @@ The two security decisions left over from the audit, now fixed.
 **Rendering:** there is no Java or PlantUML on my PC, so `class-diagram.png` and `class-diagram.svg` were rendered through the PlantUML web server, and Figure 1 through mermaid.ink, at the same width as before. Only the diagram text is sent. Figure 1 came out shorter (2400×1291), with the same classes in a more compact layout.
 
 **Why `email_verified_at` was already there:** Laravel's starter `users` table includes it, ready for any app that turns on email verification. We only started using it in entry 38, so the ERD needed no change.
+
+## 41. Class diagram made readable
+
+**Problem:** about 25 associations end at `User`, and every one of those classes sat below it. Their lines bunched into User's bottom corners, and the multiplicities (`1`, `0..1`, `0..*`) printed on top of each other.
+
+**Fix (layout only; no class, attribute or relationship changed):**
+- The self-contained groups now sit above `User` using `-up-`: wallet (Wallet, WalletTransaction, PayoutRequest), moderation (Report, AdminAction) and chat (Conversation, Message). Their 9 lines reach User from the top, so the bottom edge carries fewer.
+- More room between boxes: `nodesep 22 → 45`, `ranksep 60 → 80`.
+- `skinparam linetype polyline`: straight segments instead of curves, easier to follow across the page.
+
+**Tried and rejected:**
+- `linetype ortho` (right-angled lines) gave every line its own spot on User, but lines ran on top of each other in shared channels, labels drifted away from their lines, and numbers collided at Listing and Report.
+- Even wider spacing (`nodesep 70`) pushed the image past the PlantUML server's 4096-pixel limit and cut off the right edge.
+
+Rendered at 3943 × 2420 through the PlantUML server, as in entry 40.
