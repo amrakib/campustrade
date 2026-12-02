@@ -1,7 +1,8 @@
 <x-guest-layout title="Verify email">
     <x-slot:heading>Check your email</x-slot:heading>
     <div class="mb-5 text-ink-soft">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
+        We sent a link to <strong class="font-semibold text-ink">{{ auth()->user()->email }}</strong>. Open it to start buying and selling.
+        Nothing yet? Check your spam folder, or send it again. Wrong address? <a href="{{ route('profile.edit') }}" class="font-semibold text-cobalt underline underline-offset-4">Fix it in your profile</a>.
     </div>
 
     @if (session('status') == 'verification-link-sent')

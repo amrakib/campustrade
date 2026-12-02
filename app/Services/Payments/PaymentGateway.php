@@ -16,4 +16,7 @@ interface PaymentGateway
      * @return array{status: string, tran_id: string, amount: string, currency: string, raw: array}
      */
     public function validate(string $valId): array;
+
+    /** Whether a fail or cancel callback really came from the gateway: anyone can post to the callback URLs. */
+    public function isGenuineCallback(array $payload): bool;
 }

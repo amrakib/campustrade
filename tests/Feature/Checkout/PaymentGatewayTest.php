@@ -101,3 +101,22 @@ it('an unknown driver fails loudly instead of falling back to the fake', functio
 it('fake gateway refuses an unknown transaction with a gateway error', function () {
     (new FakeGateway)->validate('FAKE-missing');
 })->throws(PaymentGatewayError::class);
+
+it('accepts a callback signed with our store password', function () {
+    $payload = sslcommerzSigned(['tran_id' => 'CT01ABC', 'status' => 'FAILED', 'amount' => '1800.00']);
+
+    expect((new SslcommerzGateway)->isGenuineCallback($payload))->toBeTrue();
+});
+
+it('refuses a callback that is unsigned, tampered, signed with another password, or does not sign its tran_id', function (array $payload) {
+    expect((new SslcommerzGateway)->isGenuineCallback($payload))->toBeFalse();
+})->with([
+    'unsigned' => [['tran_id' => 'CT01ABC', 'status' => 'FAILED']],
+    'tampered' => [[...sslcommerzSigned(['tran_id' => 'CT01ABC', 'status' => 'FAILED']), 'tran_id' => 'CT01XYZ']],
+    'other password' => [sslcommerzSigned(['tran_id' => 'CT01ABC', 'status' => 'FAILED'], 'wrong')],
+    'tran_id not signed' => [[...sslcommerzSigned(['status' => 'FAILED']), 'tran_id' => 'CT01ABC']],
+]);
+
+it('the fake gateway trusts its own test page', function () {
+    expect((new FakeGateway)->isGenuineCallback(['tran_id' => 'CT01ABC']))->toBeTrue();
+});

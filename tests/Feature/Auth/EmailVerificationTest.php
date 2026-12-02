@@ -1,8 +1,11 @@
 <?php
 
+use App\Models\Listing;
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 
 test('email verification screen can be rendered', function () {
@@ -43,4 +46,33 @@ test('email is not verified with invalid hash', function () {
     $this->actingAs($user)->get($verificationUrl);
 
     expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
+});
+
+test('signing up emails a verification link to the university address', function () {
+    Notification::fake();
+
+    $this->post('/register', ['name' => 'New Student', 'email' => 'new.student@g.bracu.ac.bd', 'password' => 'password', 'password_confirmation' => 'password']);
+
+    Notification::assertSentTo(User::where('email', 'new.student@g.bracu.ac.bd')->sole(), VerifyEmail::class);
+});
+
+test('an unverified student is sent to verify their email before trading', function (string $method, string $uri) {
+    $listing = Listing::factory()->create();
+
+    $this->actingAs(User::factory()->unverified()->create())
+        ->call($method, str_replace('{listing}', (string) $listing->id, $uri))
+        ->assertRedirect(route('verification.notice'));
+})->with([
+    ['GET', '/cart'],
+    ['POST', '/cart'],
+    ['GET', '/listings/create'],
+    ['GET', '/orders'],
+    ['GET', '/offers'],
+    ['POST', '/listings/{listing}/offers'],
+    ['POST', '/listings/{listing}/questions'],
+    ['GET', '/wanted'],
+]);
+
+test('an unverified student can still open their profile, to fix a mistyped address', function () {
+    $this->actingAs(User::factory()->unverified()->create())->get('/profile')->assertOk();
 });

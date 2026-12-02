@@ -87,6 +87,11 @@ it('a gateway failure cancels the payment and says nothing was charged', functio
         {
             throw new PaymentGatewayError('down');
         }
+
+        public function isGenuineCallback(array $payload): bool
+        {
+            return false;
+        }
     });
 
     ($this->post)([$this->a->id, $this->b->id], 255000)
@@ -261,3 +266,15 @@ it('refuses the fake gateway driver in production', function () {
 
     app(PaymentGateway::class);
 })->throws(InvalidArgumentException::class, 'fake');
+
+it('ignores a fail or cancel callback that SSLCommerz did not sign, and honours a signed one', function (string $callback) {
+    config(['services.sslcommerz.driver' => 'sslcommerz', 'services.sslcommerz.store_password' => 'testpass']);
+    $payment = ($this->payment)();
+
+    // Anyone can post to these URLs; without our store password they can't sign, so nothing changes.
+    $this->post(route("payments.{$callback}"), ['tran_id' => $payment->tran_id, 'status' => 'FAILED']);
+    expect($payment->fresh()->status)->toBe(PaymentStatus::Initiated);
+
+    $this->post(route("payments.{$callback}"), sslcommerzSigned(['tran_id' => $payment->tran_id, 'status' => 'FAILED']));
+    expect($payment->fresh()->status)->not->toBe(PaymentStatus::Initiated);
+})->with(['fail', 'cancel']);

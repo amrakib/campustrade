@@ -30,7 +30,8 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+// Trading needs a verified university email: only a real student can open the link we send there.
+Route::middleware(['auth', 'verified'])->group(function () {
     // F1 Listing management
     Route::get('/my-listings', [ListingController::class, 'mine'])->name('listings.mine');
     Route::get('/listings/create', [ListingController::class, 'create'])->name('listings.create');
@@ -83,7 +84,10 @@ Route::middleware('auth')->group(function () {
     // F10 Meetup
     Route::put('/orders/{order:number}/meetup', [MeetupController::class, 'propose'])->name('orders.meetup.propose');
     Route::post('/orders/{order:number}/meetup/agree', [MeetupController::class, 'agree'])->name('orders.meetup.agree');
+});
 
+// The profile works before verifying, so a mistyped address can be fixed.
+Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

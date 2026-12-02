@@ -49,6 +49,13 @@ server in a third terminal:
 php artisan schedule:work
 ```
 
+### Email verification
+
+New accounts must open a link sent to their university email before they can buy, sell or make offers
+(the seeded demo accounts are already verified). With `MAIL_MAILER=log` (the default) the email is written
+to `storage/logs/laravel.log`: search it for `verify-email` and open that link. To send real email, set the
+`MAIL_*` values in your own `.env` (see `.env.example`); never commit them.
+
 ### Live updates (Reverb)
 
 Badges, order and offer pages, listings and questions update without a refresh through Laravel Reverb.

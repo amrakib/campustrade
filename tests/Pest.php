@@ -84,3 +84,14 @@ function orderBetween(User $buyer, User $seller, string $status = 'placed')
 
     return $order->fresh();
 }
+
+/** Sign a callback the way SSLCommerz does: md5 of the verify_key fields plus md5(store password), sorted by name. */
+function sslcommerzSigned(array $fields, string $password = 'testpass'): array
+{
+    $signed = [...$fields, 'store_passwd' => md5($password)];
+    ksort($signed);
+    $fields['verify_key'] = implode(',', array_keys($fields));
+    $fields['verify_sign'] = md5(implode('&', array_map(fn ($k, $v) => "{$k}={$v}", array_keys($signed), $signed)));
+
+    return $fields;
+}

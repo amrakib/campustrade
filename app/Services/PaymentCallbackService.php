@@ -31,6 +31,13 @@ class PaymentCallbackService
             return null;
         }
 
+        // Success is checked with the gateway's validation API; fail and cancel only carry the gateway's signature.
+        if ($outcome !== 'success' && ! $this->gateway->isGenuineCallback($payload)) {
+            Log::warning('Unsigned payment callback ignored', ['tran_id' => $tranId, 'outcome' => $outcome]);
+
+            return $payment;
+        }
+
         match ($outcome) {
             'fail' => $this->checkout->cancel($payment, PaymentStatus::Failed, 'Payment failed'),
             'cancel' => $this->checkout->cancel($payment, PaymentStatus::Cancelled, 'Payment cancelled'),

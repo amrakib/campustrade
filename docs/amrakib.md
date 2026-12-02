@@ -1352,3 +1352,28 @@ Not fixed, because they need a decision:
 - **Email verification is off.** `User` doesn't implement `MustVerifyEmail` and the routes don't require `verified`, so anyone can sign up with someone else's university address. Turning it on is two lines, but sign-up then needs a real mail service; with `MAIL_MAILER=log` the link only appears in `laravel.log`.
 - **SSLCommerz fail and cancel callbacks aren't signature-checked.** A forged "fail" could cancel someone's open checkout, but only with that payment's random 26-character transaction ID, which only the buyer sees. The fix is to check SSLCommerz's `verify_sign` hash, and it should be tested against the sandbox.
 - **Cart double add (fixed later in the audit):** adding from two tabs at the same moment made both requests insert. The unique index stopped the second one, but with a database error, so a 500 page. `CartService::add` now uses Laravel's `createOrFirst`: insert, and if the index refuses, return the row that's already there.
+
+## 38. Email verification, and signed SSLCommerz fail/cancel callbacks
+
+The two security decisions left over from the audit, now fixed.
+
+**1. Only real students can trade.**
+- **Before:** anyone could sign up with someone else's university address and start trading.
+- **Now:** `User` implements `MustVerifyEmail`, and the marketplace routes need `['auth', 'verified']`.
+- **Flow:** signing up sends a link to the university inbox, and until it's opened, cart, checkout, offers, orders, questions, wanted and posting all redirect to "Check your email".
+- **Profile stays open** with just a login, so a mistyped address can be fixed. The page names the address the link went to.
+- **Demo accounts:** seeded users are already verified.
+- **Locally,** `MAIL_MAILER=log` writes the email to `storage/logs/laravel.log` (search for `verify-email`). For real email, put SMTP settings in `.env` only; the README and `.env.example` explain how.
+- **Checked in a real browser:** sign up, blocked from the cart, open the link, the cart works.
+
+**2. Fail and cancel callbacks must be signed by SSLCommerz.**
+- **The gap:** anyone can post to `/payments/sslcommerz/fail` or `/cancel`. A success is double-checked through SSLCommerz's validation API, but a fail or cancel was trusted as sent. Knowing a payment's `tran_id` was enough to cancel someone's checkout.
+- **New interface method:** `PaymentGateway::isGenuineCallback($payload)`.
+  - `SslcommerzGateway` checks `verify_sign` the way SSLCommerz's own PHP library builds it: the fields named in `verify_key`, plus `md5(store password)`, sorted by name, joined as `key=value&…`, then md5. `tran_id` must be among the signed fields, so a genuine signature can't be moved onto another payment.
+  - The fake gateway trusts its own test page; it is refused in production anyway.
+- **Unsigned or tampered fail/cancel callbacks** are logged and ignored, and the payment is unchanged.
+- **Checked against the real sandbox:** I started a real sandbox payment and pressed SSLCommerz's own Cancel. Its signed callback passed the check, the payment was cancelled and the listing came back on sale.
+
+**Tests:** `EmailVerificationTest` (the email is sent; 8 trading routes redirect when unverified; the profile stays open), `PaymentGatewayTest` (a signed payload passes; unsigned, tampered, wrong-password and unsigned-`tran_id` ones fail), and `CheckoutHttpTest` (forged fail/cancel ignored, signed ones honoured). 478 tests pass.
+
+**Concepts to review:** signed callbacks (webhook signatures) vs asking the gateway; `MustVerifyEmail` and signed URLs; why the profile stays outside `verified`.

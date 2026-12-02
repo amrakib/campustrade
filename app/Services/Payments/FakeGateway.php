@@ -14,6 +14,12 @@ class FakeGateway implements PaymentGateway
         return route('payments.fake', $payment->tran_id);
     }
 
+    /** Our own test page posts these; the fake driver is refused in production. */
+    public function isGenuineCallback(array $payload): bool
+    {
+        return true;
+    }
+
     public function validate(string $valId): array
     {
         $payment = Payment::where('tran_id', substr($valId, strlen('FAKE-')))->first()

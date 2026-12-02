@@ -70,4 +70,30 @@ class SslcommerzGateway implements PaymentGateway
             'raw' => $response->json() ?? [],
         ];
     }
+
+    /**
+     * SSLCommerz signs every callback: verify_key names the signed fields, and verify_sign is the md5 of
+     * those fields plus md5(store password), sorted by name and joined as key=value&… (as in their PHP library).
+     * The tran_id must be one of them, so a genuine signature can't be moved onto another payment.
+     */
+    public function isGenuineCallback(array $payload): bool
+    {
+        $keys = explode(',', is_string($payload['verify_key'] ?? null) ? $payload['verify_key'] : '');
+        if (! is_string($payload['verify_sign'] ?? null) || ! in_array('tran_id', $keys, true)) {
+            return false;
+        }
+
+        $signed = ['store_passwd' => md5((string) config('services.sslcommerz.store_password'))];
+        foreach ($keys as $key) {
+            if (is_array($payload[$key] ?? null)) {
+                return false;
+            }
+            $signed[$key] = (string) ($payload[$key] ?? '');
+        }
+        ksort($signed);
+
+        $pairs = array_map(fn ($key, $value) => "{$key}={$value}", array_keys($signed), $signed);
+
+        return hash_equals(md5(implode('&', $pairs)), $payload['verify_sign']);
+    }
 }
