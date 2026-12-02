@@ -4,6 +4,8 @@
 
     <x-auth-session-status class="mb-5" :status="session('status')" />
 
+    @include('auth.partials.google')
+
     <form method="POST" action="{{ route('login') }}" class="flex flex-col gap-5"
           x-data="{ busy: false }" @submit="busy = true">
         @csrf

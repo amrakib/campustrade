@@ -1377,3 +1377,37 @@ The two security decisions left over from the audit, now fixed.
 **Tests:** `EmailVerificationTest` (the email is sent; 8 trading routes redirect when unverified; the profile stays open), `PaymentGatewayTest` (a signed payload passes; unsigned, tampered, wrong-password and unsigned-`tran_id` ones fail), and `CheckoutHttpTest` (forged fail/cancel ignored, signed ones honoured). 478 tests pass.
 
 **Concepts to review:** signed callbacks (webhook signatures) vs asking the gateway; `MustVerifyEmail` and signed URLs; why the profile stays outside `verified`.
+
+## 39. Sign in with Google
+
+**What:** a **Continue with Google** button on the login and sign-up pages. Students whose university email runs on Google (BRACU's `g.bracu.ac.bd`) sign in with it and are verified at once, with no email link. Everyone else keeps the email link from entry 38.
+
+**Rules:**
+- **Allowed domains only:** the address must be one of the allowed university domains (`User::hasUniversityEmail`, the same check as sign-up), so personal Gmail is refused.
+- **Verified by Google only:** Google must say the address is verified (`email_verified`).
+- **Existing account:** the student is logged into it and keeps their name and password; Google counts as proof of the address, so it becomes verified.
+- **New account:** created with Google's name, a random password (they can set one with "Forgot it?"), the campus from the email as usual, and already verified. `createOrFirst` means two callbacks at once can't make two accounts.
+- **Backing out at Google** (or an expired sign-in) returns them to the login page with a message; nothing is saved.
+- **Setup:** the button only shows once `GOOGLE_CLIENT_ID` is set, so teammates without Google credentials see the normal page.
+
+**How:**
+- `laravel/socialite` handles the Google part.
+- `Auth\GoogleSignInController` has `redirect()` (to Google, with `prompt=select_account`) and `callback()`, on guest routes `auth/google` and `auth/google/callback` (throttled).
+- The callback URL is built from the current request, so it works on any host Google allows.
+- The button is `resources/views/auth/partials/google.blade.php`, with Google's G logo and an "or use your email" divider.
+
+**Problem I hit:** I first caught every `Throwable` around Google's reply. A plain type error in my own code then showed up as "Google sign-in didn't finish", which hid the bug. Now only the two real failures are caught: `InvalidStateException` (expired or tampered sign-in) and Guzzle errors (Google refused, e.g. Cancel).
+
+**Limit:** Google only accepts `localhost` or a real domain as a redirect, so Google sign-in works at `http://localhost:8000`, not from a phone on the PC's Wi-Fi address.
+
+**To turn it on:** create an OAuth "Web application" client in Google Cloud Console with redirect URI `http://localhost:8000/auth/google/callback`, and put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env` only.
+
+**Tests:** `tests/Feature/Auth/GoogleSignInTest.php`, 7 tests:
+- sends the student to Google;
+- signs up a new BRACU student, already verified;
+- signs in an existing account and verifies it;
+- refuses personal Gmail and unverified addresses;
+- handles backing out;
+- shows the button only when set up.
+
+485 tests pass.

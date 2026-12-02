@@ -56,6 +56,19 @@ New accounts must open a link sent to their university email before they can buy
 to `storage/logs/laravel.log`: search it for `verify-email` and open that link. To send real email, set the
 `MAIL_*` values in your own `.env` (see `.env.example`); never commit them.
 
+### Sign in with Google
+
+Students whose university email runs on Google (for example BRACU's `g.bracu.ac.bd`) can use
+**Continue with Google**: their account is verified at once, with no email link. Personal Gmail and other
+domains are refused, as at sign-up. To turn it on:
+
+1. Google Cloud Console → APIs & Services → Credentials → Create OAuth client ID → Web application.
+2. Authorised redirect URI: `http://localhost:8000/auth/google/callback` (add your real domain later).
+3. Put the client ID and secret in your own `.env` as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then restart `php artisan serve`.
+
+Google only accepts `localhost` or a real domain as a redirect, so this works at `http://localhost:8000`,
+not from a phone using the PC's Wi-Fi address.
+
 ### Live updates (Reverb)
 
 Badges, order and offer pages, listings and questions update without a refresh through Laravel Reverb.

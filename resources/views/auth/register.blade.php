@@ -2,6 +2,8 @@
     <x-slot:heading>Join CampusTrade</x-slot:heading>
     <x-slot:intro>Use your university email. It takes a minute, and browsing stays free without an account.</x-slot:intro>
 
+    @include('auth.partials.google')
+
     <form method="POST" action="{{ route('register') }}" class="flex flex-col gap-4"
           x-data="{ busy: false }" @submit="busy = true">
         @csrf

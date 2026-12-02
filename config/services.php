@@ -28,6 +28,13 @@ return [
         'key' => env('RESEND_KEY'),
     ],
 
+    // Sign in with Google (Socialite). The callback URL is built per request, so it works on localhost too.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => '/auth/google/callback',
+    ],
+
     'sslcommerz' => [
         'driver' => env('PAYMENT_GATEWAY', 'fake'),
         'store_id' => env('SSLCOMMERZ_STORE_ID'),
