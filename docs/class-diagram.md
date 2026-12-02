@@ -35,7 +35,9 @@ class User {
   -UserRole role
   -decimal trust_score
   -datetime suspended_at
+  -datetime email_verified_at
   +isAdmin() bool
+  +hasVerifiedEmail() bool
   +isSuspended() bool
   +campusForEmail(email) string$
   +hasUniversityEmail(email) bool$
@@ -116,7 +118,6 @@ class Payment {
   -PaymentStatus status
   -datetime expires_at
   -datetime paid_at
-  +isExpired() bool
 }
 
 class Coupon {

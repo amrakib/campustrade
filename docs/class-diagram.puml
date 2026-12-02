@@ -53,7 +53,9 @@ class User {
   -/reviewsCount : int
   -suspendedAt : Date
   -suspensionReason : String
+  -emailVerifiedAt : Date
   +isAdmin() : boolean
+  +hasVerifiedEmail() : boolean
   +isSuspended() : boolean
   +recalculateTrustScore() : void
   {static} +campusForEmail(email : String) : String
@@ -147,7 +149,6 @@ together {
     -status : String
     -expiresAt : Date
     -paidAt : Date
-    +isExpired() : boolean
   }
 }
 
@@ -157,6 +158,7 @@ together {
     -status : String
     -subtotal : double
     -commissionAmount : double
+    -handoverCode : String
     -handoverAttempts : int
     -handedOverAt : Date
     -completedAt : Date
@@ -194,6 +196,7 @@ together {
     -respondedAt : Date
     +isOpen() : boolean
     +agreedAmount() : double
+    {static} +pricesFor(buyer : User, listings : Listing[]) : Map
   }
 }
 

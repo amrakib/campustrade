@@ -1411,3 +1411,19 @@ The two security decisions left over from the audit, now fixed.
 - shows the button only when set up.
 
 485 tests pass.
+
+## 40. Class diagram brought up to date
+
+**What changed in `docs/class-diagram.puml` (the submission diagram):**
+- **User:** `-emailVerifiedAt : Date` and `+hasVerifiedEmail() : boolean`, since verification is now a rule for trading (entry 38).
+- **Order:** `-handoverCode : String`. It showed `handoverAttempts` but had missed the code itself since F10.
+- **Offer:** `{static} +pricesFor(buyer : User, listings : Listing[]) : Map`, the one rule that applies an agreed offer price in the cart, at checkout and for late payments.
+- **Payment:** removed `+isExpired()`, which I deleted from the code in the audit (entry 37).
+
+**Not added:** the services and controllers from these last days (`LiveUpdates`, `NavCounts`, `GoogleSignInController`, the gateways' `isGenuineCallback`). This diagram shows entities only, by the CSE470 conventions.
+
+**Mermaid view** (`docs/class-diagram.md`, Figure 1): the same User addition and Payment removal (it already had `handover_code`).
+
+**Rendering:** there is no Java or PlantUML on my PC, so `class-diagram.png` and `class-diagram.svg` were rendered through the PlantUML web server, and Figure 1 through mermaid.ink, at the same width as before. Only the diagram text is sent. Figure 1 came out shorter (2400×1291), with the same classes in a more compact layout.
+
+**Why `email_verified_at` was already there:** Laravel's starter `users` table includes it, ready for any app that turns on email verification. We only started using it in entry 38, so the ERD needed no change.
