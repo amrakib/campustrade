@@ -1561,3 +1561,18 @@ Jami's two tests that assumed "email by default" were updated. 532 tests pass.
 **Mistakes in my own tests along the way:**
 - `Queue::fake()` also fakes the instant `sync` queue, so the centre entry never saved. I switched to the real database queue.
 - A queued job is named after its notification, not `SendQueuedNotifications`.
+
+## 46. Merged Arnab's F5 (similar items and For You), PR #9
+
+**What:** reviewed and merged Arnab's PR #9, F5 recommendations:
+- **Similar items** under each listing: up to 4 active listings of the same category and type, within ±30% of the price, closest first.
+- **A For You page** (`/for-you`) built from the student's viewing history (`listing_views`).
+- **Navbar:** signed-in students see "For you" in place of "How it works", which stays for guests and in the footer.
+
+**Review:**
+- every raw SQL fragment uses bound parameters, and prices are compared as Postgres `numeric`, not PHP floats;
+- a student's own listings never appear, and the seller's own visits aren't recorded;
+- views are one upsert per visit;
+- photos, categories and sellers are eager-loaded, so there's no lazy loading on the cards.
+
+**Checks:** a trial merge into the current `main`, which already had my email/queue and navbar changes, had no conflicts. On the merged code, 538 tests pass (532 plus his 6), and Pint is clean. Merged on GitHub with `gh pr merge 9 --merge`, then fast-forwarded `amrakib` to the same commit.
