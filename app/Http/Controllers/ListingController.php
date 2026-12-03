@@ -14,6 +14,7 @@ use App\Models\Category;
 use App\Models\Listing;
 use App\Notifications\ListingExpiringSoon;
 use App\Services\ListingService;
+use App\Services\RecommendationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -75,15 +76,19 @@ class ListingController extends Controller
     }
 
     /** Public for live listings; withdrawn, expired and removed ones exist only for their owner. */
-    public function show(Request $request, Listing $listing): View
+    public function show(Request $request, Listing $listing, RecommendationService $recommendations): View
     {
         abort_unless(Gate::allows('view', $listing), 404);
 
         $listing->load(['images', 'category', 'seller', 'questions' => fn ($query) => $query->with('asker')->latest()]); // F21: the Q&A section
         $user = $request->user();
+        if ($user) {
+            $recommendations->recordView($user, $listing); // F5: viewing history for For You
+        }
 
         return view('listings.show', [
             'listing' => $listing,
+            'similar' => $recommendations->similarTo($listing, $user), // F5
             'isOwner' => $user !== null && $listing->isOwnedBy($user),
             'inCart' => $user !== null && $user->cartItems()->where('listing_id', $listing->id)->exists(),
             // F9: the buyer's offer still in play here, and for the seller, how many offers await an answer.
