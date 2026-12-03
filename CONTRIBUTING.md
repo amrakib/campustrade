@@ -33,6 +33,8 @@ Schema: `docs/ERD.md`. Product context: `PRODUCT.md`. Setup and run commands: `R
 | F7 Checkout | `App\Services\CheckoutService` | holds listings (`reserved`) for 15 minutes, one order per seller |
 | F7 Payments | `App\Services\Payments\PaymentGateway` (`SslcommerzGateway`, `FakeGateway`), `PaymentCallbackService` | rentals (F11/F12) and service bookings (F13) take payments through the same gateway, with `payments.purpose` = `rental` / `service` |
 | F8 Orders | `Order::transitionTo()` + `order_status_histories`; actions in `App\Services\OrderService`, rules in `OrderPolicy` | the only way an order's status may change. Every change fires `App\Events\OrderStatusChanged` (after commit): listen to it for notifications (F17) and wallet credit on `completed` (F20) |
+| F16 Messaging | `App\Services\ChatService`, rules in `ConversationPolicy`, pages under `resources/views/chat` | one thread per (listing, buyer). Link to it with `route('conversations.start', $listing)` (POST); unread count is `NavCounts['messages']` |
+| F17 Notifications | `App\Services\NotificationService`, `App\Notifications\ActivityNotification`, `NotificationPresenter`, page `/notifications` | the one way to alert a student: stored for the centre, emailed, live. See below |
 
 Where your feature plugs into checkout:
 - **F1 Listings (Arnab):** a listing that is `reserved` or `sold` must not be edited or deleted
@@ -42,8 +44,18 @@ Where your feature plugs into checkout:
   Apply the coupon inside `CheckoutService::start()` (lock the coupon row `FOR UPDATE`).
 - **F20 Wallet (Jami):** credit the seller (subtotal − `commission_amount`, already stored on each order)
   when an order becomes `completed`.
-- **F17 Notifications (Jami):** order and payment changes are good triggers. Listen after the
-  transaction commits, never inside it.
+- **F17 Notifications (Jami): done.** Offers (F9), orders (F8), meetups (F10) and chat messages (F16) already leave an alert.
+  For your own feature (rentals F11/F12, price drops F14, bookings F13, payments), call it **after the transaction commits**:
+
+  ```php
+  app(\App\Services\NotificationService::class)->notify(
+      $user, 'rental', 'Rental confirmed', 'Your booking for Desk lamp is confirmed.', route('rentals.show', $rental),
+  );
+  ```
+  `kind` is one of `offer`, `order`, `meetup`, `message`, `rental`, `price_drop` (it picks the icon). The student gets it in
+  the notification centre, by email and as a short live message. Pass `toast: false` if you already send your own live
+  message (as offers and orders do), `email: false` to skip the email, `key: '...'` to fold repeats while one is unread.
+  A mail or database error is logged, never thrown.
 
 ## Rules
 - Passwords hashed with bcrypt (Laravel default). CSRF on every form (`@csrf`).

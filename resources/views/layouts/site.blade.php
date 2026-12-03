@@ -27,11 +27,17 @@
                     <li><a href="{{ route('offers.index') }}" @if (request()->routeIs('offers.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Offers @include('partials.nav-badge', ['key' => 'offers', 'count' => $nav['offers'], 'label' => 'offer waiting for you|offers waiting for you'])</a></li>
                     <li><a href="{{ route('listings.mine') }}" @if (request()->routeIs('listings.mine', 'listings.create', 'listings.edit')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">My listings @include('partials.nav-badge', ['key' => 'renew', 'count' => $nav['renew'], 'label' => 'listing to renew|listings to renew'])</a></li>
                     <li><a href="{{ route('wanted.index') }}" @if (request()->routeIs('wanted.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Wanted @include('partials.nav-badge', ['key' => 'wanted', 'count' => $nav['wanted'], 'label' => 'new match|new matches'])</a></li>
+                    <li><a href="{{ route('conversations.index') }}" @if (request()->routeIs('conversations.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Messages @include('partials.nav-badge', ['key' => 'messages', 'count' => $nav['messages'], 'label' => 'unread message|unread messages'])</a></li>
                 @endauth
             </ul>
 
             <div class="mb-[7px] ml-auto hidden items-center gap-4 md:flex">
                 @auth
+                    <a href="{{ route('notifications.index') }}" @if (request()->routeIs('notifications.*')) aria-current="page" @endif class="pill pill-dark relative inline-flex items-center gap-1.5 rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold">
+                        <span class="sr-only">Notifications</span>
+                        <x-icon name="bell" class="size-6" />
+                        @include('partials.nav-badge', ['key' => 'notifications', 'count' => $nav['notifications'], 'label' => 'unread notification|unread notifications'])
+                    </a>
                     <a href="{{ route('cart.index') }}" class="pill pill-dark relative inline-flex items-center rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold">
                         <span class="sr-only">Your cart</span>
                         <x-icon name="cart" class="size-6" />
@@ -53,6 +59,11 @@
                     <span class="sr-only">Your cart</span>
                     <x-icon name="cart" class="size-6" />
                     @include('cart.partials.count', ['cartCount' => $cartCount ?? 0, 'mirror' => true])
+                </a>
+                <a href="{{ route('notifications.index') }}" class="pill pill-dark relative mb-[7px] inline-flex items-center gap-1 rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold md:hidden">
+                    <span class="sr-only">Notifications</span>
+                    <x-icon name="bell" class="size-6" />
+                    @include('partials.nav-badge', ['key' => 'notifications', 'count' => $nav['notifications'], 'label' => 'unread notification|unread notifications'])
                 </a>
             @endauth
             <button type="button" class="pill pill-dark relative mb-[7px] inline-flex items-center rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold md:hidden {{ auth()->check() ? '' : 'ml-auto' }}" :class="open && 'text-marigold'"
@@ -87,6 +98,8 @@
                     <li><a href="{{ route('offers.index') }}" @if (request()->routeIs('offers.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Offers @include('partials.nav-badge', ['key' => 'offers', 'count' => $nav['offers'], 'label' => 'offer waiting for you|offers waiting for you'])</a></li>
                     <li><a href="{{ route('listings.mine') }}" @if (request()->routeIs('listings.mine', 'listings.create', 'listings.edit')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">My listings @include('partials.nav-badge', ['key' => 'renew', 'count' => $nav['renew'], 'label' => 'listing to renew|listings to renew'])</a></li>
                     <li><a href="{{ route('wanted.index') }}" @if (request()->routeIs('wanted.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Wanted @include('partials.nav-badge', ['key' => 'wanted', 'count' => $nav['wanted'], 'label' => 'new match|new matches'])</a></li>
+                    <li><a href="{{ route('conversations.index') }}" @if (request()->routeIs('conversations.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Messages @include('partials.nav-badge', ['key' => 'messages', 'count' => $nav['messages'], 'label' => 'unread message|unread messages'])</a></li>
+                    <li><a href="{{ route('notifications.index') }}" @if (request()->routeIs('notifications.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Notifications @include('partials.nav-badge', ['key' => 'notifications', 'count' => $nav['notifications'], 'label' => 'unread notification|unread notifications'])</a></li>
                 @endauth
                 @auth
                     <li><a href="{{ route('dashboard') }}" class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative">Dashboard</a></li>

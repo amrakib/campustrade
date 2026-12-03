@@ -35,6 +35,12 @@
         @case('box')
             <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z" /><path d="m3 7.5 9 4.5 9-4.5M12 12v9" />
             @break
+        @case('chat')
+            <path d="M4 5h16v11H9.5L4 20.5V5Z" /><path d="M8 9.5h8M8 12.5h5" />
+            @break
+        @case('bell')
+            <path d="M6 17v-6a6 6 0 1 1 12 0v6l1.5 2h-15L6 17Z" /><path d="M10 21.5h4" />
+            @break
         @case('sliders')
             {{-- Full lines with filled knobs on top, so the knobs can slide (see .slider-knob in app.css). --}}
             <path d="M4 7h16M4 17h16" /><circle class="slider-knob is-a" cx="15" cy="7" r="2.25" /><circle class="slider-knob is-b" cx="9" cy="17" r="2.25" />

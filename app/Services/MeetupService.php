@@ -16,7 +16,10 @@ use Illuminate\Support\Facades\Gate;
  */
 class MeetupService
 {
-    public function __construct(private readonly LiveUpdates $live) {}
+    public function __construct(
+        private readonly LiveUpdates $live,
+        private readonly NotificationService $notifications,
+    ) {}
 
     public function propose(Order $order, User $user, string $location, Carbon $at): Order
     {
@@ -47,7 +50,12 @@ class MeetupService
         $order->loadMissing(['buyer', 'seller']);
         $other = $user->is($order->buyer) ? $order->seller : $order->buyer;
         $when = $order->meetup->scheduled_at->format('j M, g:i a');
-        $this->live->user($other, ['order:'.$order->number], "{$user->name} {$did} at {$order->meetup->location}, {$when} ({$order->number}).", route('orders.show', $order));
+        $message = "{$user->name} {$did} at {$order->meetup->location}, {$when} ({$order->number}).";
+        $url = route('orders.show', $order);
+
+        // F17: stored first, so the navbar counts sent with the live message already include it.
+        $this->notifications->notify($other, 'meetup', 'Meetup update', $message, $url, toast: false);
+        $this->live->user($other, ['order:'.$order->number], $message, $url);
     }
 
     private function act(Order $order, User $user, string $ability, callable $change): Order

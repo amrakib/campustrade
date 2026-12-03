@@ -5,6 +5,7 @@ namespace App\Listeners;
 use App\Enums\OrderStatus;
 use App\Events\OrderStatusChanged;
 use App\Services\LiveUpdates;
+use App\Services\NotificationService;
 
 /**
  * F8/F10 live: an order changed, so its buyer's and seller's pages refresh, and whoever has to act next gets a
@@ -12,7 +13,10 @@ use App\Services\LiveUpdates;
  */
 class PushOrderUpdate
 {
-    public function __construct(private readonly LiveUpdates $live) {}
+    public function __construct(
+        private readonly LiveUpdates $live,
+        private readonly NotificationService $notifications,
+    ) {}
 
     public function handle(OrderStatusChanged $event): void
     {
@@ -34,6 +38,11 @@ class PushOrderUpdate
         };
 
         foreach ([$order->buyer, $order->seller] as $user) {
+            // F17: whoever is read the message also gets it in their notification centre (stored before the counts go out).
+            if ($message !== null && ($to === null || $to->is($user))) {
+                $this->notifications->notify($user, 'order', "Order {$number}", $message, route('orders.show', $order), toast: false);
+            }
+
             $this->live->user($user, ['order:'.$number, 'orders'], $to === null || $to->is($user) ? $message : null, route('orders.show', $order));
         }
     }
