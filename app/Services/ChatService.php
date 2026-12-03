@@ -109,7 +109,7 @@ class ChatService
         // The alert is stored first so the navbar counts sent next already include it.
         $this->notifications->notify(
             $to, 'message', "New message from {$sender->name}", "About {$conversation->listing->title}: {$preview}", $url,
-            toast: false, key: $this->key($conversation),
+            toast: false, email: true, key: $this->key($conversation), // emailed only if still unread after a few minutes
         );
 
         $topics = ['chat:'.$conversation->id, 'chats'];

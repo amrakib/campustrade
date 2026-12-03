@@ -26,6 +26,9 @@ return [
     // F9: offers expire after this many hours.
     'offer_lifetime_hours' => 48,
 
+    // F17: a chat alert is emailed only if the message is still unread this long after it was sent.
+    'message_email_delay_minutes' => 15,
+
     // F10: wrong handover code attempts before confirmation locks.
     'handover_max_attempts' => 5,
 

@@ -53,8 +53,10 @@ Where your feature plugs into checkout:
   );
   ```
   `kind` is one of `offer`, `order`, `meetup`, `message`, `rental`, `price_drop` (it picks the icon). The student gets it in
-  the notification centre, by email and as a short live message. Pass `toast: false` if you already send your own live
-  message (as offers and orders do), `email: false` to skip the email, `key: '...'` to fold repeats while one is unread.
+  the notification centre and as a short live message. **No email by default:** pass `email: true` only for something they
+  must act on and may miss (today: a new paid order, a cancellation, a chat message still unread after 15 minutes).
+  Emails go through the queue, so run `php artisan queue:work`. Pass `toast: false` if you already send your own live
+  message (as offers and orders do), `key: '...'` to fold repeats while one is unread.
   A mail or database error is logged, never thrown.
 
 ## Rules
@@ -75,6 +77,7 @@ Where your feature plugs into checkout:
 ## Running it
 - `php artisan schedule:work` in a second terminal: it frees unpaid checkout holds every minute.
 - `php artisan reverb:start` in a third terminal for live updates (badges, order, offer and listing pages).
+- `php artisan queue:work` in a fourth for emails (new orders, cancellations, unread chats). Without it they wait in the queue.
 - `PAYMENT_GATEWAY=fake` (the default) gives a local payment page with Pay / Fail / Cancel, so you
   don't need SSLCommerz credentials. Use `sslcommerz` only with sandbox keys in your own `.env`.
 - In development, a missing `with()` (lazy loading) throws an error on purpose

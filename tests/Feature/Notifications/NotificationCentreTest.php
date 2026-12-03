@@ -39,13 +39,21 @@ function alertNudges(User $user): array
 
 // ---- The service -------------------------------------------------------------------------------------------
 
-it('stores an alert and emails it', function () {
+it('stores an alert, without an email unless asked (most alerts are seen in the app)', function () {
     Notification::fake();
 
     app(NotificationService::class)->notify($this->buyer, 'rental', 'Rental confirmed', 'Your booking is confirmed.', route('orders.index'));
 
-    Notification::assertSentTo($this->buyer, ActivityNotification::class, fn (ActivityNotification $n, array $channels) => $channels === ['database', 'mail']
+    Notification::assertSentTo($this->buyer, ActivityNotification::class, fn (ActivityNotification $n, array $channels) => $channels === ['database']
         && $n->kind === 'rental' && $n->title === 'Rental confirmed' && $n->url === '/orders');
+});
+
+it('emails an alert when asked', function () {
+    Notification::fake();
+
+    app(NotificationService::class)->notify($this->buyer, 'rental', 'Rental confirmed', 'Your booking is confirmed.', null, email: true);
+
+    Notification::assertSentTo($this->buyer, ActivityNotification::class, fn ($n, array $channels) => $channels === ['database', 'mail']);
 });
 
 it('can skip the email', function () {

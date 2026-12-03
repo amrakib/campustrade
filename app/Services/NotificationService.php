@@ -8,8 +8,10 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * F17: the one way to alert a student. It stores the alert for the notification centre and (unless $email is false)
- * emails it. Call it AFTER the transaction commits, never inside it. A mail or database error is logged, never thrown:
+ * F17: the one way to alert a student. It stores the alert for the notification centre and, when $email is true,
+ * emails it (in the background, through the queue). Email only what a student must act on and may miss: a new paid
+ * order, a cancellation, a chat message left unread. Everything else is seen in the app, so leave $email false.
+ * Call it AFTER the transaction commits, never inside it. A mail or database error is logged, never thrown:
  * the action that caused the alert has already happened.
  *
  *   $notifications->notify($user, 'rental', 'Rental confirmed', 'Your booking for ... is confirmed.', route('...'));
@@ -27,7 +29,7 @@ class NotificationService
         string $body,
         ?string $url = null,
         bool $toast = true,
-        bool $email = true,
+        bool $email = false,
         ?string $key = null,
     ): void {
         try {

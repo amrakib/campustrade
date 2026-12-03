@@ -69,6 +69,19 @@ domains are refused, as at sign-up. To turn it on:
 Google only accepts `localhost` or a real domain as a redirect, so this works at `http://localhost:8000`,
 not from a phone using the PC's Wi-Fi address.
 
+### Emails (queue)
+
+Only a few things are emailed, so students aren't flooded: a new paid order (to the seller), a cancellation (to both),
+and a chat message still unread after 15 minutes. Emails go through the queue so no click waits for the mail server;
+run a worker beside the server:
+
+```bash
+php artisan queue:work
+```
+
+Without it, emails wait in the `jobs` table and go out when it starts. With `MAIL_MAILER=log` they land in
+`storage/logs/laravel.log`.
+
 ### Live updates (Reverb)
 
 Badges, order and offer pages, listings and questions update without a refresh through Laravel Reverb.

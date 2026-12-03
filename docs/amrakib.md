@@ -1530,3 +1530,34 @@ Both ran on a throwaway copy of the database with demo chats and alerts.
 - 526 tests pass, including a new one for the inbox split.
 
 **Left as is:** the 32 px chips and 24 px text links. They meet WCAG AA (24 px) and match every other page.
+
+## 45. Fewer emails, sent in the background
+
+**Problem:** F17 emailed every alert (offers, counters, meetups, orders, chat), during the request. One trade can make 8 to 10 alerts, so students would learn to ignore CampusTrade mail. And with real SMTP, every click would wait 1 to 3 seconds for the mail server.
+
+**Email policy (only what a student must act on and may miss):**
+- a **new paid order** to the seller;
+- a **cancellation** to both students;
+- a **chat message still unread after 15 minutes**, at most one per unread thread (Jami's folding). If they read it in the app first, no email.
+
+Everything else (offers, confirmations, meetups, handovers, wanted matches, expiry) stays in the app: the centre, the badges and the live pop-ups.
+
+**How:**
+- `NotificationService::notify()` now defaults to `email: false`. `PushOrderUpdate` passes `email: true` for Placed and Cancelled, and `ChatService` passes it for messages.
+- `ActivityNotification` implements `ShouldQueue` with per-channel connections: `database` on `sync`, so the centre entry and badge counts update at once, and `mail` on the app's queue (`QUEUE_CONNECTION=database`, the `jobs` table).
+- Chat emails get `withDelay(15 minutes)` (the delay is set in `config/campustrade.php`). `shouldSend()` checks, at the moment the worker sends it, that the alert is still unread.
+
+**Running it:** `php artisan queue:work` beside the server; the README and CONTRIBUTING say so. Without it, emails wait safely in `jobs`. Real SMTP is still not set up; with `MAIL_MAILER=log` the emails land in `laravel.log`.
+
+**Tests** (`tests/Feature/Notifications/EmailPolicyTest.php`):
+- an offer alert has no email;
+- a new order emails the seller, but its confirmation doesn't email the buyer;
+- a cancellation emails both;
+- a chat alert is saved at once while its email waits 15 minutes in `jobs`, and is dropped once read;
+- the real worker (`queue:work`) sends the queued emails.
+
+Jami's two tests that assumed "email by default" were updated. 532 tests pass.
+
+**Mistakes in my own tests along the way:**
+- `Queue::fake()` also fakes the instant `sync` queue, so the centre entry never saved. I switched to the real database queue.
+- A queued job is named after its notification, not `SendQueuedNotifications`.

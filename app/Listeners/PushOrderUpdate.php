@@ -40,7 +40,9 @@ class PushOrderUpdate
         foreach ([$order->buyer, $order->seller] as $user) {
             // F17: whoever is read the message also gets it in their notification centre (stored before the counts go out).
             if ($message !== null && ($to === null || $to->is($user))) {
-                $this->notifications->notify($user, 'order', "Order {$number}", $message, route('orders.show', $order), toast: false);
+                // Email only what needs acting on away from the app: a new paid order (seller) and a cancellation (both).
+                $email = in_array($order->status, [OrderStatus::Placed, OrderStatus::Cancelled], true);
+                $this->notifications->notify($user, 'order', "Order {$number}", $message, route('orders.show', $order), toast: false, email: $email);
             }
 
             $this->live->user($user, ['order:'.$number, 'orders'], $to === null || $to->is($user) ? $message : null, route('orders.show', $order));
