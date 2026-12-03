@@ -1576,3 +1576,17 @@ Jami's two tests that assumed "email by default" were updated. 532 tests pass.
 - photos, categories and sellers are eager-loaded, so there's no lazy loading on the cards.
 
 **Checks:** a trial merge into the current `main`, which already had my email/queue and navbar changes, had no conflicts. On the merged code, 538 tests pass (532 plus his 6), and Pint is clean. Merged on GitHub with `gh pr merge 9 --merge`, then fast-forwarded `amrakib` to the same commit.
+
+## 47. Full end-to-end run after F5, F16/F17 and the email queue
+
+On a throwaway copy of the database: **125/125 checks pass**. The only console errors are the two expected 403s (Farhan refused someone else's chat). The new checks since the last run:
+- **F5:** the For You link is in the navbar; Similar items appears under a textbook, lists other textbooks and not the open one; For You suggests textbooks after viewing one.
+- **Email queue:** a two-seller checkout queues exactly 2 emails (one per seller) and sends none during the click. Every queued email matched the policy: new orders to sellers, the cancellation to both, and unread chats (dropped later because both read them). Offers queued none. The demo seeder's paid order also queues one email when you reseed.
+- **The phone menu dot** shows while something is unread and disappears once everything is read.
+
+The rest is unchanged and still passing: every page on phone and desktop, cart, checkout, failed payment, the 15-minute hold, handover code, meetup, cancel, offers, questions, listings, wanted, search, chat and the notification centre. For You and Similar items also look right on phone and desktop (house listing cards, no sideways scrolling).
+
+**Test-side fixes, not app bugs:**
+- the faker-named demo users get new emails on every reseed, so For You now uses Nusrat;
+- notification rows are now tapped as whole buttons;
+- the queue check counts only what the checkout adds.
