@@ -135,6 +135,14 @@
                             {{ $type === ListingType::Rent ? 'Booking rentals' : 'Booking sessions' }} on CampusTrade is coming soon.
                         </p>
                     @endif
+
+                    {{-- F16: ask the seller directly. Hidden for the seller, guests, suspended students and closed listings. --}}
+                    @can('start', [\App\Models\Conversation::class, $listing])
+                        <form method="POST" action="{{ route('conversations.start', $listing) }}">
+                            @csrf
+                            <button type="submit" class="btn-paint btn-plate w-full"><x-icon name="chat" class="size-5" /> Message seller</button>
+                        </form>
+                    @endcan
                 </div>
                 @include('offers.partials.panel')
             </aside>

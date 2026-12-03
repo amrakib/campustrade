@@ -2,6 +2,7 @@ import './bootstrap';
 
 import Alpine from 'alpinejs';
 import listingForm from './listing-form';
+import chatScroll from './chat';
 import { startLive } from './live';
 
 /*
@@ -380,6 +381,7 @@ window.addEventListener('popstate', () => {
 window.Alpine = Alpine;
 
 Alpine.data('listingForm', listingForm);
+Alpine.data('chatScroll', chatScroll);
 
 Alpine.start();
 

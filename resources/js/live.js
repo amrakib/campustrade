@@ -27,11 +27,16 @@ export function startLive({ onBoardPosted } = {}) {
         if (userId) {
             window.Echo.private(`App.Models.User.${userId}`).listen('.live', (e) => {
                 updateCounts(e.counts ?? {});
-                if (e.message) toast(e.message, e.url);
+                if (e.message && !isOpenChat(e.url)) toast(e.message, e.url);
                 refresh(e.topics ?? []);
             });
         }
     }).catch(() => {}); // no live updates, the page still works
+}
+
+/** F16: a chat message for the thread I am reading is already on screen (the thread refreshes), so no note. */
+function isOpenChat(url) {
+    return Boolean(url) && url.startsWith('/messages/') && url === window.location.pathname;
 }
 
 function topicsOnPage() {

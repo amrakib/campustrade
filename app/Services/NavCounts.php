@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ListingStatus;
 use App\Enums\OfferStatus;
 use App\Enums\OrderStatus;
+use App\Models\Message;
 use App\Models\Offer;
 use App\Models\Order;
 use App\Models\User;
@@ -16,7 +17,7 @@ class NavCounts
 {
     public function __construct(private readonly CartService $cart) {}
 
-    /** @return array{cart: int, orders: int, offers: int, wanted: int, renew: int} */
+    /** @return array{cart: int, orders: int, offers: int, wanted: int, renew: int, messages: int, notifications: int} */
     public function for(User $user): array
     {
         return [
@@ -33,6 +34,11 @@ class NavCounts
             'wanted' => $user->unreadNotifications()->where('type', WantedListingPosted::class)->count(),
             // F4: reminders that one of my listings is about to expire.
             'renew' => $user->unreadNotifications()->where('type', ListingExpiringSoon::class)->count(),
+            // F16: messages the other student wrote that I have not opened yet.
+            'messages' => Message::query()->whereNull('read_at')->where('sender_id', '!=', $user->id)
+                ->whereHas('conversation', fn ($q) => $q->where(fn ($q) => $q->where('buyer_id', $user->id)->orWhere('seller_id', $user->id)))->count(),
+            // F17: every alert I have not read.
+            'notifications' => $user->unreadNotifications()->count(),
         ];
     }
 }

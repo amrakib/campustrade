@@ -2,12 +2,15 @@
 
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\FakeGatewayController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingActionController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingQuestionController;
 use App\Http\Controllers\MeetupController;
+use App\Http\Controllers\MessageController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OrderActionController;
 use App\Http\Controllers\OrderController;
@@ -84,6 +87,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // F10 Meetup
     Route::put('/orders/{order:number}/meetup', [MeetupController::class, 'propose'])->name('orders.meetup.propose');
     Route::post('/orders/{order:number}/meetup/agree', [MeetupController::class, 'agree'])->name('orders.meetup.agree');
+
+    // F16 Messaging: one thread per listing and buyer; only its two students can open it.
+    Route::get('/messages', [ConversationController::class, 'index'])->name('conversations.index');
+    Route::post('/listings/{listing}/conversation', [ConversationController::class, 'start'])->whereNumber('listing')->middleware('throttle:20,1')->name('conversations.start');
+    Route::get('/messages/{conversation}', [ConversationController::class, 'show'])->whereNumber('conversation')->name('conversations.show');
+    Route::post('/messages/{conversation}', [MessageController::class, 'store'])->whereNumber('conversation')->middleware('throttle:30,1')->name('messages.store');
+
+    // F17 Notification centre
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->whereUuid('notification')->name('notifications.read');
 });
 
 // The profile works before verifying, so a mistyped address can be fixed.

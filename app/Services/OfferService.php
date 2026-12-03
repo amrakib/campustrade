@@ -20,7 +20,10 @@ use Illuminate\Support\Facades\Gate;
  */
 class OfferService
 {
-    public function __construct(private readonly LiveUpdates $live) {}
+    public function __construct(
+        private readonly LiveUpdates $live,
+        private readonly NotificationService $notifications,
+    ) {}
 
     /** @throws OfferRefusal */
     public function make(User $buyer, Listing $listing, int $amountPoisha): Offer
@@ -157,11 +160,15 @@ class OfferService
         });
     }
 
-    /** Live: $to's badge and offer pages refresh, and they read $message. */
+    /** Live: $to's badge and offer pages refresh, and they read $message. F17: it is also kept in their notification centre. */
     private function tell(User $to, Offer $offer, string $message): void
     {
         $tab = $to->id === $offer->buyer_id ? [] : ['tab' => 'selling'];
-        $this->live->user($to, ['offers', 'listing:'.$offer->listing_id], $message, route('offers.index', $tab));
+        $url = route('offers.index', $tab);
+
+        // F17: stored first, so the navbar counts sent with the live message already include it.
+        $this->notifications->notify($to, 'offer', 'Offer update', $message, $url, toast: false);
+        $this->live->user($to, ['offers', 'listing:'.$offer->listing_id], $message, $url);
     }
 
     private function money(string $amount): string

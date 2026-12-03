@@ -47,10 +47,10 @@ class AppServiceProvider extends ServiceProvider
             'payout_request' => PayoutRequest::class,
         ]);
 
-        // The navbar counts (cart, orders, offers, wanted, renew) on every public page; live updates resend them.
+        // The navbar counts (cart, orders, offers, wanted, renew, messages, notifications) on every public page; live updates resend them.
         View::composer('layouts.site', function ($view) {
             $user = auth()->user();
-            $nav = $user ? app(NavCounts::class)->for($user) : ['cart' => 0, 'orders' => 0, 'offers' => 0, 'wanted' => 0, 'renew' => 0];
+            $nav = $user ? app(NavCounts::class)->for($user) : ['cart' => 0, 'orders' => 0, 'offers' => 0, 'wanted' => 0, 'renew' => 0, 'messages' => 0, 'notifications' => 0];
             $view->with(['nav' => $nav, 'cartCount' => $nav['cart']]);
         });
 
