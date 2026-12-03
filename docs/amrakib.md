@@ -1474,3 +1474,26 @@ Rendered at 3943 × 2420 through the PlantUML server, as in entry 40.
 **Still imperfect:** 2 pairs of numbers touch, and 3 names have another line crossing them. Fixing the last few would mean drawing by hand (e.g. draw.io) or dropping links.
 
 **Note for editing the diagram later:** if you move classes, check each triangle still points from the first class to the second; the header comment in `class-diagram.puml` says so.
+
+## 43. Merged Jami's F16 chat and F17 notifications, and fixed the navbar they broke
+
+**Review of Jami's branch (`origin/jami`, one commit):**
+- **Automated tests:** all 525 pass on his branch, and Pint is clean.
+- **Merge:** it merges into `amrakib` with no conflicts.
+- **Code:** permissions are checked through `ConversationPolicy` and the notification routes. Alerts go out after the data is saved. Stored links are checked to be paths on this site, so an alert can't send anyone elsewhere. It reuses my `LiveUpdates`.
+
+**My full browser run on the merged code (117/117, against a throwaway copy of the database):** all earlier flows, plus chat and notifications:
+- "Message seller" opens a thread;
+- the seller's inbox, badge and pop-up update live;
+- opening the thread clears the badge and shows "Seen" to the sender;
+- replies appear live, with no extra pop-up for the chat being read, and Enter sends;
+- a third student gets 403 reading or writing in someone else's thread, and the seller has no "Message seller" on their own listing;
+- the notification centre lists offer and order alerts, the bell shows the unread count, "Open and mark read" goes to the page, and "Mark all as read" clears it.
+
+**Two layout bugs the merge brought, which only a real screen shows (fixed in `layouts/site.blade.php`):**
+1. **Phones lost the menu button.** The new bell in the phone header made it about 40 px too wide for a 390 px phone, so the ☰ button sat entirely off the right edge. Phone users couldn't reach Orders, Offers, My listings, Messages or Log out. Fix: the phone header keeps just the cart and the menu. Notifications is already in the menu with its count.
+2. **The desktop navbar overflowed at 1024 px.** With Messages and the bell added, the links collided ("Browse it works"), "My listings" wrapped, and Log out went 70 px off-screen. Fix: the full link row starts at 1280 px (`xl`) instead of 768 px (`md`); below that, the menu.
+
+**Checked at 360, 390, 768, 1024, 1279, 1280 and 1440 px:** no sideways scrolling anywhere. The menu button is on screen below 1280 px, and the menu has Messages and Notifications. The desktop links appear from 1280 px. The cart badge still updates in place.
+
+**Left for later:** every alert also sends an email during the request. That's harmless with `MAIL_MAILER=log`, but with real email each action would wait for the mail server. The fix is to send them in the background with a queue worker.

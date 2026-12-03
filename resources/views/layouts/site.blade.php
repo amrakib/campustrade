@@ -19,7 +19,7 @@
         <nav class="mx-auto flex h-14 sm:h-16 max-w-7xl 2xl:max-w-[90rem] items-center gap-6 pl-12 pr-4 sm:px-14 lg:pl-14 lg:px-8" aria-label="Main">
             <a href="{{ route('home') }}" class="hood-tab shrink-0" aria-label="CampusTrade home"><x-wordmark class="vt-wordmark" /><svg class="hood-shoulder is-left" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#bb3f5a" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg><svg class="hood-shoulder is-right" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#bb3f5a" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg></a>
 
-            <ul class="mb-[7px] hidden items-center gap-1 md:flex">
+            <ul class="mb-[7px] hidden items-center gap-1 xl:flex">
                 <li><a href="{{ route('home') }}#fresh" class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Browse</a></li>
                 <li><a href="{{ route('home') }}#how" class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">How it works</a></li>
                 @auth
@@ -31,7 +31,7 @@
                 @endauth
             </ul>
 
-            <div class="mb-[7px] ml-auto hidden items-center gap-4 md:flex">
+            <div class="mb-[7px] ml-auto hidden items-center gap-4 xl:flex">
                 @auth
                     <a href="{{ route('notifications.index') }}" @if (request()->routeIs('notifications.*')) aria-current="page" @endif class="pill pill-dark relative inline-flex items-center gap-1.5 rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold">
                         <span class="sr-only">Notifications</span>
@@ -55,18 +55,13 @@
             </div>
 
             @auth
-                <a href="{{ route('cart.index') }}" class="pill pill-dark relative mb-[7px] ml-auto inline-flex items-center rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold md:hidden">
+                <a href="{{ route('cart.index') }}" class="pill pill-dark relative mb-[7px] ml-auto inline-flex items-center rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold xl:hidden">
                     <span class="sr-only">Your cart</span>
                     <x-icon name="cart" class="size-6" />
                     @include('cart.partials.count', ['cartCount' => $cartCount ?? 0, 'mirror' => true])
                 </a>
-                <a href="{{ route('notifications.index') }}" class="pill pill-dark relative mb-[7px] inline-flex items-center gap-1 rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold md:hidden">
-                    <span class="sr-only">Notifications</span>
-                    <x-icon name="bell" class="size-6" />
-                    @include('partials.nav-badge', ['key' => 'notifications', 'count' => $nav['notifications'], 'label' => 'unread notification|unread notifications'])
-                </a>
             @endauth
-            <button type="button" class="pill pill-dark relative mb-[7px] inline-flex items-center rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold md:hidden {{ auth()->check() ? '' : 'ml-auto' }}" :class="open && 'text-marigold'"
+            <button type="button" class="pill pill-dark relative mb-[7px] inline-flex items-center rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold xl:hidden {{ auth()->check() ? '' : 'ml-auto' }}" :class="open && 'text-marigold'"
                     @click="open = !open" :aria-expanded="open.toString()" aria-controls="mobile-menu">
                 <span class="sr-only" x-text="open ? 'Close menu' : 'Open menu'">Open menu</span>
                 {{-- Three bars that fold into an X and back. --}}
@@ -88,7 +83,7 @@
              x-transition:enter-start="[&>div]:-translate-y-full" x-transition:enter-end="[&>div]:translate-y-0"
              x-transition:leave="transition-opacity duration-[250ms] [&>div]:transition-transform [&>div]:duration-[250ms] [&>div]:ease-in motion-reduce:[&>div]:transition-none"
              x-transition:leave-start="[&>div]:translate-y-0" x-transition:leave-end="[&>div]:-translate-y-full"
-             class="pointer-events-none absolute inset-x-0 top-full -z-10 overflow-hidden px-2 pb-8 md:hidden">
+             class="pointer-events-none absolute inset-x-0 top-full -z-10 overflow-hidden px-2 pb-8 xl:hidden">
         <div class="pointer-events-auto max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-b-[1.25rem] border-2 border-t-0 border-ink bg-plate text-ink shadow-[0_18px_40px_-14px_rgb(22_18_15/0.45)]">
             <ul class="mx-auto flex max-w-7xl flex-col divide-y-2 divide-dashed divide-tin-deep px-4 pb-3 pt-6">
                 <li><a @click="open = false" href="{{ route('home') }}#fresh" class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative">Browse</a></li>
