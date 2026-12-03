@@ -1,4 +1,5 @@
 @startuml CampusTrade
+!pragma layout smetana
 ' CampusTrade (CSE 470, BRAC University): one class diagram of the whole system.
 ' Conventions (CSE470 slides): three-compartment boxes, -attribute : Type, +operation(param : Type) : Type,
 ' primitive/atomic attribute types (enumerations as String, money as double, dates and timestamps as Date),
@@ -6,9 +7,13 @@
 ' derived attributes with "/". Only four relationship kinds: association (label with a direction triangle),
 ' aggregation, composition and generalization. Dependencies and reflexive links are not drawn.
 ' Source of truth: app/Models and database/migrations.
-' Layout only: "together" keeps related classes side by side, a longer link (---) places a class one row lower, and
-' -up- puts the wallet, moderation and chat classes above User so its links don't all crowd one edge;
-' none of these changes what a relationship means.
+' Layout only (none of this changes what a relationship means):
+' - Smetana layout engine, so each association name sits beside its own line. Smetana doesn't draw PlantUML's
+'   automatic name triangles, so they are written into the names (► ◄ ▲ ▼), pointing in reading direction as laid out.
+'   If you move classes, re-check that each triangle still points from the first class to the second.
+' - User's name is padded with non-breaking spaces to widen its box, giving its 26 links room to spread.
+' - -up-/-left-/-right- and longer links (---) place classes around User so lines and numbers don't pile up;
+'   "together" keeps related classes side by side.
 
 title CampusTrade: Class Diagram
 
@@ -21,7 +26,6 @@ skinparam defaultFontSize 13
 skinparam titleFontSize 20
 skinparam nodesep 45
 skinparam ranksep 80
-skinparam linetype polyline
 skinparam note {
   BackgroundColor white
   BorderColor black
@@ -45,7 +49,7 @@ abstract class Model {
 
 class Authenticatable
 
-class User {
+class "                                                                                                                        User                                                                                                                        " as User {
   -name : String
   -email : String
   -/campus : String
@@ -326,80 +330,80 @@ note right of Model
 end note
 
 ' Reviews and trust (a review rates exactly one of Order, Rental or ServiceBooking)
-User "1" -- "0..*" Review : writes >
-User "1" -- "0..*" Review : is rated in >
-Review "0..*" -- "0..1" Order : rates >
-Review "0..*" -- "0..1" Rental : rates >
-Review "0..*" -- "0..1" ServiceBooking : rates >
+User "1" -- "0..*" Review : writes ▼
+User "1" -- "0..*" Review : is rated in ▼
+Review "0..*" -- "0..1" Order : rates ►
+Review "0..*" -- "0..1" Rental : rates ►
+Review "0..*" -- "0..1" ServiceBooking : rates ▼
 note bottom of Review
   {xor} a review rates exactly one of
   Order, Rental or ServiceBooking
 end note
 
 ' Moderation (a report targets exactly one Listing or User)
-User "1" -up- "0..*" Report : files >
-Report "0..*" -down- "0..1" User : reports >
-User "0..1" -up- "0..*" Report : resolves >
-Report "0..*" -- "0..1" Listing : reports >
+User "1" -up- "0..*" Report : files ◄
+Report "0..*" -down- "0..1" User : reports ►
+User "0..1" -up- "0..*" Report : resolves ◄
+Report "0..*" -- "0..1" Listing : reports ▼
 note bottom of Report
   {xor} a report targets exactly one of
   Listing or User
 end note
-User "1" -up- "0..*" AdminAction : performs >
-Report "0..1" -- "0..*" AdminAction : leads to >
+User "1" -up- "0..*" AdminAction : performs ◄
+Report "0..1" -- "0..*" AdminAction : leads to ◄
 
 ' Wallet and payouts
-User "1" -up- "0..1" Wallet : owns >
-Wallet "1" -- "0..*" WalletTransaction : records >
-Wallet "1" -- "0..*" PayoutRequest : requests >
-User "0..1" -up- "0..*" PayoutRequest : reviews >
+User "1" -right- "0..1" Wallet : owns ►
+Wallet "1" -- "0..*" WalletTransaction : records ▼
+Wallet "1" -- "0..*" PayoutRequest : requests ▼
+User "0..1" -up- "0..*" PayoutRequest : reviews ►
 
 ' Messaging
-User "1" -up- "0..*" Conversation : opens as buyer >
-User "1" -up- "0..*" Conversation : answers as seller >
-Conversation "1" *-- "0..*" Message : contains >
-User "1" -up- "0..*" Message : sends >
-Conversation "0..*" -- "1" Listing : discusses >
+User "1" -up- "0..*" Conversation : opens as buyer ►
+User "1" -up- "0..*" Conversation : answers as seller ►
+Conversation "1" *-- "0..*" Message : contains ▼
+User "1" -up- "0..*" Message : sends ►
+Conversation "0..*" -- "1" Listing : discusses ▼
 
 ' Buying
-User "0..1" -- "0..*" Coupon : creates >
-User "1" -- "0..*" Payment : makes >
-Coupon "0..1" -- "0..*" Payment : discounts >
-Payment "1" -- "0..*" Order : pays for >
-User "1" -- "0..*" Order : buys >
-User "1" -- "0..*" Order : sells in >
-Order "1" *-- "1..*" OrderItem : contains >
-OrderItem "0..*" -- "1" Listing : sells >
-Offer "0..1" -- "0..1" OrderItem : prices >
-Order "1" *-- "1..*" OrderStatusHistory : records >
-User "0..1" -- "0..*" OrderStatusHistory : changes >
-Order "1" *-- "0..1" Meetup : schedules >
-User "1" -- "0..*" Meetup : proposes >
-User "1" -- "0..*" Offer : makes >
-Offer "0..*" -- "1" Listing : targets >
+User "0..1" --- "0..*" Coupon : creates ▼
+User "1" -- "0..*" Payment : makes ▼
+Coupon "0..1" --- "0..*" Payment : discounts ▼
+Payment "1" -- "0..*" Order : pays for ▼
+User "1" -- "0..*" Order : buys ▼
+User "1" -- "0..*" Order : sells in ▼
+Order "1" *-- "1..*" OrderItem : contains ▼
+OrderItem "0..*" -up- "1" Listing : sells ►
+Offer "0..1" -up- "0..1" OrderItem : prices ►
+Order "1" *-- "1..*" OrderStatusHistory : records ▼
+User "0..1" -- "0..*" OrderStatusHistory : changes ▼
+Order "1" *-- "0..1" Meetup : schedules ▼
+User "1" -- "0..*" Meetup : proposes ▼
+User "1" -- "0..*" Offer : makes ▼
+Offer "0..*" -right- "1" Listing : targets ►
 
 ' Rentals and services
-User "1" -- "0..*" Rental : rents >
-Rental "0..*" -- "1" Listing : books >
-Payment "0..1" -- "0..1" Rental : pays for >
-Listing "1" *-- "0..*" ServiceSlot : offers >
-ServiceSlot "1" -- "0..*" ServiceBooking : booked as >
-User "1" -- "0..*" ServiceBooking : books >
-Payment "0..1" -- "0..1" ServiceBooking : pays for >
+User "1" -- "0..*" Rental : rents ▼
+Rental "0..*" -- "1" Listing : books ▼
+Payment "0..1" -- "0..1" Rental : pays for ▼
+Listing "1" *--- "0..*" ServiceSlot : offers ▼
+ServiceSlot "1" --- "0..*" ServiceBooking : booked as ▼
+User "1" -- "0..*" ServiceBooking : books ▼
+Payment "0..1" -- "0..1" ServiceBooking : pays for ▼
 
 ' Buyer activity and listings
-User "1" --- "0..*" CartItem : adds >
-CartItem "0..*" -- "1" Listing : holds >
-User "1" --- "0..*" Wishlist : saves >
-Wishlist "0..*" -- "1" Listing : watches >
-User "1" --- "0..*" ListingView : records >
-ListingView "0..*" -- "1" Listing : counts >
-User "1" --- "0..*" WantedRequest : posts >
-WantedRequest "0..*" -- "0..1" Category : targets >
-User "1" -- "0..*" Listing : sells >
-Category "1" o-- "0..*" Listing : groups >
-Listing "1" *-- "1..5" ListingImage : shows >
-Listing "1" *-- "0..*" ListingQuestion : receives >
-User "1" -- "0..*" ListingQuestion : asks >
+User "1" --- "0..*" CartItem : adds ▼
+CartItem "0..*" -- "1" Listing : holds ▼
+User "1" --- "0..*" Wishlist : saves ▼
+Wishlist "0..*" -- "1" Listing : watches ▼
+User "1" --- "0..*" ListingView : records ▼
+ListingView "0..*" -- "1" Listing : counts ▼
+User "1" --- "0..*" WantedRequest : posts ▼
+WantedRequest "0..*" --- "0..1" Category : targets ▼
+User "1" -- "0..*" Listing : sells ▼
+Category "1" o--- "0..*" Listing : groups ▼
+Listing "1" *-- "1..5" ListingImage : shows ▼
+Listing "1" *-right- "0..*" ListingQuestion : receives ►
+User "1" -- "0..*" ListingQuestion : asks ▼
 
 @enduml

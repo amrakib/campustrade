@@ -1442,3 +1442,35 @@ The two security decisions left over from the audit, now fixed.
 - Even wider spacing (`nodesep 70`) pushed the image past the PlantUML server's 4096-pixel limit and cut off the right edge.
 
 Rendered at 3943 × 2420 through the PlantUML server, as in entry 40.
+
+## 42. Class diagram: smooth curves, labels on their own lines, no merged lines
+
+**Problem left after entry 41:** the lines didn't curve smoothly, numbers still overlapped near User, and association names floated between lines, so you couldn't tell which line "buys" or "sells in" belonged to.
+
+**How I measured it instead of eyeballing:** two small scripts read the rendered SVG, where every line is a group with its path and labels.
+- **Clashes:** multiplicity or name labels whose boxes overlap.
+- **Merged lines:** two lines running within 4 px of each other for 45 px or more.
+- **Ambiguous names:** an association name further than 18 px from its own line, or about as close to another line.
+
+| Version | Clashes | Merged | Ambiguous names |
+|---|---|---|---|
+| Original (before entry 40) | 42 | 52 | not measured |
+| Entry 41 (straight segments) | 9 | 10 | not measured |
+| This version | 2 | 0 | 3 |
+
+**What changed (layout only; a script confirmed every class, attribute and relationship is identical):**
+1. **Layout engine `!pragma layout smetana`:** the Java version of Graphviz. It places each association name right beside its own line, and the lines are smooth curves again.
+2. **Triangles written into the names:** Smetana doesn't draw PlantUML's automatic name triangles, so the names carry them (► ◄ ▲ ▼), pointing from the first class to the second as they sit in this layout. ▶ and ◀ showed as empty boxes in Arial, so I used ► and ◄.
+3. **A wider User box:** its name is padded with non-breaking spaces, so its 26 lines have room to leave at different points.
+4. **Placement hints chosen by a search:** `-up-`, `-left-`, `-right-` and longer links (`---`). A script tried one hint change at a time, rendered, scored and kept only improvements, with random shakes to escape dead ends. I ran three searches in parallel and took the best.
+
+**Tools:** I installed Microsoft OpenJDK 21 (winget) and `plantuml.jar` in `~/tools/plantuml`, so diagrams render on my PC. The public PlantUML server rate-limited me (HTTP 509) after a few hundred renders. The search scripts are scratch tools and not in the repo.
+
+**Problems hit:**
+- **A fake perfect score:** one hint produced invalid PlantUML, the "render" was an error picture, and the checker scored it 0. The search now rejects any render with fewer than 31 classes.
+- **Triangles moved the layout:** ▲ and ► aren't the same width, so I recomputed the triangles from the new layout and rendered again until nothing changed (one round).
+- **A per-class `MinimumWidth` skinparam was ignored,** hence the padded name.
+
+**Still imperfect:** 2 pairs of numbers touch, and 3 names have another line crossing them. Fixing the last few would mean drawing by hand (e.g. draw.io) or dropping links.
+
+**Note for editing the diagram later:** if you move classes, check each triangle still points from the first class to the second; the header comment in `class-diagram.puml` says so.
