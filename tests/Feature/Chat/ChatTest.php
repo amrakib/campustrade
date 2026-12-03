@@ -253,3 +253,18 @@ it('shows the unread count in the navbar', function () {
 
     $this->actingAs($this->seller)->get(route('home'))->assertOk()->assertSee('1 unread message');
 });
+
+it('splits the inbox into buying and selling, and marks my own last line', function () {
+    $mySale = Listing::factory()->create(['user_id' => $this->buyer->id, 'title' => 'Bike helmet']);
+    $buying = thread();                                            // Rafi buys the desk lamp
+    $selling = thread(User::factory()->create(), $mySale);        // someone buys Rafi's helmet
+    app(ChatService::class)->send($buying, $this->buyer, 'Is the lamp still here?');
+    app(ChatService::class)->send($selling, $selling->buyer, 'Helmet size?');
+
+    $this->actingAs($this->buyer)->get(route('conversations.index', ['tab' => 'buying']))
+        ->assertOk()->assertSee('Desk lamp')->assertDontSee('Bike helmet')->assertSee('You:');
+    $this->actingAs($this->buyer)->get(route('conversations.index', ['tab' => 'selling']))
+        ->assertOk()->assertSee('Bike helmet')->assertDontSee('Desk lamp')->assertSee('Selling to');
+    $this->actingAs($this->buyer)->get(route('conversations.index'))
+        ->assertOk()->assertSee('Desk lamp')->assertSee('Bike helmet');
+});

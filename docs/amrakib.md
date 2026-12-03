@@ -1497,3 +1497,36 @@ Rendered at 3943 × 2420 through the PlantUML server, as in entry 40.
 **Checked at 360, 390, 768, 1024, 1279, 1280 and 1440 px:** no sideways scrolling anywhere. The menu button is on screen below 1280 px, and the menu has Messages and Notifications. The desktop links appear from 1280 px. The cart badge still updates in place.
 
 **Left for later:** every alert also sends an email during the request. That's harmless with `MAIL_MAILER=log`, but with real email each action would wait for the mail server. The fix is to send them in the background with a queue worker.
+
+## 44. Chat and notifications brought into the Rickshaw Enamel design, and an unread dot on the phone menu
+
+**How I reviewed it (impeccable critique):** two independent reviews.
+- **Design review:** judged the pages against `DESIGN.md` and the house pages (Orders, Offers).
+- **Detector and browser review:** the impeccable detector, plus measured contrast, tap targets, focus, numerals and phone layout.
+
+Both ran on a throwaway copy of the database with demo chats and alerts.
+
+**What didn't match the design system, and what I changed:**
+- **Unread shown by tint alone** (`bg-marigold/15`) breaks "state is a material plus a word". Unread rows now carry an ink "New" tag (the selected-chip inversion), sitting with the time so long titles don't push it to its own line.
+- **Marigold on things that aren't actions:** own chat bubbles and every avatar disc. Bubbles are now white (theirs) and tin (yours), both ink-outlined; which side they sit on says who wrote. Avatars became the item's photo, because students think in items. Marigold is back to the unread count and the Send button only.
+- **No tabular numerals** on times, dates, order codes and prices. Every one now uses `.numerals`.
+- **A card inside a card:** chat bubbles inside a white plate. The messages now sit on the page ground between two dashed rules, and the reply box is its own plate.
+
+**UX fixes:**
+- **The thread is built around the trade.** A strip with the item's photo, title, price, "You're buying from / selling to", its live status (On sale / Reserved / Sold) and "View item". Messages get day dividers and times only.
+- **The reply box always fits on a phone:** the message area stops short of the screen bottom. The text box and Send sit side by side.
+- **Enter sends only with a real keyboard** (`pointer: fine`) and never mid-word in an input method, so Bangla typing works. The hint only shows where it applies. A second tap can't send twice.
+- **Screen readers** hear new messages: the live region is now the stable wrapper, not the part live updates replace.
+- **The inbox** gets All / Buying / Selling chips like Orders and Offers, item-first rows that lift on hover, a "You:" prefix on your own last line, and short times.
+- **The notification centre:** every row is one big button (it was a 24 px link), grouped by day. "Mark all as read" moved into the chip row. The empty state no longer promises emails that aren't sent yet.
+- **The phone menu button gets a marigold dot**, with spoken text, when there are unread messages or notifications. `live.js` keeps it current.
+- **Styled 403 and 404 pages** with the stamp, plain words and a way back. Before, a stranger opening someone's chat saw Laravel's bare 403.
+
+**Checked:**
+- the detector reports no findings on the changed views;
+- no sideways scrolling at 390 and 1280;
+- the reply box is in view with a 25-message thread, even on a 375 × 667 phone;
+- all text inside the pages is at least 6.9:1 contrast;
+- 526 tests pass, including a new one for the inbox split.
+
+**Left as is:** the 32 px chips and 24 px text links. They meet WCAG AA (24 px) and match every other page.

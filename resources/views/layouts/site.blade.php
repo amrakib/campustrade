@@ -70,6 +70,14 @@
                     <span class="absolute inset-x-[3px] top-[11px] h-0.5 rounded-full bg-current transition-opacity duration-200" :class="{ 'opacity-0': open }"></span>
                     <span class="absolute inset-x-[3px] top-[16px] h-0.5 rounded-full bg-current transition-[translate,rotate] duration-300 ease-[var(--ease-out-expo)] motion-reduce:transition-none" :class="{ '-translate-y-[5px] -rotate-45': open }"></span>
                 </span>
+                @auth
+                    {{-- Phones have no bell: a dot on the menu says something unread is inside (live.js keeps it current). --}}
+                    @php $waiting = $nav['messages'] + $nav['notifications'] > 0; @endphp
+                    <span data-menu-dot class="contents" @unless ($waiting) hidden @endunless>
+                        <span class="absolute -right-0.5 -top-0.5 size-3 rounded-full border-2 border-[#16120f] bg-marigold" aria-hidden="true"></span>
+                        <span class="sr-only">, unread messages or notifications</span>
+                    </span>
+                @endauth
             </button>
         </nav>
 

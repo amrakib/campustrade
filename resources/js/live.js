@@ -93,6 +93,12 @@ function isBusy(region) {
 
 /** Navbar bubbles (partials/nav-badge) and the cart count follow the server's counts. */
 function updateCounts(counts) {
+    // Phones: the menu button's dot stands in for the Messages and Notifications badges inside the menu.
+    if ('messages' in counts || 'notifications' in counts) {
+        const waiting = (counts.messages ?? 0) + (counts.notifications ?? 0) > 0;
+        document.querySelectorAll('[data-menu-dot]').forEach((dot) => { dot.hidden = !waiting; });
+    }
+
     Object.entries(counts).forEach(([key, count]) => {
         if (key === 'cart') {
             document.querySelectorAll('[data-cart-count]').forEach((badge) => {
