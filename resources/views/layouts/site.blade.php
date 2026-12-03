@@ -21,7 +21,12 @@
 
             <ul class="mb-[7px] hidden items-center gap-1 xl:flex">
                 <li><a href="{{ route('home') }}#fresh" class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Browse</a></li>
-                <li><a href="{{ route('home') }}#how" class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">How it works</a></li>
+                {{-- F5: signed-in students get For you here; How it works stays in the footer. --}}
+                @auth
+                    <li><a href="{{ route('recommendations') }}" @if (request()->routeIs('recommendations')) aria-current="page" @endif class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">For you</a></li>
+                @else
+                    <li><a href="{{ route('home') }}#how" class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">How it works</a></li>
+                @endauth
                 @auth
                     <li><a href="{{ route('orders.index') }}" @if (request()->routeIs('orders.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Orders @include('partials.nav-badge', ['key' => 'orders', 'count' => $nav['orders'], 'label' => 'order waiting for you|orders waiting for you'])</a></li>
                     <li><a href="{{ route('offers.index') }}" @if (request()->routeIs('offers.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Offers @include('partials.nav-badge', ['key' => 'offers', 'count' => $nav['offers'], 'label' => 'offer waiting for you|offers waiting for you'])</a></li>
@@ -95,7 +100,11 @@
         <div class="pointer-events-auto max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-b-[1.25rem] border-2 border-t-0 border-ink bg-plate text-ink shadow-[0_18px_40px_-14px_rgb(22_18_15/0.45)]">
             <ul class="mx-auto flex max-w-7xl flex-col divide-y-2 divide-dashed divide-tin-deep px-4 pb-3 pt-6">
                 <li><a @click="open = false" href="{{ route('home') }}#fresh" class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative">Browse</a></li>
-                <li><a @click="open = false" href="{{ route('home') }}#how" class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative">How it works</a></li>
+                @auth
+                    <li><a href="{{ route('recommendations') }}" @if (request()->routeIs('recommendations')) aria-current="page" @endif class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">For you</a></li>
+                @else
+                    <li><a @click="open = false" href="{{ route('home') }}#how" class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative">How it works</a></li>
+                @endauth
                 @auth
                     <li><a href="{{ route('orders.index') }}" @if (request()->routeIs('orders.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Orders @include('partials.nav-badge', ['key' => 'orders', 'count' => $nav['orders'], 'label' => 'order waiting for you|orders waiting for you'])</a></li>
                     <li><a href="{{ route('offers.index') }}" @if (request()->routeIs('offers.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Offers @include('partials.nav-badge', ['key' => 'offers', 'count' => $nav['offers'], 'label' => 'offer waiting for you|offers waiting for you'])</a></li>

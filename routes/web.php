@@ -16,6 +16,7 @@ use App\Http\Controllers\OrderActionController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentCallbackController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\WantedRequestController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -36,6 +37,7 @@ Route::get('/dashboard', function () {
 // Trading needs a verified university email: only a real student can open the link we send there.
 Route::middleware(['auth', 'verified'])->group(function () {
     // F1 Listing management
+    Route::get('/for-you', RecommendationController::class)->name('recommendations');
     Route::get('/my-listings', [ListingController::class, 'mine'])->name('listings.mine');
     Route::get('/listings/create', [ListingController::class, 'create'])->name('listings.create');
     Route::post('/listings', [ListingController::class, 'store'])->name('listings.store');

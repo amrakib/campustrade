@@ -150,4 +150,16 @@
     </section>
 
     <x-listing-questions :listing="$listing" />
+
+    {{-- F5: same category and type, within 30% of the price (RecommendationService::similarTo). --}}
+    @if ($similar->isNotEmpty())
+        <section class="mx-auto max-w-6xl px-4 pb-12 sm:px-6 md:pb-16 lg:px-8" aria-labelledby="similar-title">
+            <h2 id="similar-title" class="mb-5 text-2xl font-extrabold">Similar items</h2>
+            <ul class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                @foreach ($similar as $item)
+                    <li class="flex"><x-listing-plate :listing="$item" class="w-full" /></li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
 </x-site-layout>
