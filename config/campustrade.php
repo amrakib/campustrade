@@ -35,6 +35,9 @@ return [
     // F8: handed-over orders auto-complete after this many hours if the buyer doesn't confirm.
     'order_auto_complete_hours' => 24,
 
+    // F11: the longest single rental booking, in days.
+    'rental_max_days' => 30,
+
     // F13: no cancelling a service booking within this many hours of the slot.
     'service_cancel_cutoff_hours' => 2,
 

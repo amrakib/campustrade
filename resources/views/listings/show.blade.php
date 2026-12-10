@@ -130,10 +130,13 @@
                         <p class="rounded-[var(--radius-control)] border-2 border-ink bg-marigold/30 px-3 py-2.5 text-sm font-semibold">Someone is paying for this right now. If the payment doesn't go through, it comes back on sale.</p>
                     @elseif ($type === ListingType::Sale)
                         <x-add-to-cart :listing="$listing" :in-cart="$inCart" />
+                    @elseif ($type === ListingType::Rent && $status === ListingStatus::Active)
+                        {{-- F11: guests are sent to log in first by the route. --}}
+                        <a href="{{ route('rentals.create', $listing) }}" class="btn-paint btn-marigold w-full">Choose rental dates <x-icon name="arrow-right" /></a>
+                    @elseif ($type === ListingType::Rent)
+                        <p class="rounded-[var(--radius-control)] border-2 border-ink bg-tin px-3 py-2.5 text-sm">This item can't be booked right now.</p>
                     @else
-                        <p class="rounded-[var(--radius-control)] border-2 border-ink bg-tin px-3 py-2.5 text-sm">
-                            {{ $type === ListingType::Rent ? 'Booking rentals' : 'Booking sessions' }} on CampusTrade is coming soon.
-                        </p>
+                        <p class="rounded-[var(--radius-control)] border-2 border-ink bg-tin px-3 py-2.5 text-sm">Booking sessions on CampusTrade is coming soon.</p>
                     @endif
 
                     {{-- F16: ask the seller directly. Hidden for the seller, guests, suspended students and closed listings. --}}

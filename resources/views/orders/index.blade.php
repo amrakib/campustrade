@@ -9,6 +9,8 @@
         <nav class="mb-6 flex gap-2" aria-label="Order lists">
             <a href="{{ route('orders.index') }}" class="chip" @if ($tab === 'buying') aria-current="true" @endif>Buying</a>
             <a href="{{ route('orders.index', ['tab' => 'selling']) }}" class="chip" @if ($tab === 'selling') aria-current="true" @endif>Selling</a>
+            {{-- F11: rentals have their own list. --}}
+            <a href="{{ route('rentals.index') }}" class="chip">Rentals</a>
         </nav>
 
         @if ($orders->isEmpty())

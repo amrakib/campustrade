@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\PaymentStatus;
 use App\Enums\RentalStatus;
+use App\Services\CartSummary;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -67,6 +70,40 @@ class Rental extends Model
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);
+    }
+
+    /** The student who owns the item is the listing's seller. */
+    public function owner(): User
+    {
+        return $this->listing->seller;
+    }
+
+    public function isRenter(User $user): bool
+    {
+        return $this->renter_id === $user->id;
+    }
+
+    public function isOwner(User $user): bool
+    {
+        return $this->listing->user_id === $user->id;
+    }
+
+    /** F11: a booking is real once its payment went through; unpaid attempts stay out of lists. */
+    public function scopeWasPaid(Builder $query): void
+    {
+        $query->whereHas('payment', fn (Builder $q) => $q->where('status', PaymentStatus::Paid));
+    }
+
+    /** F11: what the renter pays up front, in poisha: rent plus the refundable deposit. */
+    public function totalDuePoisha(): int
+    {
+        return CartSummary::poisha($this->rental_amount) + CartSummary::poisha($this->deposit_amount);
+    }
+
+    /** F11: rent for a stay, in poisha: daily rate x inclusive days. */
+    public static function rentPoisha(string|float $dailyRate, int $days): int
+    {
+        return CartSummary::poisha($dailyRate) * $days;
     }
 
     /** Inclusive day count: a rental from the 1st to the 3rd is 3 days. */
