@@ -117,6 +117,38 @@ class Rental extends Model
         return self::daysBetween($this->start_date, $this->end_date);
     }
 
+    /** F12: whole days past the agreed last day on the given return date (0 when on time or early). */
+    public function lateDaysOn(Carbon $returnedOn): int
+    {
+        return max(0, (int) $this->end_date->copy()->startOfDay()->diffInDays($returnedOn->copy()->startOfDay(), false));
+    }
+
+    /**
+     * F12: the deposit settlement for a return on the given date, in poisha.
+     * Late fee = daily rate x days late. Late and damage fees come out of the deposit;
+     * the rest goes back to the renter. If the fees are more than the deposit, the refund
+     * is 0 and the difference is still owed to the owner.
+     *
+     * @return array{late_days: int, late_fee: int, damage_fee: int, deducted: int, refund: int, owed: int}
+     */
+    public function settlementFor(Carbon $returnedOn, int $damagePoisha = 0): array
+    {
+        $lateDays = $this->lateDaysOn($returnedOn);
+        $lateFee = CartSummary::poisha($this->daily_rate) * $lateDays;
+        $deposit = CartSummary::poisha($this->deposit_amount);
+        $fees = $lateFee + $damagePoisha;
+        $deducted = min($deposit, $fees);
+
+        return [
+            'late_days' => $lateDays,
+            'late_fee' => $lateFee,
+            'damage_fee' => $damagePoisha,
+            'deducted' => $deducted,
+            'refund' => $deposit - $deducted,
+            'owed' => $fees - $deducted,
+        ];
+    }
+
     /** True when a failed insert/update was rejected by rentals_no_overlap. */
     public static function isOverlapViolation(QueryException $e): bool
     {
