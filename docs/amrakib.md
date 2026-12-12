@@ -1590,3 +1590,25 @@ The rest is unchanged and still passing: every page on phone and desktop, cart, 
 - the faker-named demo users get new emails on every reseed, so For You now uses Nusrat;
 - notification rows are now tapped as whole buttons;
 - the queue check counts only what the checkout adds.
+
+## 48. Merged Ankon's F11/F12 (rental booking and returns), PR #10
+
+**What:** reviewed and merged Ankon's PR #10:
+- **F11 booking:** a student picks a date range on a rent listing (`/listings/{id}/rent`), pays rent + deposit through the same payment gateway (`payments.purpose = rental`), and the rental becomes confirmed when the payment succeeds. Unpaid bookings are released after the hold by `rentals:release-unpaid` (every minute).
+- **F12 return:** the owner marks the item picked up (from the start date), then checks it back in. The late fee is daily rate x late days; late and damage fees come out of the deposit, the rest is refunded, and anything above the deposit is shown as owed. The renter gets a "Deposit settled" alert.
+
+**Review:**
+- money is added up in poisha;
+- booking locks the listing, checks overlaps in code and relies on the `rentals_no_overlap` constraint as the backstop (SQLSTATE 23P01 becomes a validation error);
+- pick-up and settle lock the rental and re-check `RentalPolicy`;
+- both forms validate on the server (`StoreRentalRequest`: start from today, at most 30 days; `SettleRentalRequest`: return date between pick-up and today, damage notes required with a fee);
+- the owner gets an email for a new booking, which fits the email policy (something they must act on).
+
+**Checks:** no conflicts (his branch started from the current `main`). 567 tests pass (538 plus his 29), and Pint is clean. A full browser run on a throwaway database passed every scenario, including a new rental one: book 3 days and pay (Tk 1,350 rent + Tk 5,000 deposit), overlapping dates refused, owner sees it under Lending, picked up, returned with a Tk 500 damage fee and Tk 4,500 refunded, renter alerted. The rental pages fit a phone screen. Merged on GitHub with `gh pr merge 10 --merge`, then fast-forwarded `amrakib`.
+
+**Notes for later (not blockers):**
+- desktop has no Rentals link (only the phone menu and the chip on Orders);
+- a rental returned early still blocks its dates until the booked end date;
+- rental pages don't update live;
+- the owner isn't credited the rent until the wallet (F20) exists;
+- the `Payment::updated` hook runs on every payment change and returns early for non-rental payments.
