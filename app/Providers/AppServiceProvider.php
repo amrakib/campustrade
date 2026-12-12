@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Listing;
 use App\Models\ListingQuestion;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\PayoutRequest;
 use App\Models\Rental;
 use App\Models\Report;
@@ -14,6 +15,7 @@ use App\Services\NavCounts;
 use App\Services\Payments\FakeGateway;
 use App\Services\Payments\PaymentGateway;
 use App\Services\Payments\SslcommerzGateway;
+use App\Services\RentalBookingService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\View;
@@ -53,6 +55,9 @@ class AppServiceProvider extends ServiceProvider
             $nav = $user ? app(NavCounts::class)->for($user) : ['cart' => 0, 'orders' => 0, 'offers' => 0, 'wanted' => 0, 'renew' => 0, 'messages' => 0, 'notifications' => 0];
             $view->with(['nav' => $nav, 'cartCount' => $nav['cart']]);
         });
+
+        // F11: a rental follows its payment (paid = confirmed; failed, cancelled or expired = dates freed).
+        Payment::updated(fn (Payment $payment) => app(RentalBookingService::class)->syncPayment($payment));
 
         // Catch N+1 queries and silently dropped attributes during development.
         Model::shouldBeStrict(! $this->app->isProduction());

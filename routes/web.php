@@ -17,6 +17,8 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentCallbackController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecommendationController;
+use App\Http\Controllers\RentalActionController;
+use App\Http\Controllers\RentalController;
 use App\Http\Controllers\WantedRequestController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -85,6 +87,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/orders/{order:number}/hand-over', [OrderActionController::class, 'handOver'])->name('orders.hand-over');
     Route::post('/orders/{order:number}/cancel', [OrderActionController::class, 'cancel'])->name('orders.cancel');
     Route::post('/orders/{order:number}/complete', [OrderActionController::class, 'complete'])->name('orders.complete');
+
+    // F11 Rental booking: pick dates, pay rent + deposit, see your rentals (renting and lending).
+    Route::get('/rentals', [RentalController::class, 'index'])->name('rentals.index');
+    Route::get('/rentals/{rental}', [RentalController::class, 'show'])->whereNumber('rental')->name('rentals.show');
+    Route::get('/listings/{listing}/rent', [RentalController::class, 'create'])->whereNumber('listing')->name('rentals.create');
+    Route::post('/listings/{listing}/rent', [RentalController::class, 'store'])->whereNumber('listing')->middleware('throttle:10,1')->name('rentals.store');
+
+    // F12 Rental return: the owner hands the item over, then checks it back in and settles the deposit.
+    Route::post('/rentals/{rental}/pick-up', [RentalActionController::class, 'pickUp'])->whereNumber('rental')->name('rentals.pick-up');
+    Route::post('/rentals/{rental}/return', [RentalActionController::class, 'settle'])->whereNumber('rental')->name('rentals.return');
 
     // F10 Meetup
     Route::put('/orders/{order:number}/meetup', [MeetupController::class, 'propose'])->name('orders.meetup.propose');

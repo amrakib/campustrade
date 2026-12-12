@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentPurpose;
 use App\Enums\PaymentStatus;
 use App\Exceptions\CheckoutRefusal;
 use App\Exceptions\PaymentGatewayError;
@@ -58,8 +59,13 @@ class CheckoutController extends Controller
         }
     }
 
-    public function result(Payment $payment): View
+    public function result(Payment $payment): View|RedirectResponse
     {
+        // F11: a rental's payment has no orders; its outcome is shown on the rental page.
+        if ($payment->purpose === PaymentPurpose::Rental && $payment->rental) {
+            return redirect()->route('rentals.show', $payment->rental);
+        }
+
         $orders = $payment->orders()->with('items', 'seller')->get();
         $closed = [OrderStatus::Cancelled, OrderStatus::PendingPayment];
 
