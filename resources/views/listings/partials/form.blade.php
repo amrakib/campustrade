@@ -53,7 +53,7 @@
 @endphp
 
 <form method="POST" action="{{ $editing ? route('listings.update', $listing) : route('listings.store') }}" enctype="multipart/form-data" novalidate
-      x-data="listingForm(@js($state))" @submit="submitting = true"
+      x-data="listingForm(@js($state))" @submit="send($event)"
       class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-x-8">
     @csrf
     @if ($editing) @method('PUT') @endif
@@ -163,6 +163,9 @@
                    @change="addPhotos($event)" class="block text-sm [.js_&]:sr-only" aria-describedby="photos-hint"
                    aria-invalid="{{ $errors->has('photos') || $errors->has('photos.*') ? 'true' : 'false' }}">
 
+            @if (! $editing && $errors->any() && ! $errors->has('photos'))
+                <p x-show="items.length === 0" class="text-sm font-semibold text-danger">Add your photos again: the browser can't keep them after an error.</p>
+            @endif
             <p x-show="photoError" x-cloak x-text="photoError" class="anim-nudge text-sm font-semibold text-danger" role="alert"></p>
             <x-input-error :messages="$errors->get('photos')" class="!mt-0" />
             <x-input-error :messages="collect($errors->get('photos.*'))->merge($errors->get('layout.*'))->flatten()->unique()->all()" class="!mt-0" />
@@ -250,7 +253,7 @@
 
         <div class="sm:col-span-2">
             <x-input-label for="title" value="Title" />
-            <x-text-input id="title" name="title" :value="$fields['title']" x-model="fields.title" maxlength="120" required
+            <x-text-input id="title" name="title" :value="$fields['title']" x-model="fields.title" minlength="3" maxlength="120" required
                           placeholder="e.g. Casio fx-991EX calculator" :aria-invalid="$invalid('title')" />
             <x-input-error :messages="$errors->get('title')" />
         </div>
@@ -275,7 +278,7 @@
             </x-input-label>
             <div class="relative">
                 <x-icon name="pin" class="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-ink-soft" />
-                <x-text-input id="pickup_location" name="pickup_location" :value="$fields['pickup_location']" x-model="fields.pickup_location" maxlength="120"
+                <x-text-input id="pickup_location" name="pickup_location" :value="$fields['pickup_location']" x-model="fields.pickup_location" maxlength="120" x-bind:required="type !== 'service'"
                               class="pl-10" placeholder="e.g. Library entrance" :aria-invalid="$invalid('pickup_location')" />
             </div>
             <x-input-error :messages="$errors->get('pickup_location')" />
@@ -297,7 +300,7 @@
                 <div class="relative">
                     <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-bold text-ink-soft">Tk</span>
                     <x-text-input :id="$name" :name="$name" inputmode="decimal" autocomplete="off" :value="$fields[$name]" class="numerals pl-10 text-lg font-bold"
-                                  placeholder="0" :aria-invalid="$invalid($name)" x-bind:disabled="{{ $off }}"
+                                  placeholder="0" required :aria-invalid="$invalid($name)" x-bind:disabled="{{ $off }}"
                                   x-on:input="fields.{{ $name }} = formatMoney($event.target)" />
                 </div>
                 <x-input-error :messages="$errors->get($name)" />
@@ -309,7 +312,7 @@
             <div class="flex flex-wrap gap-2">
                 @foreach ($conditions as $value => $label)
                     <label class="chip cursor-pointer has-[:checked]:bg-ink has-[:checked]:text-marigold has-[:focus-visible]:shadow-[0_0_0_3px_var(--color-cobalt)]">
-                        <input type="radio" name="condition" value="{{ $value }}" x-model="fields.condition" class="sr-only" :disabled="type === 'service'"
+                        <input type="radio" name="condition" value="{{ $value }}" x-model="fields.condition" class="sr-only" required :disabled="type === 'service'"
                                @checked($fields['condition'] === $value)>
                         {{ $label }}
                     </label>
@@ -320,7 +323,7 @@
 
         <div class="sm:col-span-2">
             <x-input-label for="description" value="Description" />
-            <textarea id="description" name="description" rows="4" maxlength="2000" required aria-invalid="{{ $invalid('description') }}"
+            <textarea id="description" name="description" rows="4" minlength="10" maxlength="2000" required aria-invalid="{{ $invalid('description') }}"
                       placeholder="What is it, how old, anything a buyer should know?"
                       class="{{ $field }} h-auto py-2.5 leading-relaxed">{{ old('description', $listing?->description) }}</textarea>
             <x-input-error :messages="$errors->get('description')" />
