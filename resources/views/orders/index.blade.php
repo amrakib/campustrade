@@ -6,11 +6,13 @@
             <a href="{{ route('home') }}#fresh" class="link-paint font-semibold text-cobalt underline">Keep browsing</a>
         </div>
 
-        <nav class="mb-6 flex gap-2" aria-label="Order lists">
+        <nav class="mb-6 flex flex-wrap gap-2" aria-label="Order lists">
             <a href="{{ route('orders.index') }}" class="chip" @if ($tab === 'buying') aria-current="true" @endif>Buying</a>
             <a href="{{ route('orders.index', ['tab' => 'selling']) }}" class="chip" @if ($tab === 'selling') aria-current="true" @endif>Selling</a>
             {{-- F11: rentals have their own list. --}}
             <a href="{{ route('rentals.index') }}" class="chip">Rentals</a>
+            {{-- F13: so do booked service sessions. --}}
+            <a href="{{ route('service-bookings.index') }}" class="chip">Sessions</a>
         </nav>
 
         @if ($orders->isEmpty())

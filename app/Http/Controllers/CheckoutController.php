@@ -66,6 +66,11 @@ class CheckoutController extends Controller
             return redirect()->route('rentals.show', $payment->rental);
         }
 
+        // F13: the same for a service booking's payment.
+        if ($payment->purpose === PaymentPurpose::Service && $payment->serviceBooking) {
+            return redirect()->route('service-bookings.show', $payment->serviceBooking);
+        }
+
         $orders = $payment->orders()->with('items', 'seller')->get();
         $closed = [OrderStatus::Cancelled, OrderStatus::PendingPayment];
 

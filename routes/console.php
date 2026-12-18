@@ -5,6 +5,7 @@ use App\Services\ListingService;
 use App\Services\OfferService;
 use App\Services\OrderService;
 use App\Services\RentalBookingService;
+use App\Services\ServiceBookingService;
 use App\Services\WantedRequestService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -50,3 +51,9 @@ Artisan::command('rentals:release-unpaid', function (RentalBookingService $renta
 })->purpose('Cancel rental bookings not paid within the hold and free their dates (F11)');
 
 Schedule::command('rentals:release-unpaid')->everyMinute()->withoutOverlapping();
+
+Artisan::command('services:release-unpaid', function (ServiceBookingService $bookings) {
+    $this->info('Released '.$bookings->releaseExpired().' unpaid service booking(s).');
+})->purpose('Cancel service bookings not paid within the hold and free their slots (F13)');
+
+Schedule::command('services:release-unpaid')->everyMinute()->withoutOverlapping();
