@@ -19,6 +19,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\RentalActionController;
 use App\Http\Controllers\RentalController;
+use App\Http\Controllers\ServiceBookingController;
+use App\Http\Controllers\ServiceSlotController;
 use App\Http\Controllers\WantedRequestController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -97,6 +99,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // F12 Rental return: the owner hands the item over, then checks it back in and settles the deposit.
     Route::post('/rentals/{rental}/pick-up', [RentalActionController::class, 'pickUp'])->whereNumber('rental')->name('rentals.pick-up');
     Route::post('/rentals/{rental}/return', [RentalActionController::class, 'settle'])->whereNumber('rental')->name('rentals.return');
+
+    // F13 Service slots: the provider publishes weekly slots on a service listing.
+    Route::get('/listings/{listing}/slots', [ServiceSlotController::class, 'index'])->whereNumber('listing')->name('service-slots.index');
+    Route::post('/listings/{listing}/slots', [ServiceSlotController::class, 'store'])->whereNumber('listing')->name('service-slots.store');
+    Route::delete('/service-slots/{slot}', [ServiceSlotController::class, 'destroy'])->whereNumber('slot')->name('service-slots.destroy');
+
+    // F13 Service bookings: a student books one slot, joins the video room, or cancels (not within 2 hours).
+    Route::get('/service-bookings', [ServiceBookingController::class, 'index'])->name('service-bookings.index');
+    Route::get('/service-bookings/{booking}', [ServiceBookingController::class, 'show'])->whereNumber('booking')->name('service-bookings.show');
+    Route::get('/service-bookings/{booking}/room', [ServiceBookingController::class, 'room'])->whereNumber('booking')->name('service-bookings.room');
+    Route::post('/service-bookings/{booking}/cancel', [ServiceBookingController::class, 'cancel'])->whereNumber('booking')->name('service-bookings.cancel');
+    Route::post('/service-bookings/{booking}/finish', [ServiceBookingController::class, 'finish'])->whereNumber('booking')->name('service-bookings.finish');
+    Route::get('/listings/{listing}/book', [ServiceBookingController::class, 'create'])->whereNumber('listing')->name('service-bookings.create');
+    Route::post('/listings/{listing}/book', [ServiceBookingController::class, 'store'])->whereNumber('listing')->middleware('throttle:10,1')->name('service-bookings.store');
 
     // F10 Meetup
     Route::put('/orders/{order:number}/meetup', [MeetupController::class, 'propose'])->name('orders.meetup.propose');

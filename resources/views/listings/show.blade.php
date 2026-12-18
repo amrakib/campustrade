@@ -123,6 +123,10 @@
 
                 <div class="mt-6 flex flex-col gap-2">
                     @if ($isOwner)
+                        @if ($type === ListingType::Service)
+                            {{-- F13: the provider publishes the weekly slots students can book. --}}
+                            <a href="{{ route('service-slots.index', $listing) }}" class="btn-paint btn-marigold w-full">Manage weekly slots</a>
+                        @endif
                         @include('listings.partials.owner-actions')
                     @elseif ($status === ListingStatus::Sold)
                         <p class="rounded-[var(--radius-control)] border-2 border-ink bg-tin px-3 py-2.5 text-sm font-semibold">This has been sold.</p>
@@ -135,8 +139,11 @@
                         <a href="{{ route('rentals.create', $listing) }}" class="btn-paint btn-marigold w-full">Choose rental dates <x-icon name="arrow-right" /></a>
                     @elseif ($type === ListingType::Rent)
                         <p class="rounded-[var(--radius-control)] border-2 border-ink bg-tin px-3 py-2.5 text-sm">This item can't be booked right now.</p>
+                    @elseif ($status === ListingStatus::Active)
+                        {{-- F13: guests are sent to log in first by the route. --}}
+                        <a href="{{ route('service-bookings.create', $listing) }}" class="btn-paint btn-marigold w-full">Book a session <x-icon name="arrow-right" /></a>
                     @else
-                        <p class="rounded-[var(--radius-control)] border-2 border-ink bg-tin px-3 py-2.5 text-sm">Booking sessions on CampusTrade is coming soon.</p>
+                        <p class="rounded-[var(--radius-control)] border-2 border-ink bg-tin px-3 py-2.5 text-sm">This service can't be booked right now.</p>
                     @endif
 
                     {{-- F16: ask the seller directly. Hidden for the seller, guests, suspended students and closed listings. --}}

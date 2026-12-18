@@ -16,6 +16,7 @@ use App\Services\Payments\FakeGateway;
 use App\Services\Payments\PaymentGateway;
 use App\Services\Payments\SslcommerzGateway;
 use App\Services\RentalBookingService;
+use App\Services\ServiceBookingService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\View;
@@ -58,6 +59,9 @@ class AppServiceProvider extends ServiceProvider
 
         // F11: a rental follows its payment (paid = confirmed; failed, cancelled or expired = dates freed).
         Payment::updated(fn (Payment $payment) => app(RentalBookingService::class)->syncPayment($payment));
+
+        // F13: a service booking follows its payment the same way (paid = confirmed; otherwise the slot is freed).
+        Payment::updated(fn (Payment $payment) => app(ServiceBookingService::class)->syncPayment($payment));
 
         // Catch N+1 queries and silently dropped attributes during development.
         Model::shouldBeStrict(! $this->app->isProduction());
