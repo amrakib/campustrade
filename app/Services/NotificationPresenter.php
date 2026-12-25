@@ -18,6 +18,7 @@ class NotificationPresenter
     private const ICONS = [
         'message' => 'chat', 'offer' => 'cart', 'order' => 'box', 'meetup' => 'pin',
         'rental' => 'box', 'price_drop' => 'star', 'wanted' => 'search', 'listing' => 'alert',
+        'review' => 'star', 'moderation' => 'alert', 'payout' => 'cart', 'wallet' => 'cart',
     ];
 
     /** @return array{title: string, body: string, url: ?string, kind: string, icon: string} */

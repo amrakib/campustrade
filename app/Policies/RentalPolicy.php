@@ -19,6 +19,15 @@ class RentalPolicy
             || ($rental->isOwner($user) && $rental->payment?->status === PaymentStatus::Paid);
     }
 
+    /** F18: the renter reviews the owner once the item is back and the deposit is settled. */
+    public function review(User $user, Rental $rental): bool
+    {
+        return $rental->isRenter($user)
+            && $rental->status === RentalStatus::Returned
+            && ! $user->isSuspended()
+            && ! $rental->review()->exists();
+    }
+
     /** F12: the owner hands the item over, from the first rental day on. */
     public function pickUp(User $user, Rental $rental): bool
     {

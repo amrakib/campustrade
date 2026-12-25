@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Facades\DB;
 
 class Order extends Model
@@ -81,6 +82,12 @@ class Order extends Model
     public function meetup(): HasOne
     {
         return $this->hasOne(Meetup::class);
+    }
+
+    /** F18: the buyer's review of this order's seller (at most one). */
+    public function review(): MorphOne
+    {
+        return $this->morphOne(Review::class, 'reviewable');
     }
 
     // ---- Status rules (F8) ------------------------------------------------

@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\ActionLogController as AdminActionLogController;
+use App\Http\Controllers\Admin\PayoutController as AdminPayoutController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ConversationController;
@@ -19,6 +23,10 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\RentalActionController;
 use App\Http\Controllers\RentalController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SellerController;
+use App\Http\Controllers\WalletController;
 use App\Http\Controllers\WantedRequestController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -31,6 +39,9 @@ Route::get('/', LandingController::class)->name('home');
 
 // F1: a listing's page is public (guests may browse); hidden statuses 404 for everyone but the owner.
 Route::get('/listings/{listing}', [ListingController::class, 'show'])->whereNumber('listing')->name('listings.show');
+
+// F18: a seller's public page with their trust score and reviews.
+Route::get('/sellers/{user}', [SellerController::class, 'show'])->whereNumber('user')->name('sellers.show');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
@@ -98,6 +109,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/rentals/{rental}/pick-up', [RentalActionController::class, 'pickUp'])->whereNumber('rental')->name('rentals.pick-up');
     Route::post('/rentals/{rental}/return', [RentalActionController::class, 'settle'])->whereNumber('rental')->name('rentals.return');
 
+    // F18: the renter reviews the owner once the rental is returned.
+    Route::post('/rentals/{rental}/review', [ReviewController::class, 'storeRental'])->whereNumber('rental')->middleware('throttle:10,1')->name('rentals.review');
+
     // F10 Meetup
     Route::put('/orders/{order:number}/meetup', [MeetupController::class, 'propose'])->name('orders.meetup.propose');
     Route::post('/orders/{order:number}/meetup/agree', [MeetupController::class, 'agree'])->name('orders.meetup.agree');
@@ -112,6 +126,31 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->whereUuid('notification')->name('notifications.read');
+
+    // F18 Reviews: the buyer of a completed order reviews its seller, once.
+    Route::post('/orders/{order:number}/review', [ReviewController::class, 'store'])->middleware('throttle:10,1')->name('orders.review');
+
+    // F19 Reports: a student reports a listing or another student.
+    Route::get('/report', [ReportController::class, 'create'])->name('reports.create');
+    Route::post('/report', [ReportController::class, 'store'])->middleware('throttle:10,1')->name('reports.store');
+
+    // F20 Seller wallet and payout requests.
+    Route::get('/wallet', [WalletController::class, 'show'])->name('wallet.show');
+    Route::post('/wallet/payouts', [WalletController::class, 'storePayout'])->middleware('throttle:10,1')->name('wallet.payouts.store');
+});
+
+// F19/F20 Admin: moderation queue, suspended accounts, payout approvals and the audit log. Admin accounts only.
+Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', fn () => redirect()->route('admin.reports.index'))->name('home');
+    Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/{report}', [AdminReportController::class, 'show'])->whereNumber('report')->name('reports.show');
+    Route::post('/reports/{report}/resolve', [AdminReportController::class, 'resolve'])->whereNumber('report')->name('reports.resolve');
+    Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::post('/users/{user}/unsuspend', [AdminUserController::class, 'unsuspend'])->whereNumber('user')->name('users.unsuspend');
+    Route::get('/payouts', [AdminPayoutController::class, 'index'])->name('payouts.index');
+    Route::post('/payouts/{payoutRequest}/approve', [AdminPayoutController::class, 'approve'])->whereNumber('payoutRequest')->name('payouts.approve');
+    Route::post('/payouts/{payoutRequest}/reject', [AdminPayoutController::class, 'reject'])->whereNumber('payoutRequest')->name('payouts.reject');
+    Route::get('/log', [AdminActionLogController::class, 'index'])->name('log.index');
 });
 
 // The profile works before verifying, so a mistyped address can be fixed.
