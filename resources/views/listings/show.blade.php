@@ -108,7 +108,7 @@
                     @endif
                     <dt class="font-semibold text-ink-soft">Seller</dt>
                     <dd class="inline-flex flex-wrap items-center gap-x-1.5">
-                        {{ Str::of($listing->seller->name)->before(' ') }}
+                        <a href="{{ route('sellers.show', $listing->seller) }}" class="link-paint font-semibold text-cobalt underline">{{ Str::of($listing->seller->name)->before(' ') }}</a>
                         @if ($listing->seller->trust_score !== null)
                             <span class="numerals inline-flex items-center gap-0.5 font-semibold"><x-icon name="star" class="size-3.5 fill-marigold" />{{ $listing->seller->trust_score }}</span>
                         @endif
@@ -146,6 +146,13 @@
                             <button type="submit" class="btn-paint btn-plate w-full"><x-icon name="chat" class="size-5" /> Message seller</button>
                         </form>
                     @endcan
+
+                    {{-- F19: tell the moderators about a listing that breaks the rules --}}
+                    @auth
+                        @if (! $isOwner && ! auth()->user()->isAdmin())
+                            <a href="{{ route('reports.create', ['type' => 'listing', 'id' => $listing->id]) }}" class="link-paint self-center text-sm font-semibold text-ink-soft underline">Report this listing</a>
+                        @endif
+                    @endauth
                 </div>
                 @include('offers.partials.panel')
             </aside>

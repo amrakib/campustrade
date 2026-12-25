@@ -84,7 +84,7 @@ class RentalController extends Controller
 
     public function show(Rental $rental): View
     {
-        $rental->load(['listing.images', 'listing.seller', 'renter', 'payment']);
+        $rental->load(['listing.images', 'listing.seller', 'renter', 'payment', 'review.reviewer']);
         Gate::authorize('view', $rental);
 
         return view('rentals.show', [

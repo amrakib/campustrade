@@ -35,6 +35,9 @@ Schema: `docs/ERD.md`. Product context: `PRODUCT.md`. Setup and run commands: `R
 | F8 Orders | `Order::transitionTo()` + `order_status_histories`; actions in `App\Services\OrderService`, rules in `OrderPolicy` | the only way an order's status may change. Every change fires `App\Events\OrderStatusChanged` (after commit): listen to it for notifications (F17) and wallet credit on `completed` (F20) |
 | F16 Messaging | `App\Services\ChatService`, rules in `ConversationPolicy`, pages under `resources/views/chat` | one thread per (listing, buyer). Link to it with `route('conversations.start', $listing)` (POST); unread count is `NavCounts['messages']` |
 | F17 Notifications | `App\Services\NotificationService`, `App\Notifications\ActivityNotification`, `NotificationPresenter`, page `/notifications` | the one way to alert a student: stored for the centre, emailed, live. See below |
+| F18 Reviews | `App\Services\ReviewService`, `OrderPolicy::review`, `User::recalculateTrustScore()`, public page `/sellers/{user}` | the buyer of a completed order rates the seller once; `reviews` is polymorphic, so a rental or booking review is a new `reviewXxx()` method that associates the rental/booking as `reviewable` |
+| F19 Moderation | `App\Services\ReportService`, `ModerationService`, `EnsureAdmin` (`admin` middleware), pages under `/admin` | students report listings and students at `/report`; admins dismiss, warn, remove a listing or suspend; every action is logged in `admin_actions` |
+| F20 Wallet | `App\Services\WalletService`, pages `/wallet` and `/admin/payouts` | the only way money enters or leaves a wallet. See below |
 
 Where your feature plugs into checkout:
 - **F1 Listings (Arnab):** a listing that is `reserved` or `sold` must not be edited or deleted
@@ -42,8 +45,15 @@ Where your feature plugs into checkout:
   checkout refuses if the total changed since the buyer's review page.
 - **F15 Coupons (Ankon):** `payments.coupon_id` and `discount_amount` are already there and unused.
   Apply the coupon inside `CheckoutService::start()` (lock the coupon row `FOR UPDATE`).
-- **F20 Wallet (Jami):** credit the seller (subtotal − `commission_amount`, already stored on each order)
-  when an order becomes `completed`.
+- **F20 Wallet (Jami): done for sales and rentals.** A completed order credits the seller (subtotal − `commission_amount`)
+  inside the same transaction (`OrderService`). A settled rental (`RentalReturnService`) credits the owner (rent − commission
+  + the late/damage fees kept from the deposit) and refunds the rest of the deposit to the renter's wallet, also in the same
+  transaction. Each credit can happen once per source (a database index guarantees it). For a new money flow, call
+  `WalletService::credit($user, $type, $poisha, $source, $description)` inside the transaction that earns the money, with an
+  integer `$poisha` (`CartSummary::poisha(...)`); never edit `wallets.balance` yourself.
+- **F18 Reviews (Jami): done for orders and rentals** (the renter reviews the owner once the rental is returned). To add service
+  bookings (F13), add a `reviewBooking()` method to `ReviewService` and a `review` rule on the booking policy; the table, the
+  trust score and the seller page already handle any `reviewable`. The panel is `resources/views/reviews/panel.blade.php`.
 - **F17 Notifications (Jami): done.** Offers (F9), orders (F8), meetups (F10) and chat messages (F16) already leave an alert.
   For your own feature (rentals F11/F12, price drops F14, bookings F13, payments), call it **after the transaction commits**:
 

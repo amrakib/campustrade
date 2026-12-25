@@ -50,6 +50,9 @@
 
                 {{-- F12: the return and deposit settlement panel is added here. --}}
                 @includeIf('rentals.partials.settlement')
+
+                {{-- F18: the renter rates the owner once the item is back; both sides see the review --}}
+                @include('reviews.panel', ['reviewable' => $rental, 'reviewerId' => $rental->renter_id, 'reviewed' => $rental->listing->seller, 'action' => route('rentals.review', $rental), 'noun' => 'rental'])
             </div>
 
             <aside class="plate order-first h-fit px-5 py-5 lg:order-none" aria-labelledby="status-title">

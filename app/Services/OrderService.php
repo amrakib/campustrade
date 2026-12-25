@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Gate;
  */
 class OrderService
 {
+    public function __construct(private readonly WalletService $wallets) {}
+
     /** Confirming makes the order eligible for handover, so it gets the buyer's one-time code (F10). */
     public function confirm(Order $order, User $seller): Order
     {
@@ -73,7 +75,10 @@ class OrderService
 
     public function completeByBuyer(Order $order, User $buyer): Order
     {
-        return $this->act($order, $buyer, 'complete', fn (Order $o) => $o->transitionTo(OrderStatus::Completed, $buyer));
+        return $this->act($order, $buyer, 'complete', function (Order $o) use ($buyer) {
+            $o->transitionTo(OrderStatus::Completed, $buyer);
+            $this->wallets->creditSale($o); // F20: the sale pays out in the same transaction
+        });
     }
 
     /** Cancel, and put the items back on sale. The buyer has already paid, so a refund becomes due. */
@@ -108,6 +113,7 @@ class OrderService
                     return false; // the buyer confirmed meanwhile
                 }
                 $locked->transitionTo(OrderStatus::Completed, null, "Completed automatically {$hours} hours after handover");
+                $this->wallets->creditSale($locked); // F20
 
                 return true;
             }))
