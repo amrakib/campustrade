@@ -12,6 +12,7 @@ use App\Models\Report;
 use App\Models\ServiceBooking;
 use App\Models\User;
 use App\Observers\ListingWishlistObserver;
+use App\Services\CouponService;
 use App\Services\NavCounts;
 use App\Services\Payments\FakeGateway;
 use App\Services\Payments\PaymentGateway;
@@ -63,6 +64,9 @@ class AppServiceProvider extends ServiceProvider
 
         // F13: a service booking follows its payment the same way (paid = confirmed; otherwise the slot is freed).
         Payment::updated(fn (Payment $payment) => app(ServiceBookingService::class)->syncPayment($payment));
+
+        // F15: a coupon use is given back when its payment fails, is cancelled or expires.
+        Payment::updated(fn (Payment $payment) => app(CouponService::class)->syncPayment($payment));
 
         // F14: students who saved a listing hear about a price drop or a sale, wherever the listing is changed.
         Listing::observe(ListingWishlistObserver::class);

@@ -11,9 +11,11 @@ use App\Http\Requests\CheckoutRequest;
 use App\Models\Payment;
 use App\Services\CartService;
 use App\Services\CheckoutService;
+use App\Services\CouponService;
 use App\Services\Payments\PaymentGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /** F7 Checkout: review the cart, start the payment, show the outcome. */
@@ -22,6 +24,7 @@ class CheckoutController extends Controller
     public function __construct(
         private readonly CartService $cart,
         private readonly CheckoutService $checkout,
+        private readonly CouponService $coupons,
     ) {}
 
     public function show(Request $request): View|RedirectResponse
@@ -36,7 +39,22 @@ class CheckoutController extends Controller
             ->map(fn (array $group) => [...$group, 'items' => $group['items']->filter->isAvailable()->values()])
             ->reject(fn (array $group) => $group['items']->isEmpty());
 
-        return view('checkout.show', ['summary' => $summary, 'groups' => $groups]);
+        // F15: "Apply" on the coupon box reloads this page with ?coupon=CODE to show the discount before paying.
+        $couponCode = trim((string) $request->query('coupon'));
+        $quote = null;
+        $couponError = null;
+        if ($couponCode !== '') {
+            try {
+                $quote = $this->coupons->quote($couponCode, $summary->total);
+            } catch (ValidationException $e) {
+                $couponError = $e->errors()['coupon_code'][0];
+            }
+        }
+
+        return view('checkout.show', [
+            'summary' => $summary, 'groups' => $groups,
+            'quote' => $quote, 'couponCode' => $couponCode, 'couponError' => $couponError,
+        ]);
     }
 
     public function store(CheckoutRequest $request, PaymentGateway $gateway): RedirectResponse
@@ -44,7 +62,7 @@ class CheckoutController extends Controller
         $user = $request->user();
 
         try {
-            $payment = $this->checkout->start($user, $request->validated('listing_ids'), (int) $request->validated('expected_total'));
+            $payment = $this->checkout->start($user, $request->validated('listing_ids'), (int) $request->validated('expected_total'), $request->validated('coupon_code'));
         } catch (CheckoutRefusal $refusal) {
             return redirect()->route('checkout.show')->with('status', $refusal->getMessage());
         }

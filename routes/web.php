@@ -3,6 +3,7 @@
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ConversationController;
+use App\Http\Controllers\CouponController;
 use App\Http\Controllers\FakeGatewayController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingActionController;
@@ -119,6 +120,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
     Route::post('/listings/{listing}/wishlist', [WishlistController::class, 'store'])->whereNumber('listing')->middleware('throttle:30,1')->name('wishlist.store');
     Route::delete('/listings/{listing}/wishlist', [WishlistController::class, 'destroy'])->whereNumber('listing')->name('wishlist.destroy');
+
+    // F15 Coupons: administrators manage the discount codes (students type a code at checkout, F7).
+    Route::get('/admin/coupons', [CouponController::class, 'index'])->name('admin.coupons.index');
+    Route::get('/admin/coupons/create', [CouponController::class, 'create'])->name('admin.coupons.create');
+    Route::post('/admin/coupons', [CouponController::class, 'store'])->name('admin.coupons.store');
+    Route::get('/admin/coupons/{coupon}/edit', [CouponController::class, 'edit'])->whereNumber('coupon')->name('admin.coupons.edit');
+    Route::put('/admin/coupons/{coupon}', [CouponController::class, 'update'])->whereNumber('coupon')->name('admin.coupons.update');
+    Route::post('/admin/coupons/{coupon}/toggle', [CouponController::class, 'toggle'])->whereNumber('coupon')->name('admin.coupons.toggle');
 
     // F10 Meetup
     Route::put('/orders/{order:number}/meetup', [MeetupController::class, 'propose'])->name('orders.meetup.propose');
