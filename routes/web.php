@@ -22,6 +22,7 @@ use App\Http\Controllers\RentalController;
 use App\Http\Controllers\ServiceBookingController;
 use App\Http\Controllers\ServiceSlotController;
 use App\Http\Controllers\WantedRequestController;
+use App\Http\Controllers\WishlistController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -113,6 +114,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/service-bookings/{booking}/finish', [ServiceBookingController::class, 'finish'])->whereNumber('booking')->name('service-bookings.finish');
     Route::get('/listings/{listing}/book', [ServiceBookingController::class, 'create'])->whereNumber('listing')->name('service-bookings.create');
     Route::post('/listings/{listing}/book', [ServiceBookingController::class, 'store'])->whereNumber('listing')->middleware('throttle:10,1')->name('service-bookings.store');
+
+    // F14 Wishlist: save listings; a price drop or a sale of a saved one arrives as a notification.
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+    Route::post('/listings/{listing}/wishlist', [WishlistController::class, 'store'])->whereNumber('listing')->middleware('throttle:30,1')->name('wishlist.store');
+    Route::delete('/listings/{listing}/wishlist', [WishlistController::class, 'destroy'])->whereNumber('listing')->name('wishlist.destroy');
 
     // F10 Meetup
     Route::put('/orders/{order:number}/meetup', [MeetupController::class, 'propose'])->name('orders.meetup.propose');

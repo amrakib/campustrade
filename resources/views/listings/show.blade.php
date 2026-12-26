@@ -153,6 +153,9 @@
                             <button type="submit" class="btn-paint btn-plate w-full"><x-icon name="chat" class="size-5" /> Message seller</button>
                         </form>
                     @endcan
+
+                    {{-- F14: save it; we notify you if the price drops or it is sold. Hidden for the seller. --}}
+                    <x-wishlist-button :listing="$listing" />
                 </div>
                 @include('offers.partials.panel')
             </aside>
