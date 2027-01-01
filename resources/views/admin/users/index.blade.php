@@ -1,7 +1,7 @@
 {{-- F19: suspended accounts, with the way back. --}}
 <x-site-layout title="Suspended accounts">
-    <section class="mx-auto max-w-4xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="users-title">
-        <h1 id="users-title" class="sign-paint mb-6 text-4xl md:text-5xl">Moderation</h1>
+    <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="users-title">
+        <h1 id="users-title" class="sign-paint mb-6 text-4xl md:text-5xl">Suspended students</h1>
         @include('admin.partials.nav', ['current' => 'users'])
         @error('unsuspend')<x-input-error :messages="[$message]" class="mb-3" />@enderror
 

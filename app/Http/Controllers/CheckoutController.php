@@ -53,6 +53,7 @@ class CheckoutController extends Controller
 
         return view('checkout.show', [
             'summary' => $summary, 'groups' => $groups,
+            'total' => $summary->total - ($quote['discount'] ?? 0), // integer poisha, after the coupon
             'quote' => $quote, 'couponCode' => $couponCode, 'couponError' => $couponError,
         ]);
     }

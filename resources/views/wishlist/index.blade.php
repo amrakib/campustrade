@@ -12,10 +12,6 @@
             <a href="{{ route('home') }}#fresh" class="link-paint font-semibold text-cobalt underline">Keep browsing</a>
         </div>
 
-        @if (session('status'))
-            <p class="mb-4 rounded-[var(--radius-control)] border-2 border-ink bg-marigold/30 px-3 py-2.5 text-sm font-semibold" role="status">{{ session('status') }}</p>
-        @endif
-
         @if ($listings->isEmpty())
             <div class="plate mx-auto max-w-xl px-6 py-12 text-center">
                 <p class="text-xl font-bold">Nothing saved yet.</p>
@@ -37,7 +33,7 @@
                             @endif
                         </div>
 
-                        <div class="min-w-0 flex-1">
+                        <div class="min-w-0 flex-1 max-sm:basis-[60%]">
                             @if ($gone)
                                 <p class="font-bold">{{ $listing->title }}</p>
                                 <p class="text-sm text-ink-soft">No longer on the board.</p>

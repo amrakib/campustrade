@@ -1189,6 +1189,27 @@
         color: var(--color-marigold);
     }
 
+    /* A row of the account menu. */
+    .menu-link {
+        display: block;
+        width: 100%;
+        padding: 0.625rem 0.75rem;
+        border-radius: var(--radius-control);
+        font-weight: 600;
+        text-align: left;
+        transition: background-color 200ms ease;
+    }
+
+    .menu-link:hover,
+    .menu-link:focus-visible {
+        background: var(--color-tin);
+    }
+
+    .menu-link[aria-current="page"] {
+        background: var(--color-ink);
+        color: var(--color-marigold);
+    }
+
     /* A marigold underline draws in from the left on hover, and stays on the current page. */
     a.nav-link::after {
         content: "";

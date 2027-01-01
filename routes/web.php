@@ -47,9 +47,8 @@ Route::get('/listings/{listing}', [ListingController::class, 'show'])->whereNumb
 // F18: a seller's public page with their trust score and reviews.
 Route::get('/sellers/{user}', [SellerController::class, 'show'])->whereNumber('user')->name('sellers.show');
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Where sign-in, sign-up and email verification lead: the board, where the student's own navbar takes over.
+Route::redirect('/dashboard', '/')->middleware(['auth', 'verified'])->name('dashboard');
 
 // Trading needs a verified university email: only a real student can open the link we send there.
 // In feature order (F1 to F21); the numbers are the ones in docs/SRS.md.

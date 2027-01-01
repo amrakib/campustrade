@@ -5,11 +5,7 @@
         Nothing yet? Check your spam folder, or send it again. Wrong address? <a href="{{ route('profile.edit') }}" class="font-semibold text-cobalt underline underline-offset-4">Fix it in your profile</a>.
     </div>
 
-    @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-field">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
-        </div>
-    @endif
+    <x-auth-session-status class="mb-4" :status="session('status')" />
 
     <div class="mt-4 flex items-center justify-between">
         <form method="POST" action="{{ route('verification.send') }}">

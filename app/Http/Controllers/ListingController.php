@@ -15,6 +15,7 @@ use App\Models\Listing;
 use App\Notifications\ListingExpiringSoon;
 use App\Services\ListingService;
 use App\Services\RecommendationService;
+use App\Services\WishlistService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -76,7 +77,7 @@ class ListingController extends Controller
     }
 
     /** Public for live listings; withdrawn, expired and removed ones exist only for their owner. */
-    public function show(Request $request, Listing $listing, RecommendationService $recommendations): View
+    public function show(Request $request, Listing $listing, RecommendationService $recommendations, WishlistService $wishlist): View
     {
         abort_unless(Gate::allows('view', $listing), 404);
 
@@ -91,6 +92,7 @@ class ListingController extends Controller
             'similar' => $recommendations->similarTo($listing, $user), // F5
             'isOwner' => $user !== null && $listing->isOwnedBy($user),
             'inCart' => $user !== null && $user->cartItems()->where('listing_id', $listing->id)->exists(),
+            'isSaved' => $user !== null && $wishlist->isSaved($user, $listing), // F14
             // F9: the buyer's offer still in play here, and for the seller, how many offers await an answer.
             'myOffer' => $user ? $listing->offers()->where('buyer_id', $user->id)->live()->latest()->first() : null,
             'waitingOffers' => $user && $listing->isOwnedBy($user) && $listing->status === ListingStatus::Active ? $listing->offers()->where('status', OfferStatus::Pending)->where('expires_at', '>', now())->count() : 0,

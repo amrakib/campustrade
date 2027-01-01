@@ -1,8 +1,8 @@
 {{-- F20: payout requests. Approving takes the money out of the seller's wallet. --}}
 @php $style = ['pending' => 'bg-marigold text-ink', 'approved' => 'bg-field text-white', 'rejected' => 'bg-danger text-white']; @endphp
 <x-site-layout title="Payouts">
-    <section class="mx-auto max-w-4xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="payouts-title">
-        <h1 id="payouts-title" class="sign-paint mb-6 text-4xl md:text-5xl">Moderation</h1>
+    <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="payouts-title">
+        <h1 id="payouts-title" class="sign-paint mb-6 text-4xl md:text-5xl">Payouts</h1>
         @include('admin.partials.nav', ['current' => 'payouts'])
         @error('payout')<x-input-error :messages="[$message]" class="mb-3" />@enderror
 

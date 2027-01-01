@@ -1,3 +1,32 @@
+{{--
+    The layout of every public and signed-in page.
+    To add a page to the menus, add one line to $bar (the navbar) or $account (the menu behind the avatar);
+    phones show both lists. Each line: [label, route name, routes that mark it as current, count badge or null].
+    Badge: [key in NavCounts, "one|many" text for screen readers].
+--}}
+@php
+    $isAdmin = (bool) auth()->user()?->isAdmin();
+    $bar = auth()->check() ? array_values(array_filter([
+        ['For you', 'recommendations', ['recommendations'], null],
+        ['Orders', 'orders.index', ['orders.*'], ['orders', 'order waiting for you|orders waiting for you']],
+        ['Offers', 'offers.index', ['offers.*'], ['offers', 'offer waiting for you|offers waiting for you']],
+        ['My listings', 'listings.mine', ['listings.mine', 'listings.create', 'listings.edit'], ['renew', 'listing to renew|listings to renew']],
+        ['Wanted', 'wanted.index', ['wanted.*'], ['wanted', 'new match|new matches']],
+        ['Messages', 'conversations.index', ['conversations.*'], ['messages', 'unread message|unread messages']],
+        $isAdmin ? ['Admin', 'admin.reports.index', ['admin.*'], ['admin', 'item waiting for you|items waiting for you']] : null,
+    ])) : [];
+    $account = auth()->check() ? array_values(array_filter([
+        ['Rentals', 'rentals.index', ['rentals.*'], null],
+        ['Sessions', 'service-bookings.index', ['service-bookings.*', 'service-slots.*'], null],
+        $isAdmin ? null : ['Wallet', 'wallet.show', ['wallet.*'], null],
+        ['Profile', 'profile.edit', ['profile.*'], null],
+    ])) : [];
+    // Phones have no bell or heart in the navbar, so the menu lists those pages too.
+    $icons = auth()->check() ? [
+        ['Wishlist', 'wishlist.index', ['wishlist.*'], null],
+        ['Notifications', 'notifications.index', ['notifications.*'], ['notifications', 'unread notification|unread notifications']],
+    ] : [];
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="campustrade">
 <head>
@@ -19,29 +48,14 @@
         <nav class="mx-auto flex h-14 sm:h-16 max-w-7xl 2xl:max-w-[90rem] items-center gap-6 pl-12 pr-4 sm:px-14 lg:pl-14 lg:px-8" aria-label="Main">
             <a href="{{ route('home') }}" class="hood-tab shrink-0" aria-label="CampusTrade home"><x-wordmark class="vt-wordmark" /><svg class="hood-shoulder is-left" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#bb3f5a" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg><svg class="hood-shoulder is-right" viewBox="0 0 36.5 30" aria-hidden="true" focusable="false"><path fill="#16120f" d="M0 0H36.5V22H36A17.18 17.18 0 0 1 21.05 13.28A24.18 24.18 0 0 0 0 1Z"/><path d="M0 6A19.18 19.18 0 0 1 16.69 15.74A22.18 22.18 0 0 0 36 27H36.5" fill="none" stroke="#bb3f5a" stroke-width="4"/><path d="M0 2.5A22.68 22.68 0 0 1 19.74 14.01A18.68 18.68 0 0 0 36 23.5H36.5" fill="none" stroke="#f7c531" stroke-width="3"/></svg></a>
 
-            <ul class="mb-[7px] hidden items-center gap-1 xl:flex">
-                <li><a href="{{ route('home') }}#fresh" class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Browse</a></li>
-                {{-- F5: signed-in students get For you here; How it works stays in the footer. --}}
-                @auth
-                    <li><a href="{{ route('recommendations') }}" @if (request()->routeIs('recommendations')) aria-current="page" @endif class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">For you</a></li>
-                @else
-                    <li><a href="{{ route('home') }}#how" class="nav-link rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">How it works</a></li>
-                @endauth
-                @auth
-                    <li><a href="{{ route('orders.index') }}" @if (request()->routeIs('orders.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Orders @include('partials.nav-badge', ['key' => 'orders', 'count' => $nav['orders'], 'label' => 'order waiting for you|orders waiting for you'])</a></li>
-                    <li><a href="{{ route('offers.index') }}" @if (request()->routeIs('offers.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Offers @include('partials.nav-badge', ['key' => 'offers', 'count' => $nav['offers'], 'label' => 'offer waiting for you|offers waiting for you'])</a></li>
-                    <li><a href="{{ route('listings.mine') }}" @if (request()->routeIs('listings.mine', 'listings.create', 'listings.edit')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">My listings @include('partials.nav-badge', ['key' => 'renew', 'count' => $nav['renew'], 'label' => 'listing to renew|listings to renew'])</a></li>
-                    <li><a href="{{ route('wanted.index') }}" @if (request()->routeIs('wanted.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Wanted @include('partials.nav-badge', ['key' => 'wanted', 'count' => $nav['wanted'], 'label' => 'new match|new matches'])</a></li>
-                    @if (auth()->user()->isAdmin())
-                        <li><a href="{{ route('admin.coupons.index') }}" @if (request()->routeIs('admin.coupons.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Coupons</a></li>
-                    @endif
-                    <li><a href="{{ route('conversations.index') }}" @if (request()->routeIs('conversations.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Messages @include('partials.nav-badge', ['key' => 'messages', 'count' => $nav['messages'], 'label' => 'unread message|unread messages'])</a></li>
-                    @if (auth()->user()->isAdmin())
-                        <li><a href="{{ route('admin.reports.index') }}" @if (request()->routeIs('admin.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Admin @include('partials.nav-badge', ['key' => 'admin', 'count' => $nav['admin'], 'label' => 'item waiting for you|items waiting for you'])</a></li>
-                    @else
-                        <li><a href="{{ route('wallet.show') }}" @if (request()->routeIs('wallet.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Wallet</a></li>
-                    @endif
-                @endauth
+            <ul class="mb-[7px] hidden items-center whitespace-nowrap xl:flex 2xl:gap-1">
+                <li><a href="{{ route('home') }}#fresh" class="nav-link relative rounded-[var(--radius-control)] px-3 py-2 font-semibold">Browse</a></li>
+                @guest
+                    <li><a href="{{ route('home') }}#how" class="nav-link relative rounded-[var(--radius-control)] px-3 py-2 font-semibold">How it works</a></li>
+                @endguest
+                @foreach ($bar as $link)
+                    <li>@include('partials.nav-link', ['link' => $link, 'class' => 'nav-link relative inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold'])</li>
+                @endforeach
             </ul>
 
             <div class="mb-[7px] ml-auto hidden items-center gap-4 xl:flex">
@@ -61,11 +75,27 @@
                         <x-icon name="cart" class="size-6" />
                         @include('cart.partials.count', ['cartCount' => $cartCount ?? 0])
                     </a>
-                    <a href="{{ route('dashboard') }}" title="Dashboard" class="grid size-9 place-items-center rounded-full bg-marigold font-extrabold text-ink ring-2 ring-transparent ring-offset-2 ring-offset-[#16120f] transition-shadow duration-300 hover:ring-marigold focus-visible:ring-marigold focus-visible:outline-none"><span class="sr-only">Dashboard</span><span aria-hidden="true">{{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}</span></a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="nav-link pill pill-dark relative rounded-[var(--radius-control)] px-3 py-2 font-semibold hover:text-[#ff6b6b] focus-visible:text-[#ff6b6b]">Log out</button>
-                    </form>
+                    {{-- Account menu: the pages that do not fit in the navbar, and log out. --}}
+                    <div class="relative" x-data="{ menu: false }" @click.outside="menu = false" @keydown.escape.window="menu = false" @focusout="if ($event.relatedTarget && ! $el.contains($event.relatedTarget)) menu = false">
+                        <button type="button" @click="menu = ! menu" :aria-expanded="menu.toString()" aria-expanded="false" aria-controls="account-menu"
+                                class="grid size-9 place-items-center rounded-full bg-marigold font-extrabold text-ink ring-2 ring-transparent ring-offset-2 ring-offset-[#16120f] transition-shadow duration-300 hover:ring-marigold focus-visible:ring-marigold focus-visible:outline-none" :class="menu && 'ring-marigold'">
+                            <span class="sr-only">Your account</span><span aria-hidden="true">{{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}</span>
+                        </button>
+                        <div id="account-menu" x-show="menu" x-cloak x-transition.opacity.duration.150ms class="plate absolute right-0 top-full mt-4 w-56 p-2 text-ink">
+                            <p class="truncate border-b-2 border-dashed border-tin-deep px-3 pb-2 pt-1 text-sm text-ink-soft">{{ auth()->user()->name }}</p>
+                            <ul class="pt-2">
+                                @foreach ($account as $link)
+                                    <li>@include('partials.nav-link', ['link' => $link, 'class' => 'menu-link'])</li>
+                                @endforeach
+                                <li>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit" class="menu-link text-danger">Log out</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
                 @else
                     <a href="{{ route('login') }}" class="pill pill-dark relative rounded-[var(--radius-control)] px-3 py-2 font-semibold">Log in</a>
                     <a href="{{ route('register') }}" class="btn-paint btn-rani btn-fill-marigold !min-h-10 !py-2 hover:!translate-none">Join free</a>
@@ -112,33 +142,14 @@
              class="pointer-events-none absolute inset-x-0 top-full -z-10 overflow-hidden px-2 pb-8 xl:hidden">
         <div class="pointer-events-auto max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-b-[1.25rem] border-2 border-t-0 border-ink bg-plate text-ink shadow-[0_18px_40px_-14px_rgb(22_18_15/0.45)]">
             <ul class="mx-auto flex max-w-7xl flex-col divide-y-2 divide-dashed divide-tin-deep px-4 pb-3 pt-6">
-                <li><a @click="open = false" href="{{ route('home') }}#fresh" class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative">Browse</a></li>
+                <li><a @click="open = false" href="{{ route('home') }}#fresh" class="pill relative block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold">Browse</a></li>
+                @guest
+                    <li><a @click="open = false" href="{{ route('home') }}#how" class="pill relative block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold">How it works</a></li>
+                @endguest
+                @foreach ([...$bar, ...$icons, ...$account] as $link)
+                    <li>@include('partials.nav-link', ['link' => $link, 'class' => 'pill relative flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4'])</li>
+                @endforeach
                 @auth
-                    <li><a href="{{ route('recommendations') }}" @if (request()->routeIs('recommendations')) aria-current="page" @endif class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">For you</a></li>
-                @else
-                    <li><a @click="open = false" href="{{ route('home') }}#how" class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative">How it works</a></li>
-                @endauth
-                @auth
-                    <li><a href="{{ route('orders.index') }}" @if (request()->routeIs('orders.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Orders @include('partials.nav-badge', ['key' => 'orders', 'count' => $nav['orders'], 'label' => 'order waiting for you|orders waiting for you'])</a></li>
-                    <li><a href="{{ route('rentals.index') }}" @if (request()->routeIs('rentals.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Rentals</a></li>
-                    <li><a href="{{ route('service-bookings.index') }}" @if (request()->routeIs('service-bookings.*', 'service-slots.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Sessions</a></li>
-                    <li><a href="{{ route('offers.index') }}" @if (request()->routeIs('offers.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Offers @include('partials.nav-badge', ['key' => 'offers', 'count' => $nav['offers'], 'label' => 'offer waiting for you|offers waiting for you'])</a></li>
-                    <li><a href="{{ route('listings.mine') }}" @if (request()->routeIs('listings.mine', 'listings.create', 'listings.edit')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">My listings @include('partials.nav-badge', ['key' => 'renew', 'count' => $nav['renew'], 'label' => 'listing to renew|listings to renew'])</a></li>
-                    <li><a href="{{ route('wanted.index') }}" @if (request()->routeIs('wanted.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Wanted @include('partials.nav-badge', ['key' => 'wanted', 'count' => $nav['wanted'], 'label' => 'new match|new matches'])</a></li>
-                    @if (auth()->user()->isAdmin())
-                        <li><a href="{{ route('admin.coupons.index') }}" @if (request()->routeIs('admin.coupons.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Coupons</a></li>
-                    @endif
-                    <li><a href="{{ route('wishlist.index') }}" @if (request()->routeIs('wishlist.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Wishlist</a></li>
-                    <li><a href="{{ route('conversations.index') }}" @if (request()->routeIs('conversations.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Messages @include('partials.nav-badge', ['key' => 'messages', 'count' => $nav['messages'], 'label' => 'unread message|unread messages'])</a></li>
-                    @if (auth()->user()->isAdmin())
-                        <li><a href="{{ route('admin.reports.index') }}" @if (request()->routeIs('admin.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Admin @include('partials.nav-badge', ['key' => 'admin', 'count' => $nav['admin'], 'label' => 'item waiting for you|items waiting for you'])</a></li>
-                    @else
-                        <li><a href="{{ route('wallet.show') }}" @if (request()->routeIs('wallet.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Wallet</a></li>
-                    @endif
-                    <li><a href="{{ route('notifications.index') }}" @if (request()->routeIs('notifications.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Notifications @include('partials.nav-badge', ['key' => 'notifications', 'count' => $nav['notifications'], 'label' => 'unread notification|unread notifications'])</a></li>
-                @endauth
-                @auth
-                    <li><a href="{{ route('dashboard') }}" class="block rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative">Dashboard</a></li>
                     <li>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf

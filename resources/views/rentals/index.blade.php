@@ -35,9 +35,9 @@
                                     <img src="{{ $cover->url() }}" alt="" class="size-full object-cover" style="{{ $cover->cropStyle() }}" loading="lazy">
                                 @endif
                             </div>
-                            <div class="min-w-0 flex-1">
+                            <div class="min-w-0 flex-1 max-sm:basis-[60%]">
                                 <p class="truncate font-bold group-hover:underline">{{ $rental->listing->title }}</p>
-                                <p class="numerals truncate text-sm text-ink-soft">
+                                <p class="numerals text-sm text-ink-soft sm:truncate">
                                     {{ $tab === 'renting' ? 'From' : 'To' }} {{ $other->name }} ·
                                     {{ $rental->start_date->format('j M') }} – {{ $rental->end_date->format('j M Y') }} ({{ $rental->days() }} {{ Str::plural('day', $rental->days()) }})
                                 </p>

@@ -1,29 +1,15 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Profile') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
-                </div>
-            </div>
-
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
-                </div>
-            </div>
-
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
-                </div>
-            </div>
+{{-- The student's own account: name and email, password, delete. --}}
+<x-site-layout title="Profile">
+    <section class="mx-auto max-w-3xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="profile-title">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <h1 id="profile-title" class="sign-paint text-4xl md:text-5xl">Profile</h1>
+            <a href="{{ route('sellers.show', $user) }}" class="link-paint font-semibold text-cobalt underline">See your public page</a>
         </div>
-    </div>
-</x-app-layout>
+
+        <div class="flex flex-col gap-6">
+            @include('profile.partials.update-profile-information-form')
+            @include('profile.partials.update-password-form')
+            @include('profile.partials.delete-user-form')
+        </div>
+    </section>
+</x-site-layout>

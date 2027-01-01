@@ -36,7 +36,7 @@
                                     <img src="{{ $cover->url() }}" alt="" class="size-full object-cover" style="{{ $cover->cropStyle() }}" loading="lazy">
                                 @endif
                             </div>
-                            <div class="min-w-0 flex-1">
+                            <div class="min-w-0 flex-1 max-sm:basis-[60%]">
                                 <p class="numerals font-bold group-hover:underline">{{ $order->number }}</p>
                                 <p class="truncate text-sm text-ink-soft">
                                     {{ $tab === 'buying' ? 'From' : 'To' }} {{ $other->name }} · {{ $order->items->pluck('title')->join(', ') }}

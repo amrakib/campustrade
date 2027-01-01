@@ -36,9 +36,9 @@
                                     <img src="{{ $cover->url() }}" alt="" class="size-full object-cover" style="{{ $cover->cropStyle() }}" loading="lazy">
                                 @endif
                             </div>
-                            <div class="min-w-0 flex-1">
+                            <div class="min-w-0 flex-1 max-sm:basis-[60%]">
                                 <p class="truncate font-bold group-hover:underline">{{ $listing->title }}</p>
-                                <p class="numerals truncate text-sm text-ink-soft">
+                                <p class="numerals text-sm text-ink-soft sm:truncate">
                                     With {{ $other->name }} · {{ $booking->starts_at->format('D j M Y, g:i A') }}
                                 </p>
                             </div>

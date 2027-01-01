@@ -1,7 +1,6 @@
 {{-- F20: balance, payout request form, ledger and payout history. --}}
 @php
     $field = 'block w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 py-2.5 text-ink focus:border-ink focus:outline-none focus:ring-0 focus:shadow-[0_0_0_3px_var(--color-cobalt)] aria-[invalid=true]:border-danger';
-    $methodNames = ['bkash' => 'bKash', 'nagad' => 'Nagad', 'bank' => 'Bank account'];
     $statusStyle = ['pending' => 'bg-marigold text-ink', 'approved' => 'bg-field text-white', 'rejected' => 'bg-danger text-white'];
 @endphp
 <x-site-layout title="Wallet">
@@ -13,10 +12,10 @@
             <div class="plate px-5 py-4"><p class="text-sm font-semibold text-ink-soft">Available to withdraw</p><p class="numerals mt-1 text-3xl font-extrabold">{{ $available }}</p></div>
             <div class="plate px-5 py-4"><p class="text-sm font-semibold text-ink-soft">Waiting for approval</p><p class="numerals mt-1 text-3xl font-extrabold">{{ $pending ?? 'Tk 0' }}</p></div>
         </div>
-        <p class="mt-3 text-sm text-ink-soft">When a buyer confirms they received an item, you earn the price minus the {{ rtrim(rtrim(number_format(config('campustrade.commission_rate') * 100, 2), '0'), '.') }}% platform commission.</p>
+        <p class="mt-3 text-sm text-ink-soft">Sales, rentals and sessions pay you the price minus the {{ rtrim(rtrim(number_format(config('campustrade.commission_rate') * 100, 2), '0'), '.') }}% platform commission. Refunds come back here too.</p>
 
         <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <div class="flex flex-col gap-6">
+            <div class="flex min-w-0 flex-col gap-6">
                 <div class="plate overflow-hidden">
                     <h2 class="border-b-2 border-ink bg-tin px-5 py-3 text-lg font-bold">History</h2>
                     @if (! $transactions || $transactions->isEmpty())
@@ -34,7 +33,7 @@
                                 </li>
                             @endforeach
                         </ul>
-                        <div class="px-5 py-3">{{ $transactions->links() }}</div>
+                        @if ($transactions->hasPages())<div class="px-5 py-3">{{ $transactions->links() }}</div>@endif
                     @endif
                 </div>
 
@@ -48,7 +47,7 @@
                                         <span class="numerals font-extrabold">{{ \App\Services\CartSummary::moneyFromDecimal($payout->amount) }}</span>
                                         <span class="inline-flex items-center rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-bold {{ $statusStyle[$payout->status->value] }}">{{ $payout->status->label() }}</span>
                                     </p>
-                                    <p class="text-sm text-ink-soft">{{ $methodNames[$payout->method->value] }} {{ $payout->account_number }} · {{ $payout->created_at->format('j M Y') }}</p>
+                                    <p class="text-sm text-ink-soft">{{ $payout->method->label() }} {{ $payout->account_number }} · {{ $payout->created_at->format('j M Y') }}</p>
                                     @if ($payout->note)<p class="mt-1 text-sm">Note: {{ $payout->note }}</p>@endif
                                 </li>
                             @endforeach
@@ -76,7 +75,7 @@
                             <label for="method" class="mb-1 block text-sm font-semibold">Send to</label>
                             <select id="method" name="method" x-model="method" class="{{ $field }}">
                                 @foreach ($methods as $method)
-                                    <option value="{{ $method->value }}">{{ $methodNames[$method->value] }}</option>
+                                    <option value="{{ $method->value }}">{{ $method->label() }}</option>
                                 @endforeach
                             </select>
                             <x-input-error :messages="$errors->get('method')" />

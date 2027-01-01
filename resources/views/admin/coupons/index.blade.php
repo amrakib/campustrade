@@ -1,15 +1,13 @@
 {{-- F15 admin: every coupon, its rule, its uses and whether it works right now. --}}
 @php use App\Services\CartSummary; @endphp
 <x-site-layout title="Coupons">
-    <section id="coupons" class="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="coupons-title">
+    <section id="coupons" class="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="coupons-title">
         <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
             <h1 id="coupons-title" class="sign-paint text-4xl md:text-5xl">Coupons</h1>
             <a href="{{ route('admin.coupons.create') }}" class="btn-paint btn-marigold">New coupon <x-icon name="arrow-right" /></a>
         </div>
 
-        @if (session('status'))
-            <p class="mb-4 rounded-[var(--radius-control)] border-2 border-ink bg-marigold/30 px-3 py-2.5 text-sm font-semibold" role="status">{{ session('status') }}</p>
-        @endif
+        @include('admin.partials.nav', ['current' => 'coupons'])
 
         @if ($coupons->isEmpty())
             <div class="plate mx-auto max-w-xl px-6 py-12 text-center">

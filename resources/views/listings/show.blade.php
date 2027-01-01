@@ -155,7 +155,7 @@
                     @endcan
 
                     {{-- F14: save it; we notify you if the price drops or it is sold. Hidden for the seller. --}}
-                    <x-wishlist-button :listing="$listing" />
+                    <x-wishlist-button :listing="$listing" :saved="$isSaved" />
 
                     {{-- F19: tell the moderators about a listing that breaks the rules --}}
                     @auth

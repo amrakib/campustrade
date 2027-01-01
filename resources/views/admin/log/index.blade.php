@@ -1,7 +1,7 @@
 {{-- F19: the audit log of every admin action, newest first. --}}
 <x-site-layout title="Audit log">
-    <section class="mx-auto max-w-4xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="log-title">
-        <h1 id="log-title" class="sign-paint mb-6 text-4xl md:text-5xl">Moderation</h1>
+    <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="log-title">
+        <h1 id="log-title" class="sign-paint mb-6 text-4xl md:text-5xl">Audit log</h1>
         @include('admin.partials.nav', ['current' => 'log'])
 
         @if ($actions->isEmpty())

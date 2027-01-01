@@ -42,7 +42,8 @@
                         and list it in a minute.
                     @else
                         Welcome back, {{ \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') }}.
-                        <a href="{{ route('dashboard') }}" class="link-paint link-paint-plate font-bold text-marigold underline">Go to your dashboard</a>.
+                        See <a href="{{ route('recommendations') }}" class="link-paint link-paint-plate font-bold text-marigold underline">picks for you</a>
+                        or <a href="{{ route('listings.create') }}" class="link-paint link-paint-plate font-bold text-marigold underline">list something to sell</a>.
                     @endguest
                 </p>
             </div>
@@ -259,7 +260,7 @@
                     <a href="{{ route('register') }}" class="btn-paint btn-marigold text-lg">Join free <x-icon name="arrow-right" /></a>
                     <a href="{{ route('login') }}" class="btn-paint btn-ghost-field text-lg">Log in</a>
                 @else
-                    <a href="{{ route('dashboard') }}" class="btn-paint btn-marigold text-lg">Go to your dashboard <x-icon name="arrow-right" /></a>
+                    <a href="{{ route('listings.create') }}" class="btn-paint btn-marigold text-lg">List an item <x-icon name="arrow-right" /></a>
                 @endguest
             </div>
         </div>

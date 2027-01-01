@@ -5,7 +5,7 @@
 
     // F15: $quote is the coupon check from the controller (null = no coupon applied).
     $discount = $quote['discount'] ?? 0;
-    $total = CartSummary::money($summary->total - $discount);
+    $total = CartSummary::money($total);
 @endphp
 <x-site-layout title="Checkout">
     <section id="checkout" data-live="{{ $groups->flatMap(fn ($g) => $g['items'])->map(fn ($i) => 'listing:'.$i->listing_id)->implode(' ') }}" class="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="checkout-title">

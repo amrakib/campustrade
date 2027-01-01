@@ -375,6 +375,7 @@ class DemoSeeder extends Seeder
             'status' => 'actioned',
             'resolved_by' => $admin->id,
             'resolved_at' => now()->subDay(),
+            'created_at' => now()->subDays(2),
         ]);
 
         AdminAction::factory()->create([
@@ -384,6 +385,7 @@ class DemoSeeder extends Seeder
             'target_type' => 'user',
             'target_id' => $listings[10]->user_id,
             'note' => 'Warned about duplicate listings.',
+            'created_at' => now()->subDay(),
         ]);
 
         Report::factory()->aboutUser()->create([
