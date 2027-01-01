@@ -26,6 +26,36 @@ Schema: `docs/ERD.md`. Product context: `PRODUCT.md`. Setup and run commands: `R
 - Business numbers live in `config/campustrade.php` (commission, hold minutes, expiry days, email domains).
 - Tests: `tests/Feature/<Feature>/` (e.g. `tests/Feature/Cart`, `tests/Feature/Checkout`).
 
+## Where to find each feature
+Every feature follows the same path: route (`routes/web.php`, in feature order) → controller → service → model, with its
+pages in `resources/views` and its tests in `tests/Feature`. To change a feature, start at its service.
+
+| Feature | Controller | Service or rule | Pages | Tests |
+|---|---|---|---|---|
+| F1 Listings, F4 expiry | `ListingController`, `ListingActionController` | `ListingService`, `ListingPolicy` | `listings` | `Listings` |
+| F2 Search | `LandingController` | `Listing` scopes, `LandingSearchRequest` | `landing`, `partials/landing-fresh` | `Search` |
+| F3 Wanted | `WantedRequestController` | `WantedRequestService` | `wanted` | `WantedRequests` |
+| F5 For You | `RecommendationController` | `RecommendationService` | `recommendations` | `Recommendations` |
+| F6 Cart | `CartController` | `CartService`, `CartSummary` | `cart` | `Cart` |
+| F7 Checkout, payments | `CheckoutController`, `PaymentCallbackController` | `CheckoutService`, `PaymentCallbackService`, `Payments` | `checkout`, `payments` | `Checkout` |
+| F8 Orders | `OrderController`, `OrderActionController` | `OrderService`, `Order::transitionTo` | `orders` | `Orders` |
+| F9 Offers | `OfferController` | `OfferService` | `offers` | `Offers` |
+| F10 Meetup, handover | `MeetupController`, `OrderActionController` | `MeetupService`, `OrderService` | `orders` | `Orders` |
+| F11, F12 Rentals | `RentalController`, `RentalActionController` | `RentalBookingService`, `RentalReturnService` | `rentals` | `Rentals` |
+| F13 Sessions | `ServiceBookingController`, `ServiceSlotController` | `ServiceBookingService`, `ServiceSlotService` | `services` | `Services` |
+| F14 Wishlist | `WishlistController` | `WishlistService`, `ListingWishlistObserver` | `wishlist` | `Wishlist` |
+| F15 Coupons | `Admin/CouponController`, `CheckoutController` | `CouponService` | `admin/coupons`, `checkout` | `Coupons` |
+| F16 Chat | `ConversationController`, `MessageController` | `ChatService` | `chat` | `Chat` |
+| F17 Notifications | `NotificationController` | `NotificationService`, `NotificationPresenter` | `notifications` | `Notifications` |
+| F18 Reviews | `ReviewController`, `SellerController` | `ReviewService` | `reviews`, `sellers` | `Reviews` |
+| F19 Moderation | `ReportController`, `Admin/*` | `ReportService`, `ModerationService` | `reports`, `admin` | `Moderation` |
+| F20 Wallet | `WalletController`, `Admin/PayoutController` | `WalletService` | `wallet`, `admin/payouts` | `Wallet` |
+| F21 Questions | `ListingQuestionController` | `ListingQuestionPolicy` | `components/listing-questions` | `Questions` |
+
+- **A new page in the menus:** add one line to `$bar` or `$account` at the top of `resources/views/layouts/site.blade.php`.
+- **A new admin page:** add its route to the `admin` group and its tab to `resources/views/admin/partials/nav.blade.php`.
+- **A message after a form:** `->with('status', 'A full sentence.')`. The layout shows it, so pages don't print it themselves.
+
 ## Already built: reuse it, don't rebuild it
 | Feature | Where | What others use it for |
 |---|---|---|
@@ -35,6 +65,10 @@ Schema: `docs/ERD.md`. Product context: `PRODUCT.md`. Setup and run commands: `R
 | F8 Orders | `Order::transitionTo()` + `order_status_histories`; actions in `App\Services\OrderService`, rules in `OrderPolicy` | the only way an order's status may change. Every change fires `App\Events\OrderStatusChanged` (after commit): listen to it for notifications (F17) and wallet credit on `completed` (F20) |
 | F16 Messaging | `App\Services\ChatService`, rules in `ConversationPolicy`, pages under `resources/views/chat` | one thread per (listing, buyer). Link to it with `route('conversations.start', $listing)` (POST); unread count is `NavCounts['messages']` |
 | F17 Notifications | `App\Services\NotificationService`, `App\Notifications\ActivityNotification`, `NotificationPresenter`, page `/notifications` | the one way to alert a student: stored for the centre, emailed, live. See below |
+| F11/F12 Rentals | `App\Services\RentalBookingService` (book, cancel), `RentalReturnService` (pick up, settle) | `RentalStatus::blocking()` says which rentals hold their dates |
+| F13 Sessions | `App\Services\ServiceBookingService` | books, cancels and finishes a session, with its refund or the provider's earnings |
+| F14 Wishlist | `App\Services\WishlistService`, `ListingWishlistObserver` | price drops and sales alert by themselves on any `Listing` save; a mass `update()` skips it, so announce those sales yourself (see `PaymentCallbackService`) |
+| F15 Coupons | `App\Services\CouponService` | `quote()` checks a code, `redeem()` uses it inside the checkout transaction; `Order::paidPoisha()` is what an order really cost |
 | F18 Reviews | `App\Services\ReviewService`, `OrderPolicy::review`, `User::recalculateTrustScore()`, public page `/sellers/{user}` | the buyer of a completed order rates the seller once; `reviews` is polymorphic, so a rental or booking review is a new `reviewXxx()` method that associates the rental/booking as `reviewable` |
 | F19 Moderation | `App\Services\ReportService`, `ModerationService`, `EnsureAdmin` (`admin` middleware), pages under `/admin` | students report listings and students at `/report`; admins dismiss, warn, remove a listing or suspend; every action is logged in `admin_actions` |
 | F20 Wallet | `App\Services\WalletService`, pages `/wallet` and `/admin/payouts` | the only way money enters or leaves a wallet. See below |
@@ -43,26 +77,28 @@ Where your feature plugs into checkout:
 - **F1 Listings (Arnab):** a listing that is `reserved` or `sold` must not be edited or deleted
   (`Listing::hasActiveOrder()` covers deletes). Changing the price of an `active` listing is fine:
   checkout refuses if the total changed since the buyer's review page.
-- **F15 Coupons (Ankon):** `payments.coupon_id` and `discount_amount` are already there and unused.
-  Apply the coupon inside `CheckoutService::start()` (lock the coupon row `FOR UPDATE`).
-- **F20 Wallet (Jami): done for sales and rentals.** A completed order credits the seller (subtotal − `commission_amount`)
-  inside the same transaction (`OrderService`). A settled rental (`RentalReturnService`) credits the owner (rent − commission
-  + the late/damage fees kept from the deposit) and refunds the rest of the deposit to the renter's wallet, also in the same
-  transaction. Each credit can happen once per source (a database index guarantees it). For a new money flow, call
-  `WalletService::credit($user, $type, $poisha, $source, $description)` inside the transaction that earns the money, with an
-  integer `$poisha` (`CartSummary::poisha(...)`); never edit `wallets.balance` yourself.
-- **F18 Reviews (Jami): done for orders and rentals** (the renter reviews the owner once the rental is returned). To add service
-  bookings (F13), add a `reviewBooking()` method to `ReviewService` and a `review` rule on the booking policy; the table, the
-  trust score and the seller page already handle any `reviewable`. The panel is `resources/views/reviews/panel.blade.php`.
+- **Money in and out (F20):** never edit `wallets.balance`. Call `WalletService` inside the transaction that earns or returns the money;
+  each credit and refund can happen once per source (a database index guarantees it).
+  | When | Method |
+  |---|---|
+  | an order is completed | `creditSale` |
+  | a rental is returned | `settleRental` (rent and fees to the owner, rest of the deposit to the renter) |
+  | a session is finished, or the student didn't turn up | `creditService` |
+  | a paid order is cancelled | `refundOrder` |
+  | a paid rental or session is cancelled, or a payment came too late | `refundPayment` |
+  | anything new | `credit($user, $type, $poisha, $source, $description)` with an integer `$poisha` |
+- **Putting listings back on sale:** use `Listing::putBackOnSale()`. It keeps a suspended seller's listings off the board (F19).
+- **F18 Reviews:** orders, rentals and sessions can each be reviewed once by the one who paid. For something new, add a `reviewXxx()` method
+  to `ReviewService` and a `review` rule to its policy; the panel is `resources/views/reviews/panel.blade.php`.
 - **F17 Notifications (Jami): done.** Offers (F9), orders (F8), meetups (F10) and chat messages (F16) already leave an alert.
-  For your own feature (rentals F11/F12, price drops F14, bookings F13, payments), call it **after the transaction commits**:
+  For a new feature, call it **after the transaction commits**:
 
   ```php
   app(\App\Services\NotificationService::class)->notify(
       $user, 'rental', 'Rental confirmed', 'Your booking for Desk lamp is confirmed.', route('rentals.show', $rental),
   );
   ```
-  `kind` is one of `offer`, `order`, `meetup`, `message`, `rental`, `price_drop` (it picks the icon). The student gets it in
+  `kind` picks the icon; the list is `NotificationPresenter::ICONS` (`offer`, `order`, `rental`, `service`, `wallet`, …). The student gets it in
   the notification centre and as a short live message. **No email by default:** pass `email: true` only for something they
   must act on and may miss (today: a new paid order, a cancellation, a chat message still unread after 15 minutes).
   Emails go through the queue, so run `php artisan queue:work`. Pass `toast: false` if you already send your own live
@@ -77,7 +113,7 @@ Where your feature plugs into checkout:
 - Checkout, rental booking and wallet updates run inside `DB::transaction()`.
 - Money: integer poisha (Tk × 100) in PHP via `CartSummary::poisha()`, `numeric(10,2)` in the database.
   Never add up prices as floats.
-- Locks: always lock **payments first, then listings** (`Listing::lockForCheckout()`, SELECT ... FOR UPDATE
+- Locks: always lock **payments first, then listings, then the coupon** (`Listing::lockForCheckout()`, SELECT ... FOR UPDATE
   in id order). Any other order can deadlock against checkout.
 - F11: never bypass the `rentals_no_overlap` exclusion constraint; turn SQLSTATE 23P01
   into a validation error (`Rental::isOverlapViolation`).

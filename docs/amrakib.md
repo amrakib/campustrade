@@ -1612,3 +1612,32 @@ The rest is unchanged and still passing: every page on phone and desktop, cart, 
 - rental pages don't update live;
 - the owner isn't credited the rent until the wallet (F20) exists;
 - the `Payment::updated` hook runs on every payment change and returns early for non-rental payments.
+
+## 49. Final check of the whole project: merges, bugs, menus and packages
+
+**What:** I merged the last three pull requests (Arnab's F1 form, Ankon's F13 to F15, Jami's F18 to F20), then read every controller, service and policy again, whoever wrote it, and fixed what was wrong. The numbered list of all 22 problems is in `check.md`.
+
+**Why it was needed:** each feature passed its own tests, but the joins between them had gaps. The worst ones:
+- **Checkout crashed for everyone** after the coupon merge: the closure inside `DB::transaction()` used `$couponCode` without listing it in `use (...)`.
+- **Money got stuck.** A cancelled order said "refund due" but nobody was paid back, and a provider was never paid for a session. Now every cancel, late payment and finished session goes through `WalletService`.
+- **Suspension had holes.** A suspended seller's listings stayed on sale, and the account could be deleted and made again.
+
+**How a refund flows through MVC:** the buyer clicks Cancel order → `OrderActionController` checks `OrderPolicy` → `OrderService::cancel` opens a transaction, locks the payment and then the listings, changes the status, puts the listings back on sale and calls `WalletService::refundOrder` → the ledger row and the balance are saved together → after the commit the buyer gets a notification → the order page shows where the money went.
+
+**Design changes:**
+- The navbar fits on one line again. Rentals, Sessions, Wallet, Profile and Log out moved into a menu behind the avatar. Desktop and phone menus now read the same list, so a new page is one line.
+- Signing in opens the board, not the empty starter page. The profile page uses our own design.
+- On phones, rows of orders, rentals, sessions and the wishlist wrap instead of squashing the title.
+
+**Files:** `check.md` (the list), `CONTRIBUTING.md` (where to find each feature), migration `2027_01_01_100000_refunds_service_earnings_and_early_returns.php`, and the services named in `check.md`.
+
+**Commands:** `php artisan migrate` (new wallet entry types, and a returned rental no longer blocks its dates), `composer audit`, `npm audit`, and the four test suites.
+
+**Problems on the way:**
+- Git Bash turned `/wallet` into a Windows path when I passed it to a script; `MSYS_NO_PATHCONV=1` stops that.
+- One live-update check failed once while three test suites ran together, then passed four times on its own: it was waiting time, not a bug.
+
+**Concepts:**
+- **Idempotent:** doing it twice has the same effect as once. A unique index on (type, source) means an order can never be refunded twice.
+- **Lock order:** if everyone locks payments, then listings, then the coupon, two requests can never wait for each other (a deadlock).
+- **After commit:** alerts are sent only when the change is really saved, so nobody hears about something that was rolled back.

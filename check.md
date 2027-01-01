@@ -33,17 +33,35 @@ the first unticked box. Tick a box only after its test passes.
 | 11 | F13 | One provider could be booked twice at the same time through two services | `ServiceBookingService::isTaken` |
 | 12 | F18 | Completed sessions could not be reviewed ("one review per completed transaction") | `ReviewService::reviewBooking` |
 | 13 | F12/F20 | Two rentals settled at once between the same two students could deadlock | `WalletService::settleRental` |
+| 14 | Sign-in | Someone could register with another student's email, never verify it, and keep that password after the real owner signed in with Google | `GoogleSignInController` |
+| 15 | F19 | A suspended student could delete the account and sign up again with the same email | `ProfileController::destroy` |
+| 16 | F1/F2/F7/F19 | Links with broken parameters (`?coupon[]=x`) crashed the page instead of being ignored | `CheckoutController`, `ListingController`, `ReportController` |
+| 17 | F21/F17 | Questions and answers never reached the notification centre | `ListingQuestionController` |
+| 18 | Account | Signing in led to an empty page with the Laravel logo; the profile page looked the same | `routes/web.php`, `resources/views/profile` |
+| 19 | Menus | Rentals and Sessions had no link on desktop, and the navbar wrapped onto two lines | `resources/views/layouts/site.blade.php` |
+| 20 | F14, F11, F13, F20 | On phones the wallet scrolled sideways, and rows of the wishlist, rentals and sessions were squashed | their `index` and `show` pages |
+| 21 | F14/F15 | The same success message showed twice | `wishlist/index`, `admin/coupons/index` |
+| 22 | Packages | Known security problems in 14 PHP packages (Laravel, Symfony, Guzzle and others) and in axios | `composer.lock`, `package-lock.json` |
 
 ## 3. Organised
 - [x] Routes in feature order, F1 to F21; every admin route in the `admin` group (`routes/web.php`)
-- [x] Coupon admin moved next to the other admin controllers (`app/Http/Controllers/Admin`)
-- [ ] "Already built" table in `CONTRIBUTING.md` covers every feature
+- [x] Coupon admin moved next to the other admin controllers (`app/Http/Controllers/Admin`), and in the admin tabs
+- [x] `CONTRIBUTING.md`: a table that says where every feature's controller, service, pages and tests are
+- [x] One list of links for the desktop and phone menus (`layouts/site.blade.php`)
+- [x] Unused starter files removed (old layout, old menu, empty dashboard page)
+- [x] No queries or money maths left in the pages
 
-## 4. Still to do
-- [ ] Second look at the older code (F1 to F10, F16, F17, F21)
-- [ ] Small ones: report form with a broken link, account deletion while suspended, npm audit
-- [ ] Every page in a browser, phone and desktop: new pages first (services, rentals, wishlist, coupons, wallet, reviews, reports, admin)
-- [ ] Navigation: links to every page on desktop and phone; Coupons in the admin tabs
-- [ ] Full browser run through F11 to F15 and F18 to F20
-- [ ] ERD and class diagram match the code
-- [ ] Before the demo: run `php artisan migrate` on each laptop
+## 4. Checked
+- [x] Every controller, service and policy read again, old and new
+- [x] All automated tests pass on the updated packages: 786 unit and feature, 1 concurrency, 5 browser
+- [x] A full walk through the site in a real browser as every kind of user: 144 of 144 steps pass
+- [x] Every page opened on phone and desktop: no errors, no sideways scrolling
+- [x] `composer audit` and `npm audit`: nothing open
+- [x] ERD matches the database
+
+## 5. Still to do
+- [ ] On each laptop after `git pull`: `composer install`, `npm install`, `npm run build`, `php artisan migrate`
+- [ ] Pay once through the real SSLCommerz sandbox (`PAYMENT_GATEWAY=sslcommerz`); the checks above use the local payment page
+- [ ] Sign in once with a real university Google account
+- [ ] Real email is not set up: with `MAIL_MAILER=log`, emails are written to `storage/logs`
+- [ ] Decide as a team: SRS 205 mentions a student dashboard. Today, signing in opens the board and the menu links to everything

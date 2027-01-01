@@ -355,7 +355,7 @@ erDiagram
     wallet_transactions {
         bigint id PK
         bigint wallet_id FK "NEW table, ledger (F20)"
-        varchar type "sale_credit | rental_credit | deposit_refund | payout | adjustment"
+        varchar type "sale_credit | rental_credit | service_credit | deposit_refund | refund | payout | adjustment"
         numeric amount "signed"
         numeric balance_after
         varchar source_type
@@ -396,7 +396,7 @@ erDiagram
 | order_items | F7, F8, F9 | reports | F19 |
 | order_status_histories **NEW** | F8 | admin_actions **NEW** | F19, F20 |
 | offers | F9 | wallets | F20 |
-| meetups | F10 | wallet_transactions **NEW** | F20, F12 (deposit refund) |
+| meetups | F10 | wallet_transactions **NEW** | F20, F8/F11/F13 (refunds), F12 (deposit refund) |
 | listing_questions **NEW** | F21 | payout_requests | F20 |
 
 Laravel's own tables (`password_reset_tokens`, `sessions`, `cache`, `jobs`, `failed_jobs`) already exist.
@@ -412,9 +412,9 @@ ALTER TABLE rentals
   ) STORED,                                  -- NULL for an invalid range, so the CHECK below reports it
   ADD CONSTRAINT rentals_no_overlap
       EXCLUDE USING gist (listing_id WITH =, period WITH &&)
-      WHERE (status <> 'cancelled');
+      WHERE (status NOT IN ('cancelled', 'returned'));
 ```
-Two overlapping non-cancelled rentals of the same listing are impossible even under concurrent requests.
+Two overlapping rentals of the same listing that are still booked or out are impossible even under concurrent requests.
 `RentalBookingService` runs in a transaction and turns SQLSTATE `23P01` into a validation error.
 Unpaid `pending_payment` rentals are cancelled after 15 minutes, which frees the dates.
 
