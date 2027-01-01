@@ -38,8 +38,8 @@ class CheckoutService
      */
     public function start(User $buyer, array $listingIds, int $expectedTotal, ?string $couponCode = null): Payment
     {
-        if ($buyer->isSuspended()) {
-            throw CheckoutRefusal::suspended();
+        if ($why = $buyer->tradeBan('buy')) {
+            throw CheckoutRefusal::account($why);
         }
 
         $this->releaseExpired();

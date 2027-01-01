@@ -105,11 +105,6 @@ class Listing extends Model
         $query->where('status', ListingStatus::Active);
     }
 
-    public function scopeOfType(Builder $query, ListingType $type): void
-    {
-        $query->where('type', $type);
-    }
-
     /** F2: PostgreSQL full-text search over the generated, GIN-indexed search_vector. */
     public function scopeSearch(Builder $query, ?string $terms): void
     {

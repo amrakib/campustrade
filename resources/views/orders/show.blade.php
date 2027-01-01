@@ -87,16 +87,16 @@
                                     <label for="meetup-location" class="mb-1 block text-sm font-semibold">Where</label>
                                     <input id="meetup-location" name="location" maxlength="150" required value="{{ old('location', $meetup?->location) }}" placeholder="Library entrance"
                                            aria-invalid="{{ $errors->has('location') ? 'true' : 'false' }}" @error('location') aria-describedby="meetup-location-error" @enderror
-                                           class="h-11 w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 focus:border-ink focus:shadow-[0_0_0_3px_var(--color-cobalt)] focus:outline-none focus:ring-0 aria-[invalid=true]:border-danger">
+                                           class="field h-11 w-full">
                                     <x-input-error id="meetup-location-error" :messages="$errors->get('location')" />
                                 </div>
                                 <div>
                                     <label for="meetup-time" class="mb-1 block text-sm font-semibold">When</label>
                                     <input id="meetup-time" type="datetime-local" name="scheduled_at" required
-                                           min="{{ now()->format('Y-m-d\TH:i') }}" max="{{ now()->addDays(\App\Http\Requests\ProposeMeetupRequest::MAX_DAYS_AHEAD)->format('Y-m-d\TH:i') }}"
+                                           min="{{ now()->format('Y-m-d\TH:i') }}" max="{{ now()->addDays(config('campustrade.meetup_max_days'))->format('Y-m-d\TH:i') }}"
                                            value="{{ old('scheduled_at', $meetup?->scheduled_at?->format('Y-m-d\TH:i')) }}"
                                            aria-invalid="{{ $errors->has('scheduled_at') ? 'true' : 'false' }}" @error('scheduled_at') aria-describedby="meetup-time-error" @enderror
-                                           class="numerals h-11 w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 focus:border-ink focus:shadow-[0_0_0_3px_var(--color-cobalt)] focus:outline-none focus:ring-0 aria-[invalid=true]:border-danger">
+                                           class="field numerals h-11 w-full">
                                     <x-input-error id="meetup-time-error" :messages="$errors->get('scheduled_at')" />
                                 </div>
                                 <div class="flex items-center gap-3 sm:pt-6">
@@ -170,7 +170,7 @@
                             <label for="code" class="text-sm font-semibold">Buyer's handover code</label>
                             <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required placeholder="000 000"
                                    aria-invalid="{{ $errors->has('code') ? 'true' : 'false' }}" @error('code') aria-describedby="code-error" @enderror
-                                   class="numerals h-12 rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 text-center text-xl font-extrabold tracking-[0.2em] focus:border-ink focus:shadow-[0_0_0_3px_var(--color-cobalt)] focus:outline-none focus:ring-0 aria-[invalid=true]:border-danger aria-[invalid=true]:bg-[#fff6f6]">
+                                   class="field numerals h-12 text-center text-xl font-extrabold tracking-[0.2em]">
                             <x-input-error id="code-error" :messages="$errors->get('code')" class="!mt-0" />
                             <p class="text-xs text-ink-soft">Ask for it when you hand the item over. {{ config('campustrade.handover_max_attempts') }} wrong codes lock the handover.</p>
                             <button type="submit" class="btn-paint btn-marigold w-full">Confirm handover</button>
@@ -188,7 +188,7 @@
                             <form method="POST" action="{{ route('orders.cancel', $order) }}" x-show="open" x-cloak class="flex flex-col gap-2">
                                 @csrf
                                 <label for="reason" class="text-sm font-semibold">Reason (optional)</label>
-                                <textarea id="reason" name="reason" rows="2" maxlength="200" class="rounded-[var(--radius-control)] border-2 border-ink">{{ old('reason') }}</textarea>
+                                <textarea id="reason" name="reason" rows="2" maxlength="200" class="field w-full py-2.5 leading-relaxed">{{ old('reason') }}</textarea>
                                 @error('reason')
                                     <p class="text-sm font-semibold text-danger" role="alert">{{ $message }}</p>
                                 @enderror

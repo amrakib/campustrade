@@ -57,14 +57,14 @@
                         <label for="start_date" class="mb-1 block text-sm font-semibold">Pick up on</label>
                         <input id="start_date" type="date" name="start_date" x-model="start" required min="{{ today()->toDateString() }}"
                                aria-invalid="{{ $errors->has('start_date') ? 'true' : 'false' }}" @error('start_date') aria-describedby="start-date-error" @enderror
-                               class="numerals h-11 w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 focus:border-ink focus:shadow-[0_0_0_3px_var(--color-cobalt)] focus:outline-none focus:ring-0 aria-[invalid=true]:border-danger">
+                               class="field numerals h-11 w-full">
                         <x-input-error id="start-date-error" :messages="$errors->get('start_date')" />
                     </div>
                     <div>
                         <label for="end_date" class="mb-1 block text-sm font-semibold">Return on</label>
                         <input id="end_date" type="date" name="end_date" x-model="end" required :min="start || '{{ today()->toDateString() }}'"
                                aria-invalid="{{ $errors->has('end_date') ? 'true' : 'false' }}" @error('end_date') aria-describedby="end-date-error" @enderror
-                               class="numerals h-11 w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 focus:border-ink focus:shadow-[0_0_0_3px_var(--color-cobalt)] focus:outline-none focus:ring-0 aria-[invalid=true]:border-danger">
+                               class="field numerals h-11 w-full">
                         <x-input-error id="end-date-error" :messages="$errors->get('end_date')" />
                     </div>
                 </div>

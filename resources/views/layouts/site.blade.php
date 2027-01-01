@@ -6,26 +6,28 @@
 --}}
 @php
     $isAdmin = (bool) auth()->user()?->isAdmin();
-    $bar = auth()->check() ? array_values(array_filter([
+    $isStudent = auth()->check() && ! $isAdmin; // admins run the site, they don't trade on it
+    $bar = $isStudent ? [
         ['For you', 'recommendations', ['recommendations'], null],
         ['Orders', 'orders.index', ['orders.*'], ['orders', 'order waiting for you|orders waiting for you']],
         ['Offers', 'offers.index', ['offers.*'], ['offers', 'offer waiting for you|offers waiting for you']],
         ['My listings', 'listings.mine', ['listings.mine', 'listings.create', 'listings.edit'], ['renew', 'listing to renew|listings to renew']],
         ['Wanted', 'wanted.index', ['wanted.*'], ['wanted', 'new match|new matches']],
         ['Messages', 'conversations.index', ['conversations.*'], ['messages', 'unread message|unread messages']],
-        $isAdmin ? ['Admin', 'admin.reports.index', ['admin.*'], ['admin', 'item waiting for you|items waiting for you']] : null,
-    ])) : [];
-    $account = auth()->check() ? array_values(array_filter([
+    ] : ($isAdmin ? [
+        ['Admin', 'admin.reports.index', ['admin.*'], ['admin', 'item waiting for you|items waiting for you']],
+    ] : []);
+    $account = $isStudent ? [
         ['Rentals', 'rentals.index', ['rentals.*'], null],
         ['Sessions', 'service-bookings.index', ['service-bookings.*', 'service-slots.*'], null],
-        $isAdmin ? null : ['Wallet', 'wallet.show', ['wallet.*'], null],
+        ['Wallet', 'wallet.show', ['wallet.*'], null],
         ['Profile', 'profile.edit', ['profile.*'], null],
-    ])) : [];
+    ] : [
+        ['Profile', 'profile.edit', ['profile.*'], null],
+    ];
     // Phones have no bell or heart in the navbar, so the menu lists those pages too.
-    $icons = auth()->check() ? [
-        ['Wishlist', 'wishlist.index', ['wishlist.*'], null],
-        ['Notifications', 'notifications.index', ['notifications.*'], ['notifications', 'unread notification|unread notifications']],
-    ] : [];
+    $alerts = ['Notifications', 'notifications.index', ['notifications.*'], ['notifications', 'unread notification|unread notifications']];
+    $icons = $isStudent ? [['Wishlist', 'wishlist.index', ['wishlist.*'], null], $alerts] : [$alerts];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="campustrade">
@@ -65,6 +67,7 @@
                         <x-icon name="bell" class="size-6" />
                         @include('partials.nav-badge', ['key' => 'notifications', 'count' => $nav['notifications'], 'label' => 'unread notification|unread notifications'])
                     </a>
+                    @if ($isStudent)
                     {{-- F14: the wishlist. --}}
                     <a href="{{ route('wishlist.index') }}" @if (request()->routeIs('wishlist.*')) aria-current="page" @endif class="pill pill-dark relative inline-flex items-center rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold">
                         <span class="sr-only">Your wishlist</span>
@@ -75,6 +78,7 @@
                         <x-icon name="cart" class="size-6" />
                         @include('cart.partials.count', ['cartCount' => $cartCount ?? 0])
                     </a>
+                    @endif
                     {{-- Account menu: the pages that do not fit in the navbar, and log out. --}}
                     <div class="relative" x-data="{ menu: false }" @click.outside="menu = false" @keydown.escape.window="menu = false" @focusout="if ($event.relatedTarget && ! $el.contains($event.relatedTarget)) menu = false">
                         <button type="button" @click="menu = ! menu" :aria-expanded="menu.toString()" aria-expanded="false" aria-controls="account-menu"
@@ -102,14 +106,14 @@
                 @endauth
             </div>
 
-            @auth
+            @if ($isStudent)
                 <a href="{{ route('cart.index') }}" class="pill pill-dark relative mb-[7px] ml-auto inline-flex items-center rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold xl:hidden">
                     <span class="sr-only">Your cart</span>
                     <x-icon name="cart" class="size-6" />
                     @include('cart.partials.count', ['cartCount' => $cartCount ?? 0, 'mirror' => true])
                 </a>
-            @endauth
-            <button type="button" class="pill pill-dark relative mb-[7px] inline-flex items-center rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold xl:hidden {{ auth()->check() ? '' : 'ml-auto' }}" :class="open && 'text-marigold'"
+            @endif
+            <button type="button" class="pill pill-dark relative mb-[7px] inline-flex items-center rounded-[var(--radius-control)] p-2 transition-colors duration-300 hover:text-marigold xl:hidden {{ $isStudent ? '' : 'ml-auto' }}" :class="open && 'text-marigold'"
                     @click="open = !open" :aria-expanded="open.toString()" aria-controls="mobile-menu">
                 <span class="sr-only" x-text="open ? 'Close menu' : 'Open menu'">Open menu</span>
                 {{-- Three bars that fold into an X and back. --}}
@@ -129,7 +133,7 @@
             </button>
         </nav>
 
-        {{-- Scroll progress: a yellow line that follows the navbar edge and its curves (path laid out by app.js). --}}
+        {{-- Scroll progress: a yellow line that follows the navbar edge and its curves (path laid out by resources/js/navbar.js). --}}
         <svg class="hood-progress" aria-hidden="true" focusable="false"><defs><pattern id="hood-hazard" patternUnits="userSpaceOnUse" width="18" height="18" patternTransform="rotate(45)"><g class="hazard-slide"><rect x="-18" width="9" height="18" fill="#f7c531" /><rect x="-9" width="9" height="18" fill="#16120f" /><rect width="9" height="18" fill="#f7c531" /><rect x="9" width="9" height="18" fill="#16120f" /></g></pattern><mask id="hood-progress-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><path class="hood-progress-path" pathLength="1" d="" /></mask></defs><g mask="url(#hood-progress-reveal)"><path class="hood-progress-tape" d="" /><path class="hood-progress-stripes" d="" /></g></svg>
 
         {{-- A drawer: the whole card slides down from under the navbar (the frame hides what is still tucked up),

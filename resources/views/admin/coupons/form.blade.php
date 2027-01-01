@@ -1,7 +1,7 @@
 {{-- F15 admin: create or edit one coupon. --}}
 @php
     $editing = $coupon->exists;
-    $field = 'h-11 w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 focus:border-ink focus:shadow-[0_0_0_3px_var(--color-cobalt)] focus:outline-none focus:ring-0 aria-[invalid=true]:border-danger';
+    $field = 'field h-11 w-full';
     $dateValue = fn (string $name) => old($name, $coupon->{$name}?->format('Y-m-d\TH:i'));
     $type = old('discount_type', $coupon->discount_type?->value ?? 'percent');
 @endphp
@@ -83,7 +83,7 @@
             </div>
 
             <label class="inline-flex items-center gap-2 font-semibold">
-                <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $coupon->is_active))>
+                <input type="checkbox" name="is_active" value="1" class="size-5 rounded border-2 border-ink text-rani focus:ring-cobalt" @checked(old('is_active', $coupon->is_active))>
                 Active (students can use it)
             </label>
 

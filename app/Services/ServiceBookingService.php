@@ -45,8 +45,8 @@ class ServiceBookingService
      */
     public function book(User $student, ServiceSlot $slot, Carbon $date): ServiceBooking
     {
-        if ($student->isSuspended()) {
-            throw ValidationException::withMessages(['session' => "Your account is suspended, so you can't book right now."]);
+        if ($why = $student->tradeBan('book')) {
+            throw ValidationException::withMessages(['session' => $why]);
         }
 
         // Free sessions held by bookings nobody paid for, and this student's own unfinished try for this session.

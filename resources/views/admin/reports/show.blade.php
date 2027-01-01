@@ -1,6 +1,6 @@
 {{-- F19: one report, its target and the decision form. --}}
 @php
-    $field = 'block w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 py-2.5 leading-relaxed text-ink focus:border-ink focus:outline-none focus:ring-0 focus:shadow-[0_0_0_3px_var(--color-cobalt)] aria-[invalid=true]:border-danger';
+    $field = 'field w-full py-2.5 leading-relaxed';
     $isOpen = $report->status === \App\Enums\ReportStatus::Open;
     $isListing = $target instanceof \App\Models\Listing;
     $canRemove = $isListing && $target->status !== \App\Enums\ListingStatus::Removed;

@@ -52,6 +52,10 @@ pages in `resources/views` and its tests in `tests/Feature`. To change a feature
 | F20 Wallet | `WalletController`, `Admin/PayoutController` | `WalletService` | `wallet`, `admin/payouts` | `Wallet` |
 | F21 Questions | `ListingQuestionController` | `ListingQuestionPolicy` | `components/listing-questions` | `Questions` |
 
+- **Scripts:** `resources/js/app.js` only starts things. Alpine components (`x-data="..."`) are in `resources/js/components`; the board,
+  the cart, the navbar and live updates each have their own file next to it.
+- **Styles:** `resources/css/app.css` holds the colours and sizes; each part of the look has its own file next to it (`components.css`, `board.css`, `navbar.css`, ...).
+- **A new id in an address** (`/things/{thing}`): add `thing` to the list at the top of `routes/web.php`, so a made-up id is a 404.
 - **A new page in the menus:** add one line to `$bar` or `$account` at the top of `resources/views/layouts/site.blade.php`.
 - **A new admin page:** add its route to the `admin` group and its tab to `resources/views/admin/partials/nav.blade.php`.
 - **A message after a form:** `->with('status', 'A full sentence.')`. The layout shows it, so pages don't print it themselves.

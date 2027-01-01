@@ -4,7 +4,7 @@
     use App\Enums\ListingStatus;
     use App\Models\ListingQuestion;
 
-    $field = 'block w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 py-2.5 leading-relaxed text-ink placeholder:text-ink-soft/80 focus:border-ink focus:outline-none focus:ring-0 focus:shadow-[0_0_0_3px_var(--color-cobalt)] aria-[invalid=true]:border-danger aria-[invalid=true]:bg-[#fff6f6]';
+    $field = 'field w-full py-2.5 leading-relaxed';
     $firstName = fn ($user) => Str::of($user->name)->before(' ');
     $answering = (int) old('answering');
     $questions = $listing->questions;

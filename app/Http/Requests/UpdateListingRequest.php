@@ -22,7 +22,7 @@ class UpdateListingRequest extends ListingRequest
     {
         return [
             ...$this->detailRules(),
-            'photos' => ['nullable', 'array', 'max:'.self::MAX_PHOTOS],
+            'photos' => ['nullable', 'array', 'max:'.config('campustrade.max_listing_images')],
             'remove_photos' => ['nullable', 'array'],
             'remove_photos.*' => ['integer'],
         ];
@@ -41,8 +41,8 @@ class UpdateListingRequest extends ListingRequest
 
             if ($total < 1) {
                 $validator->errors()->add('photos', 'Keep at least one photo.');
-            } elseif ($total > self::MAX_PHOTOS) {
-                $validator->errors()->add('photos', 'A listing can have up to '.self::MAX_PHOTOS.' photos.');
+            } elseif ($total > config('campustrade.max_listing_images')) {
+                $validator->errors()->add('photos', 'A listing can have up to '.config('campustrade.max_listing_images').' photos.');
             }
         }];
     }

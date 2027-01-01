@@ -8,9 +8,10 @@ use DomainException;
 /** F6: why an item can't go in the cart. Messages are shown to the student as written. */
 class CartRefusal extends DomainException
 {
-    public static function suspended(): self
+    /** Admins and suspended students don't buy; $why comes from User::tradeBan(). */
+    public static function account(string $why): self
     {
-        return new self("Your account is suspended, so you can't buy right now.");
+        return new self($why);
     }
 
     public static function notForSale(): self

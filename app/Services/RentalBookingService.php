@@ -42,8 +42,8 @@ class RentalBookingService
      */
     public function book(User $renter, Listing $listing, Carbon $start, Carbon $end): Rental
     {
-        if ($renter->isSuspended()) {
-            throw ValidationException::withMessages(['listing' => "Your account is suspended, so you can't rent right now."]);
+        if ($why = $renter->tradeBan('rent')) {
+            throw ValidationException::withMessages(['listing' => $why]);
         }
         if ($listing->isOwnedBy($renter)) {
             throw ValidationException::withMessages(['listing' => "This is your own listing, so you can't rent it."]);

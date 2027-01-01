@@ -1,6 +1,6 @@
 {{-- F19: report a listing or a student. $type is "listing" or "user"; $target is the model; $reasons maps value → label. --}}
 @php
-    $field = 'block w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 py-2.5 leading-relaxed text-ink focus:border-ink focus:outline-none focus:ring-0 focus:shadow-[0_0_0_3px_var(--color-cobalt)] aria-[invalid=true]:border-danger';
+    $field = 'field w-full py-2.5 leading-relaxed';
     $what = $type === 'listing' ? '"'.$target->title.'"' : Str::of($target->name)->before(' ');
 @endphp
 <x-site-layout title="Report">

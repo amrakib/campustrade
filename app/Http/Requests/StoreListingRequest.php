@@ -20,7 +20,7 @@ class StoreListingRequest extends ListingRequest
         return [
             'type' => ['required', Rule::enum(ListingType::class)],
             ...$this->detailRules(),
-            'photos' => ['required', 'array', 'min:1', 'max:'.self::MAX_PHOTOS],
+            'photos' => ['required', 'array', 'min:1', 'max:'.config('campustrade.max_listing_images')],
         ];
     }
 

@@ -28,6 +28,8 @@
                 <span class="btn-paint btn-plate w-full !min-h-10 text-sm" aria-disabled="true">Your listing</span>
             @elseif ($unavailableLabel)
                 <span class="btn-paint btn-plate w-full !min-h-10 text-sm" aria-disabled="true">{{ $unavailableLabel }}</span>
+            @elseif (! $user->canTrade())
+                {{-- admins and suspended students: nothing to press --}}
             @elseif ($inCart)
                 <a href="{{ route('cart.index') }}" class="btn-paint btn-marigold cart-added w-full !min-h-10 text-sm">
                     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>

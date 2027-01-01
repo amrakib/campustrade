@@ -27,7 +27,7 @@ class ListingPolicy
 
     public function create(User $user): bool
     {
-        return ! $user->isAdmin() && ! $user->isSuspended();
+        return $user->canTrade();
     }
 
     public function update(User $user, Listing $listing): bool

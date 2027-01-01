@@ -184,11 +184,8 @@ class WalletService
 
     public function requestPayout(User $user, int $poisha, PayoutMethod $method, string $account): PayoutRequest
     {
-        if ($user->isSuspended()) {
-            throw TrustRefusal::because("Your account is suspended, so you can't withdraw right now.");
-        }
-        if ($user->isAdmin()) {
-            throw TrustRefusal::because('Admins do not have a wallet.');
+        if ($why = $user->tradeBan('withdraw')) {
+            throw TrustRefusal::because($why);
         }
         if ($poisha <= 0) {
             throw TrustRefusal::because('Enter an amount above zero.');

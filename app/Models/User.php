@@ -50,6 +50,22 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->role === UserRole::Admin;
     }
 
+    /** Only students in good standing trade: list, buy, rent, book, offer, chat and withdraw. */
+    public function canTrade(): bool
+    {
+        return ! $this->isAdmin() && ! $this->isSuspended();
+    }
+
+    /** Why this account can't do that ("buy", "rent", …), ready to show; null when it can. */
+    public function tradeBan(string $doing): ?string
+    {
+        return match (true) {
+            $this->isAdmin() => "Admin accounts can't {$doing}. Use a student account.",
+            $this->isSuspended() => "Your account is suspended, so you can't {$doing} right now.",
+            default => null,
+        };
+    }
+
     /** The campus code for a university email ("rafi@g.bracu.ac.bd" → "bracu"), or null if not a university. */
     public static function campusForEmail(string $email): ?string
     {

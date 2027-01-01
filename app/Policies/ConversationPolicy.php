@@ -17,8 +17,7 @@ class ConversationPolicy
     {
         return in_array($listing->status, [ListingStatus::Active, ListingStatus::Reserved], true)
             && ! $listing->isOwnedBy($user)
-            && ! $user->isAdmin()
-            && ! $user->isSuspended();
+            && $user->canTrade();
     }
 
     /** Outsiders cannot read the thread. */

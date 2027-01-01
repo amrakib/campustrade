@@ -11,7 +11,7 @@ class WantedRequestPolicy
 {
     public function create(User $user): bool
     {
-        return ! $user->isAdmin() && ! $user->isSuspended();
+        return $user->canTrade();
     }
 
     public function close(User $user, WantedRequest $wanted): bool

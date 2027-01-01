@@ -25,9 +25,9 @@
         </a>
 
         {{-- Phones: photo, then price and actions, then the description. Large screens: photos and description left, price right. --}}
-        <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-8">
+        <div class="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_19rem] lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-8">
             {{-- On phones this wrapper dissolves (display: contents) so `order` can slot the price box between photo and description. --}}
-            <div class="contents min-w-0 lg:flex lg:flex-col lg:gap-6">
+            <div class="contents min-w-0 md:flex md:flex-col md:gap-6">
                 <div class="plate order-1 min-w-0 overflow-hidden" x-data="{ current: 0 }">
                     <div class="ornament-band h-3 border-t-0" aria-hidden="true"></div>
                     <div class="skeleton-tin relative aspect-[4/3] overflow-hidden border-b-2 border-ink">
@@ -78,7 +78,7 @@
             </div>
 
             {{-- Price, details and actions --}}
-            <aside class="plate order-2 h-fit px-5 py-5 sm:px-6 lg:sticky lg:top-24 lg:order-none" aria-label="Price and actions">
+            <aside class="plate order-2 h-fit px-5 py-5 sm:px-6 md:sticky md:top-24 md:order-none" aria-label="Price and actions">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-bold {{ $typeClass }}">{{ $typeLabel }}</span>
                     @if ($listing->condition)
@@ -132,6 +132,8 @@
                         <p class="rounded-[var(--radius-control)] border-2 border-ink bg-tin px-3 py-2.5 text-sm font-semibold">This has been sold.</p>
                     @elseif ($status === ListingStatus::Reserved)
                         <p class="rounded-[var(--radius-control)] border-2 border-ink bg-marigold/30 px-3 py-2.5 text-sm font-semibold">Someone is paying for this right now. If the payment doesn't go through, it comes back on sale.</p>
+                    @elseif ($why = auth()->user()?->tradeBan('trade'))
+                        <p class="rounded-[var(--radius-control)] border-2 border-ink bg-tin px-3 py-2.5 text-sm">{{ $why }}</p>
                     @elseif ($type === ListingType::Sale)
                         <x-add-to-cart :listing="$listing" :in-cart="$inCart" />
                     @elseif ($type === ListingType::Rent && $status === ListingStatus::Active)

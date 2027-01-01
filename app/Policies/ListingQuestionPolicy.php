@@ -14,8 +14,7 @@ class ListingQuestionPolicy
     {
         return $listing->status === ListingStatus::Active
             && ! $listing->isOwnedBy($user)
-            && ! $user->isAdmin()
-            && ! $user->isSuspended();
+            && $user->canTrade();
     }
 
     public function answer(User $user, ListingQuestion $question): bool

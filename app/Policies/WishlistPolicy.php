@@ -13,7 +13,7 @@ class WishlistPolicy
     public function create(User $user, Listing $listing): bool
     {
         return ! $listing->isOwnedBy($user)
-            && ! $user->isSuspended()
+            && $user->canTrade()
             && in_array($listing->status, [ListingStatus::Active, ListingStatus::Reserved], true);
     }
 }

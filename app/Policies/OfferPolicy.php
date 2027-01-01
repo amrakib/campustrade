@@ -25,8 +25,7 @@ class OfferPolicy
         return $listing->type === ListingType::Sale
             && $listing->status === ListingStatus::Active
             && ! $listing->isOwnedBy($user)
-            && ! $user->isAdmin()
-            && ! $user->isSuspended();
+            && $user->canTrade();
     }
 
     /** The seller's turn: accept, reject or counter a pending offer. */

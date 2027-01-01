@@ -18,9 +18,10 @@ class CheckoutRefusal extends DomainException
         return new self('Some items changed while you were checking out: '.implode(', ', $titles).'. Check the new total and pay again.');
     }
 
-    public static function suspended(): self
+    /** Admins and suspended students don't buy; $why comes from User::tradeBan(). */
+    public static function account(string $why): self
     {
-        return new self("Your account is suspended, so you can't buy right now.");
+        return new self($why);
     }
 
     public static function totalChanged(string $newTotal): self

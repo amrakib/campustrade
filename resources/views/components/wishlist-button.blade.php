@@ -23,7 +23,7 @@
                 Saved: remove from wishlist
             </button>
         </form>
-    @elseif ($open && $user)
+    @elseif ($open && $user?->canTrade())
         <form method="POST" action="{{ route('wishlist.store', $listing) }}">
             @csrf
             <button type="submit" class="btn-paint btn-plate w-full">
@@ -31,7 +31,7 @@
                 Save to wishlist
             </button>
         </form>
-    @elseif ($open)
+    @elseif ($open && ! $user)
         <a href="{{ route('login') }}" class="btn-paint btn-plate w-full">
             <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="{{ $heart }}" /></svg>
             Log in to save this

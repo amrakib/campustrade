@@ -75,7 +75,7 @@
                         <div class="flex gap-2">
                             <input id="coupon" form="coupon-form" name="coupon" value="{{ $couponCode }}" maxlength="40" autocomplete="off"
                                    aria-invalid="{{ ($couponError || $errors->has('coupon_code')) ? 'true' : 'false' }}"
-                                   class="numerals h-11 min-w-0 flex-1 rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 uppercase focus:border-ink focus:shadow-[0_0_0_3px_var(--color-cobalt)] focus:outline-none focus:ring-0 aria-[invalid=true]:border-danger">
+                                   class="field numerals h-11 min-w-0 flex-1 uppercase">
                             <button type="submit" form="coupon-form" class="btn-paint btn-plate !min-h-11 !py-2">Apply</button>
                         </div>
                         @if ($couponError || $errors->has('coupon_code'))

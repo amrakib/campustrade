@@ -29,7 +29,7 @@ class WalletController extends Controller
             'balance' => CartSummary::money($balance),
             'available' => CartSummary::money(max($available, 0)),
             'pending' => $balance - $available > 0 ? CartSummary::money($balance - $available) : null,
-            'canWithdraw' => $available > 0 && ! $user->isSuspended() && ! $user->isAdmin(),
+            'canWithdraw' => $available > 0 && $user->canTrade(),
             'transactions' => $wallet?->transactions()->paginate(15),
             'payouts' => $wallet?->payoutRequests()->latest('id')->limit(10)->get() ?? collect(),
             'methods' => PayoutMethod::cases(),

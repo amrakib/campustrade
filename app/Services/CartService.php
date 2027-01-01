@@ -23,8 +23,8 @@ class CartService
      */
     public function add(User $user, Listing $listing): CartItem
     {
-        if ($user->isSuspended()) {
-            throw CartRefusal::suspended();
+        if ($why = $user->tradeBan('buy')) {
+            throw CartRefusal::account($why);
         }
 
         if ($listing->type !== ListingType::Sale) {

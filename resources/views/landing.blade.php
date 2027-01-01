@@ -36,15 +36,16 @@
                 @endif
 
                 <p class="m-rise text-base" style="--d: 480ms">
-                    @guest
+                    @if (auth()->guest())
                         Have something to sell?
                         <a href="{{ route('register') }}" class="link-paint font-bold text-marigold underline">Join with your university email</a>
                         and list it in a minute.
+                    @elseif (auth()->user()->isAdmin())
+                        Signed in as an admin. Open <a href="{{ route('admin.reports.index') }}" class="link-paint link-paint-plate font-bold text-marigold underline">reports and payouts</a>.
                     @else
                         Welcome back, {{ \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') }}.
-                        See <a href="{{ route('recommendations') }}" class="link-paint link-paint-plate font-bold text-marigold underline">picks for you</a>
-                        or <a href="{{ route('listings.create') }}" class="link-paint link-paint-plate font-bold text-marigold underline">list something to sell</a>.
-                    @endguest
+                        See <a href="{{ route('recommendations') }}" class="link-paint link-paint-plate font-bold text-marigold underline">picks for you</a>@if (auth()->user()->canTrade()) or <a href="{{ route('listings.create') }}" class="link-paint link-paint-plate font-bold text-marigold underline">list something to sell</a>@endif.
+                    @endif
                 </p>
             </div>
 
@@ -256,12 +257,12 @@
                 <p class="mt-3 max-w-xl text-lg">Someone a few buildings away needs it. Listing takes a minute.</p>
             </div>
             <div class="flex flex-wrap gap-3">
-                @guest
+                @if (auth()->guest())
                     <a href="{{ route('register') }}" class="btn-paint btn-marigold text-lg">Join free <x-icon name="arrow-right" /></a>
                     <a href="{{ route('login') }}" class="btn-paint btn-ghost-field text-lg">Log in</a>
-                @else
+                @elseif (auth()->user()->canTrade())
                     <a href="{{ route('listings.create') }}" class="btn-paint btn-marigold text-lg">List an item <x-icon name="arrow-right" /></a>
-                @endguest
+                @endif
             </div>
         </div>
     </section>

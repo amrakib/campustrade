@@ -7,7 +7,6 @@
     stay centred, and removal uses checkboxes.
 --}}
 @php
-    use App\Http\Requests\ListingRequest;
     use Illuminate\Support\Str;
 
     $editing = $listing !== null;
@@ -39,7 +38,7 @@
     ];
     $state = [
         'type' => $type,
-        'max' => ListingRequest::MAX_PHOTOS,
+        'max' => config('campustrade.max_listing_images'),
         'photos' => $images->map(fn ($image) => ['id' => $image->id, 'url' => $image->url(), 'x' => $image->focus_x, 'y' => $image->focus_y, 'z' => $image->zoom])->all(),
         'removed' => $removed,
         'fields' => $fields,
@@ -47,7 +46,7 @@
         'conditions' => $conditions,
         'seller' => Str::of(auth()->user()->name)->before(' ')->toString(),
     ];
-    $field = 'field-input h-12 w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 text-base font-medium text-ink placeholder:text-ink-soft/80 focus:border-ink focus:outline-none focus:ring-0 focus:shadow-[0_0_0_3px_var(--color-cobalt)] aria-[invalid=true]:border-danger aria-[invalid=true]:bg-[#fff6f6]';
+    $field = 'field field-input h-12 w-full text-base font-medium';
     $invalid = fn (string $name) => $errors->has($name) ? 'true' : 'false';
     $roundButton = 'grid size-9 place-items-center rounded-full border-2 border-ink bg-plate transition-[translate,box-shadow] duration-200 ease-[var(--ease-out-expo)] hover:-translate-y-px hover:shadow-[0_8px_14px_-8px_rgb(22_18_15/0.5)] active:translate-y-px motion-reduce:transition-none';
 @endphp
@@ -103,10 +102,10 @@
             <legend class="sr-only">Photos</legend>
             <div class="flex flex-wrap items-baseline justify-between gap-x-3">
                 <h2 class="text-lg font-bold" aria-hidden="true">Photos</h2>
-                <p class="numerals text-sm font-semibold text-ink-soft" aria-live="polite"><span x-text="items.length">{{ $images->count() }}</span> of {{ ListingRequest::MAX_PHOTOS }}</p>
+                <p class="numerals text-sm font-semibold text-ink-soft" aria-live="polite"><span x-text="items.length">{{ $images->count() }}</span> of {{ config('campustrade.max_listing_images') }}</p>
             </div>
             <p id="photos-hint" class="-mt-2 text-sm text-ink-soft">
-                <span class="[.js_&]:hidden">Up to {{ ListingRequest::MAX_PHOTOS }} JPG, PNG or WebP photos. The first is the cover.</span>
+                <span class="[.js_&]:hidden">Up to {{ config('campustrade.max_listing_images') }} JPG, PNG or WebP photos. The first is the cover.</span>
                 <span class="hidden [.js_&]:inline">Drag to reorder; the first is the cover. Frame and zoom each one on the card.</span>
             </p>
 

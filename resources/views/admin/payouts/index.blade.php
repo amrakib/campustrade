@@ -32,7 +32,7 @@
                             <form method="POST" action="{{ route('admin.payouts.reject', $payout) }}" class="mt-3 flex flex-col gap-2" x-show="rejecting" x-cloak>
                                 @csrf
                                 <label for="reject-{{ $payout->id }}" class="text-sm font-semibold">Why? (the seller sees this)</label>
-                                <textarea id="reject-{{ $payout->id }}" name="note" rows="2" maxlength="300" required class="rounded-[var(--radius-control)] border-2 border-ink"></textarea>
+                                <textarea id="reject-{{ $payout->id }}" name="note" rows="2" maxlength="300" required class="field w-full py-2.5 leading-relaxed"></textarea>
                                 <div class="flex items-center gap-3">
                                     <button type="submit" class="btn-paint bg-danger text-white !min-h-10 !py-2 text-sm">Reject payout</button>
                                     <button type="button" class="link-paint text-sm font-semibold text-cobalt underline" @click="rejecting = false">Back</button>

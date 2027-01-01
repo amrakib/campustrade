@@ -39,9 +39,4 @@ class CouponFactory extends Factory
     {
         return $this->state(fn () => ['starts_at' => now()->subMonths(2), 'ends_at' => now()->subMonth()]);
     }
-
-    public function usedUp(): static
-    {
-        return $this->state(fn () => ['usage_limit' => 5, 'used_count' => 5]);
-    }
 }

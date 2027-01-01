@@ -3,7 +3,9 @@
     <section class="mx-auto max-w-3xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="profile-title">
         <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
             <h1 id="profile-title" class="sign-paint text-4xl md:text-5xl">Profile</h1>
-            <a href="{{ route('sellers.show', $user) }}" class="link-paint font-semibold text-cobalt underline">See your public page</a>
+            @unless ($user->isAdmin())
+                <a href="{{ route('sellers.show', $user) }}" class="link-paint font-semibold text-cobalt underline">See your public page</a>
+            @endunless
         </div>
 
         <div class="flex flex-col gap-6">

@@ -1,5 +1,5 @@
 {{-- F13 provider's timetable: the weekly slots of one service listing. Add a slot, or remove one. --}}
-@php $field = 'numerals h-11 w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 focus:border-ink focus:shadow-[0_0_0_3px_var(--color-cobalt)] focus:outline-none focus:ring-0 aria-[invalid=true]:border-danger'; @endphp
+@php $field = 'field numerals h-11 w-full'; @endphp
 <x-site-layout :title="'Weekly slots: '.$listing->title">
     <section id="slots" class="mx-auto max-w-3xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-labelledby="slots-title">
         <a href="{{ route('listings.show', $listing) }}" class="link-paint mb-6 inline-flex items-center gap-1.5 font-semibold text-cobalt underline">

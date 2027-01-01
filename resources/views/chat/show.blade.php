@@ -5,7 +5,7 @@
 @php
     use App\Services\CartSummary;
 
-    $field = 'block w-full resize-none rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 py-2.5 leading-relaxed text-ink placeholder:text-ink-soft focus:border-ink focus:outline-none focus:ring-0 focus:shadow-[0_0_0_3px_var(--color-cobalt)] aria-[invalid=true]:border-danger aria-[invalid=true]:bg-[#fff6f6]';
+    $field = 'field w-full resize-none py-2.5 leading-relaxed';
     $listing = $conversation->listing;
     $cover = $listing->images->first();
     $buying = $conversation->buyer_id === auth()->id();

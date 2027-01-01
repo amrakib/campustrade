@@ -5,7 +5,7 @@
 @php
     use App\Enums\RentalStatus;
     use App\Services\CartSummary;
-    $field = 'h-11 w-full rounded-[var(--radius-control)] border-2 border-ink bg-white px-3 focus:border-ink focus:shadow-[0_0_0_3px_var(--color-cobalt)] focus:outline-none focus:ring-0 aria-[invalid=true]:border-danger';
+    $field = 'field h-11 w-full';
 @endphp
 
 @can('settle', $rental)

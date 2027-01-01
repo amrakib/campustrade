@@ -29,6 +29,9 @@ return [
     // F17: a chat alert is emailed only if the message is still unread this long after it was sent.
     'message_email_delay_minutes' => 15,
 
+    // F10: how many days ahead a meetup can be planned.
+    'meetup_max_days' => 14,
+
     // F10: wrong handover code attempts before confirmation locks.
     'handover_max_attempts' => 5,
 

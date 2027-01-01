@@ -13,8 +13,6 @@ use Illuminate\Validation\Rule;
  */
 abstract class ListingRequest extends FormRequest
 {
-    public const MAX_PHOTOS = 5;
-
     public const MAX_PHOTO_KB = 2048;
 
     /** The type the details are for: chosen when posting, fixed when editing. */
@@ -38,7 +36,7 @@ abstract class ListingRequest extends FormRequest
             'pickup_location' => [Rule::requiredIf($isItem), 'nullable', 'string', 'max:120'],
             'photos.*' => ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::MAX_PHOTO_KB],
             // Photo order and framing: "e{id}" is a kept photo, "n{i}" the i-th new upload; x/y are object-position percentages.
-            'layout' => ['nullable', 'array', 'max:'.self::MAX_PHOTOS],
+            'layout' => ['nullable', 'array', 'max:'.config('campustrade.max_listing_images')],
             'layout.*.ref' => ['required', 'string', 'regex:/^[en]\d{1,9}$/'],
             'layout.*.x' => ['required', 'integer', 'between:0,100'],
             'layout.*.y' => ['required', 'integer', 'between:0,100'],
@@ -98,7 +96,7 @@ abstract class ListingRequest extends FormRequest
             'pickup_location.max' => 'Keep the pickup spot under 120 characters.',
             'photos.required' => 'Add at least one photo.',
             'photos.min' => 'Add at least one photo.',
-            'photos.max' => 'A listing can have up to '.self::MAX_PHOTOS.' photos.',
+            'photos.max' => 'A listing can have up to '.config('campustrade.max_listing_images').' photos.',
             'photos.*.file' => 'Photos must be JPG, PNG or WebP images.',
             'photos.*.image' => 'Photos must be JPG, PNG or WebP images.',
             'photos.*.mimes' => 'Photos must be JPG, PNG or WebP images.',

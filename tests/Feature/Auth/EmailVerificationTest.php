@@ -31,7 +31,7 @@ test('email can be verified', function () {
 
     Event::assertDispatched(Verified::class);
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
-    $response->assertRedirect(route('dashboard', absolute: false).'?verified=1');
+    $response->assertRedirect(route('dashboard', absolute: false));
 });
 
 test('email is not verified with invalid hash', function () {
@@ -75,4 +75,14 @@ test('an unverified student is sent to verify their email before trading', funct
 
 test('an unverified student can still open their profile, to fix a mistyped address', function () {
     $this->actingAs(User::factory()->unverified()->create())->get('/profile')->assertOk();
+});
+
+test('a student can ask for a new verification link', function () {
+    Notification::fake();
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)->from('/verify-email')->followingRedirects()->post('/email/verification-notification')
+        ->assertOk()->assertSee('We sent a new verification link to your email.');
+
+    Notification::assertSentTo($user, VerifyEmail::class);
 });
