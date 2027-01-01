@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 
@@ -70,6 +71,12 @@ class Rental extends Model
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);
+    }
+
+    /** F18: the renter's review of the owner (at most one). */
+    public function review(): MorphOne
+    {
+        return $this->morphOne(Review::class, 'reviewable');
     }
 
     /** The student who owns the item is the listing's seller. */

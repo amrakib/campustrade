@@ -104,6 +104,9 @@
                     </div>
                 @endif
 
+                {{-- F18: the buyer rates the seller once the order is complete; both sides see the review --}}
+                @include('reviews.panel', ['reviewable' => $order, 'reviewerId' => $order->buyer_id, 'reviewed' => $order->seller, 'action' => route('orders.review', $order), 'noun' => 'order'])
+
                 <div class="plate px-5 py-5">
                     <h2 class="text-lg font-bold">History</h2>
                     <ol class="mt-4 flex flex-col gap-4 border-l-2 border-ink pl-5">

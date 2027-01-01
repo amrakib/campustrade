@@ -18,6 +18,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /** F7 Checkout: reserve the items, create one order per seller, and release holds. */
 class CheckoutService
@@ -33,7 +34,7 @@ class CheckoutService
      * @param  string|null  $couponCode  F15: a discount code, checked and counted inside the same transaction
      *
      * @throws CheckoutRefusal
-     * @throws \Illuminate\Validation\ValidationException when the coupon is refused (field coupon_code, with the reason)
+     * @throws ValidationException when the coupon is refused (field coupon_code, with the reason)
      */
     public function start(User $buyer, array $listingIds, int $expectedTotal, ?string $couponCode = null): Payment
     {
@@ -43,7 +44,7 @@ class CheckoutService
 
         $this->releaseExpired();
 
-        return DB::transaction(function () use ($buyer, $listingIds, $expectedTotal) {
+        return DB::transaction(function () use ($buyer, $listingIds, $expectedTotal, $couponCode) {
             $ids = CartItem::query()
                 ->where('user_id', $buyer->id)
                 ->whereIn('listing_id', $listingIds)

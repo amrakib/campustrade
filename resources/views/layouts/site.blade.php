@@ -36,6 +36,11 @@
                         <li><a href="{{ route('admin.coupons.index') }}" @if (request()->routeIs('admin.coupons.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Coupons</a></li>
                     @endif
                     <li><a href="{{ route('conversations.index') }}" @if (request()->routeIs('conversations.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Messages @include('partials.nav-badge', ['key' => 'messages', 'count' => $nav['messages'], 'label' => 'unread message|unread messages'])</a></li>
+                    @if (auth()->user()->isAdmin())
+                        <li><a href="{{ route('admin.reports.index') }}" @if (request()->routeIs('admin.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Admin @include('partials.nav-badge', ['key' => 'admin', 'count' => $nav['admin'], 'label' => 'item waiting for you|items waiting for you'])</a></li>
+                    @else
+                        <li><a href="{{ route('wallet.show') }}" @if (request()->routeIs('wallet.*')) aria-current="page" @endif class="nav-link inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 font-semibold relative">Wallet</a></li>
+                    @endif
                 @endauth
             </ul>
 
@@ -125,6 +130,11 @@
                     @endif
                     <li><a href="{{ route('wishlist.index') }}" @if (request()->routeIs('wishlist.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Wishlist</a></li>
                     <li><a href="{{ route('conversations.index') }}" @if (request()->routeIs('conversations.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Messages @include('partials.nav-badge', ['key' => 'messages', 'count' => $nav['messages'], 'label' => 'unread message|unread messages'])</a></li>
+                    @if (auth()->user()->isAdmin())
+                        <li><a href="{{ route('admin.reports.index') }}" @if (request()->routeIs('admin.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Admin @include('partials.nav-badge', ['key' => 'admin', 'count' => $nav['admin'], 'label' => 'item waiting for you|items waiting for you'])</a></li>
+                    @else
+                        <li><a href="{{ route('wallet.show') }}" @if (request()->routeIs('wallet.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Wallet</a></li>
+                    @endif
                     <li><a href="{{ route('notifications.index') }}" @if (request()->routeIs('notifications.*')) aria-current="page" @endif class="flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-3.5 font-semibold pill relative aria-[current=page]:underline aria-[current=page]:decoration-marigold aria-[current=page]:decoration-[3px] aria-[current=page]:underline-offset-4">Notifications @include('partials.nav-badge', ['key' => 'notifications', 'count' => $nav['notifications'], 'label' => 'unread notification|unread notifications'])</a></li>
                 @endauth
                 @auth

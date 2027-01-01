@@ -5,9 +5,13 @@ namespace App\Services;
 use App\Enums\ListingStatus;
 use App\Enums\OfferStatus;
 use App\Enums\OrderStatus;
+use App\Enums\PayoutStatus;
+use App\Enums\ReportStatus;
 use App\Models\Message;
 use App\Models\Offer;
 use App\Models\Order;
+use App\Models\PayoutRequest;
+use App\Models\Report;
 use App\Models\User;
 use App\Notifications\ListingExpiringSoon;
 use App\Notifications\WantedListingPosted;
@@ -17,7 +21,7 @@ class NavCounts
 {
     public function __construct(private readonly CartService $cart) {}
 
-    /** @return array{cart: int, orders: int, offers: int, wanted: int, renew: int, messages: int, notifications: int} */
+    /** @return array{cart: int, orders: int, offers: int, wanted: int, renew: int, messages: int, notifications: int, admin: int} */
     public function for(User $user): array
     {
         return [
@@ -39,6 +43,10 @@ class NavCounts
                 ->whereHas('conversation', fn ($q) => $q->where(fn ($q) => $q->where('buyer_id', $user->id)->orWhere('seller_id', $user->id)))->count(),
             // F17: every alert I have not read.
             'notifications' => $user->unreadNotifications()->count(),
+            // F19/F20: for admins, open reports plus payouts waiting for approval.
+            'admin' => $user->isAdmin()
+                ? Report::query()->where('status', ReportStatus::Open)->count() + PayoutRequest::query()->where('status', PayoutStatus::Pending)->count()
+                : 0,
         ];
     }
 }

@@ -19,7 +19,10 @@ use Illuminate\Support\Facades\Gate;
  */
 class RentalReturnService
 {
-    public function __construct(private readonly NotificationService $notifications) {}
+    public function __construct(
+        private readonly NotificationService $notifications,
+        private readonly WalletService $wallets,
+    ) {}
 
     /** @throws RentalChanged */
     public function pickUp(Rental $rental, User $owner): Rental
@@ -59,6 +62,8 @@ class RentalReturnService
                 'deposit_refund' => $sum['refund'] / 100,
                 'settled_at' => now(),
             ])->save();
+
+            $this->wallets->settleRental($r); // F20: owner paid and deposit refunded in this same transaction
 
             RentalSettled::dispatch($r); // waits for the commit
         });

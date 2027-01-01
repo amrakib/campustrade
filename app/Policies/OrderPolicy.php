@@ -59,6 +59,15 @@ class OrderPolicy
         return $this->isBuyer($user, $order) && $order->status === OrderStatus::HandedOver;
     }
 
+    /** F18: the buyer of a completed order reviews its seller, once. */
+    public function review(User $user, Order $order): bool
+    {
+        return $this->isBuyer($user, $order)
+            && $order->status === OrderStatus::Completed
+            && ! $user->isSuspended()
+            && ! $order->review()->exists();
+    }
+
     private function isBuyer(User $user, Order $order): bool
     {
         return $order->buyer_id === $user->id;

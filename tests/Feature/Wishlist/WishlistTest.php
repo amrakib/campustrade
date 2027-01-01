@@ -4,6 +4,7 @@ use App\Enums\ListingStatus;
 use App\Models\Listing;
 use App\Models\User;
 use App\Models\Wishlist;
+use App\Services\WishlistService;
 
 /* F14: save listings; a price drop (old and new price shown) or a sale of a saved one notifies the saver. */
 
@@ -37,7 +38,7 @@ it('saves a listing only once, however often the button is pressed', function ()
 });
 
 it('keeps each wishlist private', function () {
-    $this->actingAs($this->fan)->post(route('wishlist.store', $this->camera));
+    app(WishlistService::class)->save($this->fan, $this->camera); // not over HTTP: the "Saved" message would name the item
 
     $this->actingAs($this->other)->get(route('wishlist.index'))
         ->assertOk()->assertDontSee('Used calculator')->assertSee('Nothing saved yet');
@@ -118,7 +119,7 @@ it('says nothing when the price goes up, stays the same, or another field change
 
 it('says nothing about a price change on a listing that is no longer for sale', function () {
     $this->actingAs($this->fan)->post(route('wishlist.store', $this->camera));
-    $this->camera->update(['status' => ListingStatus::Withdrawn]);
+    $this->camera->forceFill(['status' => ListingStatus::Withdrawn])->save();
 
     $this->camera->update(['price' => 500]);
 
@@ -137,7 +138,7 @@ it('announces the daily rate of a rental when it drops', function () {
 it('notifies a student when a saved listing is sold', function () {
     $this->actingAs($this->fan)->post(route('wishlist.store', $this->camera));
 
-    $this->camera->update(['status' => ListingStatus::Sold]);
+    $this->camera->forceFill(['status' => ListingStatus::Sold])->save();
 
     expect(alertsOf($this->fan))->toHaveCount(1)
         ->and(alertsOf($this->fan)[0])->toContain('Used calculator')->toContain('sold');
@@ -146,7 +147,7 @@ it('notifies a student when a saved listing is sold', function () {
 it('sends one alert per event and does not alert again for a later edit of a sold listing', function () {
     $this->actingAs($this->fan)->post(route('wishlist.store', $this->camera));
 
-    $this->camera->update(['status' => ListingStatus::Sold]);
+    $this->camera->forceFill(['status' => ListingStatus::Sold])->save();
     $this->camera->update(['description' => 'Now with a case']);
 
     expect(alertsOf($this->fan))->toHaveCount(1);

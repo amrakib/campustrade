@@ -8,6 +8,7 @@ use App\Models\Listing;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\CheckoutService;
 
 /* F15: coupons at checkout: dates, usage limit and minimum order are checked, and a refusal says why. */
 
@@ -194,7 +195,7 @@ it('gives the use back when an unpaid checkout expires', function () {
     payFor($this->buyer, [$this->book], 'SAVE10');
 
     $this->travel(20)->minutes();
-    app(\App\Services\CheckoutService::class)->releaseExpired();
+    app(CheckoutService::class)->releaseExpired();
 
     expect(Payment::sole()->status)->toBe(PaymentStatus::Expired)
         ->and($coupon->fresh()->used_count)->toBe(0);
