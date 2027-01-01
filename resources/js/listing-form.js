@@ -113,6 +113,20 @@ export default function listingForm({
             this.syncInput();
         },
 
+        /** Check in the browser first: a form the server refuses comes back without its new photos. */
+        send(event) {
+            if (this.items.length === 0) {
+                event.preventDefault();
+                this.photoError = 'Add at least one photo.';
+                this.$refs.photoInput.scrollIntoView({ block: 'center' });
+            } else if (!event.target.checkValidity()) {
+                event.preventDefault();
+                event.target.reportValidity();
+            } else {
+                this.submitting = true;
+            }
+        },
+
         /* ---- Order ----------------------------------------------------------- */
 
         move(from, to) {
