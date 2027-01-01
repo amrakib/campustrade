@@ -1,5 +1,5 @@
 {{--
-    Entrance animations wait (paused on their first frame, see app.css) until the page is really on screen:
+    Entrance animations wait (paused on their first frame, see resources/css/motion.css) until the page is really on screen:
     its first frame painted and, when arriving through a page-to-page transition, that transition started.
     Otherwise the browser runs them while it is still busy loading and you only see their end.
 --}}

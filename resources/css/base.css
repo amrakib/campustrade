@@ -1,0 +1,49 @@
+/* Browser surfaces: scrollbars, focus, selection, headings. */
+
+@layer base {
+    html {
+        background: var(--color-tin);
+        color: var(--color-ink);
+        scrollbar-color: var(--color-ink-soft) var(--color-tin-deep);
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        font-feature-settings: "ss01";
+        text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+        background: var(--color-marigold);
+        color: var(--color-ink);
+    }
+
+    /* Tailwind 4 resets buttons to the arrow cursor; every working button should show the hand. */
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    summary {
+        cursor: pointer;
+    }
+
+    input, textarea, select {
+        caret-color: var(--color-rani);
+    }
+
+    a {
+        text-underline-offset: 0.2em;
+        text-decoration-thickness: 0.08em;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-cobalt);
+        outline-offset: 2px;
+    }
+
+    .on-field :focus-visible {
+        outline-color: var(--color-marigold);
+    }
+
+    h1, h2, h3 {
+        text-wrap: balance;
+    }
+}

@@ -77,7 +77,7 @@
             $priceBox = 'flex h-9 items-center gap-1 rounded-xl bg-tin pl-2.5 pr-1 text-sm font-medium text-ink-soft focus-within:ring-2 focus-within:ring-cobalt';
             $priceInput = 'h-full w-16 border-0 bg-transparent p-0 text-sm font-semibold text-ink [font-variant-numeric:lining-nums_proportional-nums] placeholder:text-ink-soft focus:outline-none focus:ring-0';
         @endphp
-        {{-- Opening pops the whole bar in; closing fades it while its space closes smoothly (.board-filters in app.css).
+        {{-- Opening pops the whole bar in; closing fades it while its space closes smoothly (.board-filters in resources/css/board.css).
              If the bar is already open when the board reloads in place, it appears without replaying the pop. --}}
         <form id="board-filters" x-data
               x-init="if ($store.boardFilters.open) $el.classList.add('is-instant'); $watch('$store.boardFilters.open', () => $el.classList.remove('is-instant'))"

@@ -1,0 +1,136 @@
+/* Text fields and quiet controls: the pill that grows in behind them. */
+
+@layer components {
+    /* Every input, select and textarea: add height and width where it is used ("field h-11 w-full", "field w-full py-2.5"). */
+    .field {
+        border: 2px solid var(--color-ink);
+        border-radius: var(--radius-control);
+        background-color: #ffffff;
+        padding-inline: 0.75rem;
+        color: var(--color-ink);
+    }
+
+    .field::placeholder { color: color-mix(in oklab, var(--color-ink-soft) 80%, transparent); }
+
+    .field:focus {
+        border-color: var(--color-ink);
+        outline: none;
+        box-shadow: 0 0 0 3px var(--color-cobalt);
+    }
+
+    .field[aria-invalid="true"] {
+        border-color: var(--color-danger);
+        background-color: #fff6f6;
+    }
+
+    /* Text fields on the board: the same tin pill grows in on hover and while focused. */
+    .field-pill {
+        isolation: isolate;
+    }
+
+    .field-pill::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        border-radius: inherit;
+        background: var(--color-tin-deep);
+        opacity: 0;
+        transform: scale(0.55);
+        transition: opacity 220ms ease, transform 320ms var(--ease-out-expo);
+        pointer-events: none;
+    }
+
+    .field-pill:hover::before,
+    .field-pill:focus-within::before {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    .field-pill > .field-icon {
+        z-index: 1;
+        transition: rotate 320ms var(--ease-out-expo), scale 320ms var(--ease-out-expo), color 200ms ease;
+    }
+
+    .field-pill:focus-within > .field-icon {
+        color: var(--color-ink);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* The magnifier leans in while you type. */
+    .field-pill:focus-within > .field-icon {
+        rotate: -14deg;
+        scale: 1.12;
+    }
+}
+
+@layer components {
+    /* Quiet controls (nav links, menu items, inline toggles): the same pill grows in on hover/focus. */
+    .pill {
+        isolation: isolate;
+    }
+
+    .pill::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: var(--color-tin-deep);
+        opacity: 0;
+        transform: scale(0.55);
+        transition: opacity 220ms ease, transform 320ms var(--ease-out-expo);
+        pointer-events: none;
+    }
+
+    .pill:hover::before,
+    .pill:focus-visible::before {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    /* On the black hood band the pill is a soft light tint. */
+    .pill-dark::before {
+        background: rgb(255 255 255 / 0.16);
+    }
+
+    /*
+     * Painted links (revised): on hover a marigold plate fills in behind the
+     * words and the text turns ink, so it stays readable on green, white or black.
+     */
+    .link-paint {
+        border-radius: 0.3em;
+        padding-inline: 0.18em;
+        margin-inline: -0.18em;
+        background-image: linear-gradient(var(--color-marigold), var(--color-marigold));
+        background-position: left center;
+        background-repeat: no-repeat;
+        background-size: 0% 100%;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+        transition: background-size 380ms var(--ease-out-expo), color 200ms ease, text-decoration-color 200ms ease;
+    }
+
+    .link-paint:hover,
+    .link-paint:focus-visible {
+        background-size: 100% 100%;
+        color: var(--color-ink) !important;
+        text-decoration-color: transparent;
+    }
+
+    /* On marigold text (the graphite hero) the fill is white enamel instead of marigold. */
+    .link-paint-plate {
+        background-image: linear-gradient(var(--color-plate), var(--color-plate));
+    }
+
+    /* Destructive links (Delete): a red fill with white text, so the warning colour stays. */
+    .link-paint-danger {
+        background-image: linear-gradient(var(--color-danger), var(--color-danger));
+    }
+
+    .link-paint-danger:hover,
+    .link-paint-danger:focus-visible {
+        color: #ffffff !important;
+    }
+}

@@ -1,7 +1,7 @@
 {{--
     Decorative line-art of campus life behind the auth pages: towers, columns,
     books, a bicycle, a microscope, tea, a handshake and a market stall.
-    Drawn in one stroke style; they draw themselves in once, a few at a time (see .doodle in app.css).
+    Drawn in one stroke style; they draw themselves in once, a few at a time (see .doodle in resources/css).
 --}}
 @php
     $art = [

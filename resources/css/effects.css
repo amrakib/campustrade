@@ -1,0 +1,61 @@
+/* ---- Icons that turn and colour up (inspired by soft toggle buttons) ---- */
+
+@keyframes icon-arrive {
+    from { rotate: -135deg; scale: 0.4; opacity: 0; }
+    60% { scale: 1.15; opacity: 1; }
+    to { rotate: 0deg; scale: 1; }
+}
+
+/* Marigold paint sweeps across the rose button from left to right while the text darkens. */
+@keyframes colour-up {
+    from {
+        background-color: var(--color-rani);
+        background-image: linear-gradient(var(--color-marigold), var(--color-marigold));
+        background-repeat: no-repeat;
+        background-size: 0% 100%;
+        color: #ffffff;
+    }
+    to {
+        background-color: var(--color-rani);
+        background-image: linear-gradient(var(--color-marigold), var(--color-marigold));
+        background-repeat: no-repeat;
+        background-size: 100% 100%;
+        color: var(--color-ink);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Hover turns the icon a quarter turn (Remove ×, the navbar cart). */
+    .icon-turn svg { transition: rotate 320ms var(--ease-out-expo); }
+    .icon-turn:hover svg,
+    .icon-turn:focus-visible svg { rotate: 90deg; }
+
+    /* Just added: the button colours up from rose to marigold and the + turns into a check. */
+    /* backwards fill: once done, the normal marigold button (and its hover) takes over. */
+    .is-swapped .cart-added { animation: pop-open 220ms var(--ease-out-expo) both, colour-up 850ms cubic-bezier(0.45, 0, 0.25, 1) backwards; }
+    .is-swapped .cart-added svg { animation-duration: 700ms; animation-delay: 150ms; }
+    .is-swapped .cart-added svg { animation: icon-arrive 520ms var(--ease-out-expo) both; }
+}
+
+/* ---- Cancel-style buttons: red sweeps in from the left on hover, no lift ---- */
+
+.btn-sweep-danger {
+    background-image: linear-gradient(var(--color-danger), var(--color-danger));
+    background-repeat: no-repeat;
+    background-position: left center;
+    background-size: 0% 100%;
+    transition: background-size 450ms var(--ease-out-expo), color 250ms ease;
+}
+
+.btn-sweep-danger:hover,
+.btn-sweep-danger:focus-visible {
+    background-size: 100% 100%;
+    color: #ffffff;
+}
+
+/* Painted buttons normally lift on hover; these stay put. */
+.btn-paint.btn-sweep-danger:hover,
+.btn-paint.btn-sweep-danger:focus-visible {
+    translate: none;
+    box-shadow: none;
+}

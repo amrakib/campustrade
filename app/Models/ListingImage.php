@@ -29,7 +29,7 @@ class ListingImage extends Model
 
     /**
      * F1 framing, as inline CSS for an object-cover image inside an overflow-hidden frame:
-     * the chosen point stays put and the zoom scales around it (resources/js/listing-form.js mirrors this).
+     * the chosen point stays put and the zoom scales around it (resources/js/components/listing-form.js mirrors this).
      */
     public function cropStyle(): string
     {

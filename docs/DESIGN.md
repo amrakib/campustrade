@@ -19,6 +19,6 @@ The full design system is in [`/DESIGN.md`](../DESIGN.md). This page is the one-
 4. **Outline before shadow.** Every surface has the 2px ink outline; the only shadow is the soft plate lift.
 5. **Honest content.** Real listings and states; never invent user counts, reviews or testimonials. No university names or branding.
 
-**Components** (in `resources/css/app.css` and `resources/views/components`): `.plate`, `.btn-paint` + `.btn-rani` / `.btn-marigold` / `.btn-plate`, `.chip`, `.ornament-band`, `.tape`, `.stamp`, `.hatch-ink`, `<x-listing-plate>`, `<x-icon>`, `<x-wordmark>`, layout `<x-site-layout>`.
+**Components** (in `resources/css` and `resources/views/components`): `.plate`, `.btn-paint` + `.btn-rani` / `.btn-marigold` / `.btn-plate`, `.chip`, `.ornament-band`, `.tape`, `.stamp`, `.hatch-ink`, `<x-listing-plate>`, `<x-icon>`, `<x-wordmark>`, layout `<x-site-layout>`.
 
 **App screens** (cart, checkout, dashboards) use a rationed version: plates, outlines, painted buttons, numerals and state patterns stay; ornament only on frames and plate caps.

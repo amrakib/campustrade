@@ -42,7 +42,7 @@
             <path d="M6 17v-6a6 6 0 1 1 12 0v6l1.5 2h-15L6 17Z" /><path d="M10 21.5h4" />
             @break
         @case('sliders')
-            {{-- Full lines with filled knobs on top, so the knobs can slide (see .slider-knob in app.css). --}}
+            {{-- Full lines with filled knobs on top, so the knobs can slide (see .slider-knob in resources/css/board.css). --}}
             <path d="M4 7h16M4 17h16" /><circle class="slider-knob is-a" cx="15" cy="7" r="2.25" /><circle class="slider-knob is-b" cx="9" cy="17" r="2.25" />
             @break
     @endswitch
