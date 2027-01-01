@@ -28,6 +28,12 @@ class RentalPolicy
             && ! $rental->review()->exists();
     }
 
+    /** F11: either student calls off a paid booking, until the item is picked up. */
+    public function cancel(User $user, Rental $rental): bool
+    {
+        return $this->view($user, $rental) && $rental->status === RentalStatus::Confirmed;
+    }
+
     /** F12: the owner hands the item over, from the first rental day on. */
     public function pickUp(User $user, Rental $rental): bool
     {

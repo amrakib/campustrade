@@ -123,11 +123,11 @@ it('validates and escapes the cancel reason', function () {
         ->assertDontSee('<b>sold out</b>', false);
 });
 
-it('shows the refund due on a cancelled paid order', function () {
+it('shows the refund on a cancelled paid order', function () {
     $order = orderBetween($this->buyer, $this->seller);
     $this->actingAs($this->buyer)->post(route('orders.cancel', $order));
 
-    $this->actingAs($this->buyer)->get(route('orders.show', $order))->assertSee('Refund due: Tk 750');
+    $this->actingAs($this->buyer)->get(route('orders.show', $order))->assertSee('Tk 750 went back to your wallet');
 });
 
 it('shows the Orders link in the navbar only to signed-in users', function () {
@@ -171,7 +171,7 @@ it('does not show a refund on expired orders replaced by a late payment', functi
     $this->actingAs($this->buyer)->get(route('orders.index'))
         ->assertSee($fresh->number)
         ->assertDontSee($old->number)
-        ->assertDontSee('Refund due');
+        ->assertDontSee('went back to');
 });
 
 it('shows each item with its cover photo and a link to the post', function () {

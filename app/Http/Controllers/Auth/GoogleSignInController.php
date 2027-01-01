@@ -39,13 +39,15 @@ class GoogleSignInController extends Controller
             return redirect()->route('login')->withErrors(['email' => 'Sign in with your university Google account (like name@g.bracu.ac.bd).']);
         }
 
-        // An existing account keeps its name and password; a new one gets a random password ("Forgot it?" sets one).
+        // An existing verified account keeps its name and password; a new one gets a random password ("Forgot it?" sets one).
         $user = User::createOrFirst(['email' => $email], [
             'name' => $google->getName() ?: Str::before($email, '@'),
             'password' => Hash::make(Str::random(40)),
         ]);
         if (! $user->hasVerifiedEmail()) {
-            $user->markEmailAsVerified(); // Google has just shown they own this address
+            // Google has just shown they own this address. Whoever signed up with it before never did, so their password must stop working.
+            $user->forceFill(['password' => Hash::make(Str::random(40)), 'remember_token' => null])->save();
+            $user->markEmailAsVerified();
         }
 
         Auth::login($user, remember: true);

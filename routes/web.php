@@ -1,13 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin\ActionLogController as AdminActionLogController;
+use App\Http\Controllers\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Admin\PayoutController as AdminPayoutController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ConversationController;
-use App\Http\Controllers\CouponController;
 use App\Http\Controllers\FakeGatewayController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingActionController;
@@ -52,9 +52,9 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 // Trading needs a verified university email: only a real student can open the link we send there.
+// In feature order (F1 to F21); the numbers are the ones in docs/SRS.md.
 Route::middleware(['auth', 'verified'])->group(function () {
     // F1 Listing management
-    Route::get('/for-you', RecommendationController::class)->name('recommendations');
     Route::get('/my-listings', [ListingController::class, 'mine'])->name('listings.mine');
     Route::get('/listings/create', [ListingController::class, 'create'])->name('listings.create');
     Route::post('/listings', [ListingController::class, 'store'])->name('listings.store');
@@ -66,23 +66,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/listings/{listing}/renew', [ListingActionController::class, 'renew'])->whereNumber('listing')->name('listings.renew');
     Route::post('/listings/{listing}/mark-sold', [ListingActionController::class, 'markSold'])->whereNumber('listing')->name('listings.mark-sold');
 
-    // F21 Listing questions (public Q&A)
-    Route::post('/listings/{listing}/questions', [ListingQuestionController::class, 'store'])->whereNumber('listing')->middleware('throttle:10,1')->name('questions.store');
-    Route::put('/questions/{question}/answer', [ListingQuestionController::class, 'answer'])->whereNumber('question')->name('questions.answer');
-    Route::delete('/questions/{question}', [ListingQuestionController::class, 'destroy'])->whereNumber('question')->name('questions.destroy');
-
-    // F9 Offers and negotiation
-    Route::get('/offers', [OfferController::class, 'index'])->name('offers.index');
-    Route::post('/listings/{listing}/offers', [OfferController::class, 'store'])->whereNumber('listing')->middleware('throttle:10,1')->name('offers.store');
-    Route::post('/offers/{offer}/accept', [OfferController::class, 'accept'])->whereNumber('offer')->name('offers.accept');
-    Route::post('/offers/{offer}/reject', [OfferController::class, 'reject'])->whereNumber('offer')->name('offers.reject');
-    Route::post('/offers/{offer}/counter', [OfferController::class, 'counter'])->whereNumber('offer')->name('offers.counter');
-    Route::post('/offers/{offer}/withdraw', [OfferController::class, 'withdraw'])->whereNumber('offer')->name('offers.withdraw');
-
     // F3 Wanted requests
     Route::get('/wanted', [WantedRequestController::class, 'index'])->name('wanted.index');
     Route::post('/wanted', [WantedRequestController::class, 'store'])->name('wanted.store');
     Route::post('/wanted/{wantedRequest}/close', [WantedRequestController::class, 'close'])->whereNumber('wantedRequest')->name('wanted.close');
+
+    // F5 Recommendations
+    Route::get('/for-you', RecommendationController::class)->name('recommendations');
 
     // F6 Shopping Cart
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
@@ -103,14 +93,27 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/orders/{order:number}/cancel', [OrderActionController::class, 'cancel'])->name('orders.cancel');
     Route::post('/orders/{order:number}/complete', [OrderActionController::class, 'complete'])->name('orders.complete');
 
+    // F9 Offers and negotiation
+    Route::get('/offers', [OfferController::class, 'index'])->name('offers.index');
+    Route::post('/listings/{listing}/offers', [OfferController::class, 'store'])->whereNumber('listing')->middleware('throttle:10,1')->name('offers.store');
+    Route::post('/offers/{offer}/accept', [OfferController::class, 'accept'])->whereNumber('offer')->name('offers.accept');
+    Route::post('/offers/{offer}/reject', [OfferController::class, 'reject'])->whereNumber('offer')->name('offers.reject');
+    Route::post('/offers/{offer}/counter', [OfferController::class, 'counter'])->whereNumber('offer')->name('offers.counter');
+    Route::post('/offers/{offer}/withdraw', [OfferController::class, 'withdraw'])->whereNumber('offer')->name('offers.withdraw');
+
+    // F10 Meetup
+    Route::put('/orders/{order:number}/meetup', [MeetupController::class, 'propose'])->name('orders.meetup.propose');
+    Route::post('/orders/{order:number}/meetup/agree', [MeetupController::class, 'agree'])->name('orders.meetup.agree');
+
     // F11 Rental booking: pick dates, pay rent + deposit, see your rentals (renting and lending).
     Route::get('/rentals', [RentalController::class, 'index'])->name('rentals.index');
     Route::get('/rentals/{rental}', [RentalController::class, 'show'])->whereNumber('rental')->name('rentals.show');
     Route::get('/listings/{listing}/rent', [RentalController::class, 'create'])->whereNumber('listing')->name('rentals.create');
     Route::post('/listings/{listing}/rent', [RentalController::class, 'store'])->whereNumber('listing')->middleware('throttle:10,1')->name('rentals.store');
 
-    // F12 Rental return: the owner hands the item over, then checks it back in and settles the deposit.
+    // F11/F12 Rental steps: either student cancels before pick-up; the owner hands the item over, then checks it back in and settles the deposit.
     Route::post('/rentals/{rental}/pick-up', [RentalActionController::class, 'pickUp'])->whereNumber('rental')->name('rentals.pick-up');
+    Route::post('/rentals/{rental}/cancel', [RentalActionController::class, 'cancel'])->whereNumber('rental')->name('rentals.cancel');
     Route::post('/rentals/{rental}/return', [RentalActionController::class, 'settle'])->whereNumber('rental')->name('rentals.return');
 
     // F13 Service slots: the provider publishes weekly slots on a service listing.
@@ -132,21 +135,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/listings/{listing}/wishlist', [WishlistController::class, 'store'])->whereNumber('listing')->middleware('throttle:30,1')->name('wishlist.store');
     Route::delete('/listings/{listing}/wishlist', [WishlistController::class, 'destroy'])->whereNumber('listing')->name('wishlist.destroy');
 
-    // F15 Coupons: administrators manage the discount codes (students type a code at checkout, F7).
-    Route::get('/admin/coupons', [CouponController::class, 'index'])->name('admin.coupons.index');
-    Route::get('/admin/coupons/create', [CouponController::class, 'create'])->name('admin.coupons.create');
-    Route::post('/admin/coupons', [CouponController::class, 'store'])->name('admin.coupons.store');
-    Route::get('/admin/coupons/{coupon}/edit', [CouponController::class, 'edit'])->whereNumber('coupon')->name('admin.coupons.edit');
-    Route::put('/admin/coupons/{coupon}', [CouponController::class, 'update'])->whereNumber('coupon')->name('admin.coupons.update');
-    Route::post('/admin/coupons/{coupon}/toggle', [CouponController::class, 'toggle'])->whereNumber('coupon')->name('admin.coupons.toggle');
-
-    // F18: the renter reviews the owner once the rental is returned.
-    Route::post('/rentals/{rental}/review', [ReviewController::class, 'storeRental'])->whereNumber('rental')->middleware('throttle:10,1')->name('rentals.review');
-
-    // F10 Meetup
-    Route::put('/orders/{order:number}/meetup', [MeetupController::class, 'propose'])->name('orders.meetup.propose');
-    Route::post('/orders/{order:number}/meetup/agree', [MeetupController::class, 'agree'])->name('orders.meetup.agree');
-
     // F16 Messaging: one thread per listing and buyer; only its two students can open it.
     Route::get('/messages', [ConversationController::class, 'index'])->name('conversations.index');
     Route::post('/listings/{listing}/conversation', [ConversationController::class, 'start'])->whereNumber('listing')->middleware('throttle:20,1')->name('conversations.start');
@@ -158,8 +146,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->whereUuid('notification')->name('notifications.read');
 
-    // F18 Reviews: the buyer of a completed order reviews its seller, once.
-    Route::post('/orders/{order:number}/review', [ReviewController::class, 'store'])->middleware('throttle:10,1')->name('orders.review');
+    // F18 Reviews: one per completed order, returned rental or completed session, by whoever paid.
+    Route::middleware('throttle:10,1')->group(function () {
+        Route::post('/orders/{order:number}/review', [ReviewController::class, 'store'])->name('orders.review');
+        Route::post('/rentals/{rental}/review', [ReviewController::class, 'storeRental'])->whereNumber('rental')->name('rentals.review');
+        Route::post('/service-bookings/{booking}/review', [ReviewController::class, 'storeBooking'])->whereNumber('booking')->name('service-bookings.review');
+    });
 
     // F19 Reports: a student reports a listing or another student.
     Route::get('/report', [ReportController::class, 'create'])->name('reports.create');
@@ -168,19 +160,38 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // F20 Seller wallet and payout requests.
     Route::get('/wallet', [WalletController::class, 'show'])->name('wallet.show');
     Route::post('/wallet/payouts', [WalletController::class, 'storePayout'])->middleware('throttle:10,1')->name('wallet.payouts.store');
+
+    // F21 Listing questions (public Q&A)
+    Route::post('/listings/{listing}/questions', [ListingQuestionController::class, 'store'])->whereNumber('listing')->middleware('throttle:10,1')->name('questions.store');
+    Route::put('/questions/{question}/answer', [ListingQuestionController::class, 'answer'])->whereNumber('question')->name('questions.answer');
+    Route::delete('/questions/{question}', [ListingQuestionController::class, 'destroy'])->whereNumber('question')->name('questions.destroy');
 });
 
-// F19/F20 Admin: moderation queue, suspended accounts, payout approvals and the audit log. Admin accounts only.
+// Admin (controllers in app/Http/Controllers/Admin, pages in resources/views/admin). Admin accounts only.
 Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', fn () => redirect()->route('admin.reports.index'))->name('home');
+
+    // F19 Moderation
     Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/{report}', [AdminReportController::class, 'show'])->whereNumber('report')->name('reports.show');
     Route::post('/reports/{report}/resolve', [AdminReportController::class, 'resolve'])->whereNumber('report')->name('reports.resolve');
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
     Route::post('/users/{user}/unsuspend', [AdminUserController::class, 'unsuspend'])->whereNumber('user')->name('users.unsuspend');
+
+    // F15 Coupons (students type a code at checkout, F7)
+    Route::get('/coupons', [AdminCouponController::class, 'index'])->name('coupons.index');
+    Route::get('/coupons/create', [AdminCouponController::class, 'create'])->name('coupons.create');
+    Route::post('/coupons', [AdminCouponController::class, 'store'])->name('coupons.store');
+    Route::get('/coupons/{coupon}/edit', [AdminCouponController::class, 'edit'])->whereNumber('coupon')->name('coupons.edit');
+    Route::put('/coupons/{coupon}', [AdminCouponController::class, 'update'])->whereNumber('coupon')->name('coupons.update');
+    Route::post('/coupons/{coupon}/toggle', [AdminCouponController::class, 'toggle'])->whereNumber('coupon')->name('coupons.toggle');
+
+    // F20 Payouts
     Route::get('/payouts', [AdminPayoutController::class, 'index'])->name('payouts.index');
     Route::post('/payouts/{payoutRequest}/approve', [AdminPayoutController::class, 'approve'])->whereNumber('payoutRequest')->name('payouts.approve');
     Route::post('/payouts/{payoutRequest}/reject', [AdminPayoutController::class, 'reject'])->whereNumber('payoutRequest')->name('payouts.reject');
+
+    // Every admin action, F19 and F20
     Route::get('/log', [AdminActionLogController::class, 'index'])->name('log.index');
 });
 

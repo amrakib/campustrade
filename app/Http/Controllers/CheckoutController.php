@@ -40,7 +40,7 @@ class CheckoutController extends Controller
             ->reject(fn (array $group) => $group['items']->isEmpty());
 
         // F15: "Apply" on the coupon box reloads this page with ?coupon=CODE to show the discount before paying.
-        $couponCode = trim((string) $request->query('coupon'));
+        $couponCode = is_string($code = $request->query('coupon')) ? trim($code) : '';
         $quote = null;
         $couponError = null;
         if ($couponCode !== '') {

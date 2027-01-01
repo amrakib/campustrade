@@ -90,7 +90,7 @@ it('pays nothing for an order that is not complete', function () {
     $cancelled = orderBetween($this->buyer, $this->seller, 'placed');
     app(OrderService::class)->cancel($cancelled, $this->seller, 'Changed my mind');
 
-    expect(WalletTransaction::count())->toBe(0)->and(Wallet::count())->toBe(0);
+    expect(Wallet::where('user_id', $this->seller->id)->exists())->toBeFalse(); // the cancelled one is refunded: RefundTest
 });
 
 it('lets other features credit a wallet once per source and type', function () {

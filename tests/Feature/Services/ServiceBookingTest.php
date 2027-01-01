@@ -3,8 +3,6 @@
 use App\Enums\PaymentPurpose;
 use App\Enums\PaymentStatus;
 use App\Enums\ServiceBookingStatus;
-use App\Events\ServiceBookingCancelled;
-use App\Events\ServiceBookingFinished;
 use App\Models\Listing;
 use App\Models\Payment;
 use App\Models\ServiceBooking;
@@ -12,7 +10,6 @@ use App\Models\ServiceSlot;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Event;
 
 /* F13: one student per slot and date, a video room for the session, no cancelling within 2 hours. */
 
@@ -193,7 +190,6 @@ it('books a free service straight away, without a payment', function () {
 });
 
 it('lets the student cancel more than 2 hours before the session, which frees it', function () {
-    Event::fake([ServiceBookingCancelled::class]);
     $booking = paidSession();
 
     // 12:59 PM on the day: 2 hours and 1 minute before the 3 PM start.
@@ -203,13 +199,12 @@ it('lets the student cancel more than 2 hours before the session, which frees it
 
     expect($booking->fresh()->status)->toBe(ServiceBookingStatus::Cancelled)
         ->and($booking->fresh()->cancelled_at)->not->toBeNull();
-    Event::assertDispatched(ServiceBookingCancelled::class, fn ($e) => $e->booking->is($booking));
+    expect($this->student->wallet()->value('balance'))->toBe('500.00'); // all of it back, in the wallet
 
     bookSession(User::factory()->create(), $this->slot, $this->wednesday)->assertSessionHasNoErrors();
 });
 
 it('does not allow cancelling within 2 hours of the session', function (string $who) {
-    Event::fake([ServiceBookingCancelled::class]);
     $booking = paidSession();
 
     // 1:00 PM: exactly 2 hours before the start, so the window has closed.
@@ -219,17 +214,16 @@ it('does not allow cancelling within 2 hours of the session', function (string $
         ->assertSessionHas('status', "A session can't be cancelled within 2 hours of its start.");
 
     expect($booking->fresh()->status)->toBe(ServiceBookingStatus::Booked);
-    Event::assertNotDispatched(ServiceBookingCancelled::class);
+    expect($this->student->wallet()->exists())->toBeFalse();
 })->with(['student', 'tutor']);
 
 it('lets the provider cancel in time too, and tells the student', function () {
     $booking = paidSession();
-    $before = $this->student->notifications()->count();
 
     $this->actingAs($this->tutor)->post(route('service-bookings.cancel', $booking));
 
     expect($booking->fresh()->status)->toBe(ServiceBookingStatus::Cancelled)
-        ->and($this->student->notifications()->count())->toBe($before + 1);
+        ->and($this->student->notifications()->pluck('data')->pluck('title'))->toContain('Session cancelled', 'Refund of Tk 500');
 });
 
 it('keeps a booking private to its two students', function () {
@@ -270,7 +264,6 @@ it('opens the video room 10 minutes before the session and closes it when the sl
 });
 
 it('lets the provider close a session once it has started', function (string $outcome, ServiceBookingStatus $status) {
-    Event::fake([ServiceBookingFinished::class]);
     $booking = paidSession();
     $finish = route('service-bookings.finish', $booking);
 
@@ -284,7 +277,11 @@ it('lets the provider close a session once it has started', function (string $ou
 
     $this->actingAs($this->tutor)->post($finish, ['outcome' => $outcome])->assertRedirect(route('service-bookings.show', $booking));
     expect($booking->fresh()->status)->toBe($status);
-    Event::assertDispatchedTimes(ServiceBookingFinished::class, 1);
+
+    // The provider earns the price minus the 5% commission, once, also for a no-show.
+    $this->actingAs($this->tutor)->post($finish, ['outcome' => $outcome]);
+    expect($this->tutor->wallet()->value('balance'))->toBe('475.00')
+        ->and($this->tutor->notifications()->where('data->title', 'You earned Tk 475')->count())->toBe(1);
 })->with([
     ['completed', ServiceBookingStatus::Completed],
     ['no_show', ServiceBookingStatus::NoShow],
@@ -303,4 +300,31 @@ it('shows a Book a session button on a service listing, and Manage weekly slots 
         ->assertOk()->assertSee(route('service-bookings.create', $this->tutoring));
     $this->actingAs($this->tutor)->get(route('listings.show', $this->tutoring))
         ->assertOk()->assertSee(route('service-slots.index', $this->tutoring));
+});
+
+it('never gives a provider two sessions at the same time, even in different services', function () {
+    $physics = Listing::factory()->service()->create(['user_id' => $this->tutor->id, 'title' => 'Physics tutoring', 'price' => 500]);
+    $overlapping = ServiceSlot::factory()->create(['listing_id' => $physics->id, 'day_of_week' => 3, 'start_time' => '15:30', 'end_time' => '16:30']);
+    $after = ServiceSlot::factory()->create(['listing_id' => $physics->id, 'day_of_week' => 3, 'start_time' => '16:30', 'end_time' => '17:30']);
+    paidSession(); // Wednesday, 3 to 4 PM
+    $rival = User::factory()->create();
+
+    bookSession($rival, $overlapping, $this->wednesday)->assertSessionHasErrors('session');
+    bookSession($rival, $overlapping, $this->wednesday->copy()->addWeek())->assertSessionHasNoErrors();
+    bookSession($rival, $after, $this->wednesday)->assertSessionHasNoErrors();
+});
+
+it('lets the student review the provider once, after the session took place', function () {
+    $booking = paidSession();
+    $review = fn () => $this->actingAs($this->student)->post(route('service-bookings.review', $booking), ['rating' => 5, 'comment' => 'Clear and patient']);
+
+    $review()->assertSessionHasErrors('rating');
+    $booking->forceFill(['status' => ServiceBookingStatus::Completed])->save();
+    $this->actingAs($this->student)->get(route('service-bookings.show', $booking))->assertSee('Rate Tanvir');
+    $review()->assertSessionHasNoErrors();
+    $review()->assertSessionHasErrors('rating');
+
+    expect($this->tutor->fresh()->reviews_count)->toBe(1);
+    $this->actingAs($this->tutor)->get(route('service-bookings.show', $booking))->assertSee('Clear and patient');
+    $this->actingAs($this->tutor)->post(route('service-bookings.review', $booking), ['rating' => 5])->assertSessionHasErrors('rating');
 });

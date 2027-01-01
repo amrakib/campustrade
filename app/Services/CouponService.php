@@ -61,7 +61,8 @@ class CouponService
             ->whereIn('status', [PaymentStatus::Initiated, PaymentStatus::Paid])
             ->count();
 
-        $coupon?->forceFill(['used_count' => $counted])->save();
+        // A payment that arrives after its hold ran out keeps its discount, even if the last use went to someone else meanwhile.
+        $coupon?->forceFill(['used_count' => min($counted, $coupon->usage_limit ?? $counted)])->save();
     }
 
     /** One word for the admin list: Disabled, Scheduled, Expired, Used up or Active. */

@@ -59,8 +59,8 @@
                 <h2 id="status-title" class="text-sm font-semibold text-ink-soft">Status</h2>
                 <x-rental-status :status="$status" class="mt-2 text-base" />
 
-                @if ($refundDue)
-                    <p class="mt-4 rounded-[var(--radius-control)] border-2 border-ink bg-marigold/30 px-3 py-2 text-sm font-semibold">Your payment arrived after the dates were released. Refund due: {{ $total }}</p>
+                @if ($refunded)
+                    <p class="mt-4 rounded-[var(--radius-control)] border-2 border-ink bg-marigold/30 px-3 py-2 text-sm font-semibold">This booking was cancelled. {{ $total }} went back to {{ $isOwner ? "the renter's" : 'your' }} wallet.</p>
                 @elseif ($status === RentalStatus::PendingPayment)
                     <p class="mt-4 text-sm text-ink-soft">The payment hasn't finished yet. The dates are held for {{ config('campustrade.checkout_hold_minutes') }} minutes.</p>
                 @elseif ($status === RentalStatus::Cancelled)

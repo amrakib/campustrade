@@ -10,7 +10,9 @@ enum WalletTransactionType: string
 
     case SaleCredit = 'sale_credit';
     case RentalCredit = 'rental_credit';
+    case ServiceCredit = 'service_credit';
     case DepositRefund = 'deposit_refund';
+    case Refund = 'refund';           // a buyer, renter or student gets a payment back
     case Payout = 'payout';
     case Adjustment = 'adjustment';
 }

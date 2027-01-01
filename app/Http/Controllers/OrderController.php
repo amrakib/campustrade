@@ -42,12 +42,15 @@ class OrderController extends Controller
         Gate::authorize('view', $order);
 
         $order->load(['items.listing.images', 'buyer', 'seller', 'payment', 'statusHistories.changedBy', 'meetup', 'review.reviewer']); // F10: the meetup panel; F18: the review
-        $refundDue = $order->status === OrderStatus::Cancelled && $order->payment->status === PaymentStatus::Paid;
+        $paid = CartSummary::money($order->paidPoisha());
+        $discount = CartSummary::poisha($order->subtotal) - $order->paidPoisha();
 
         return view('orders.show', [
             'order' => $order,
             'total' => CartSummary::moneyFromDecimal($order->subtotal),
-            'refundDue' => $refundDue ? CartSummary::moneyFromDecimal($order->subtotal) : null,
+            'paid' => $paid, // less than the total when a coupon was used (F15)
+            'discount' => $discount > 0 ? CartSummary::money($discount) : null,
+            'refunded' => $order->status === OrderStatus::Cancelled && $order->payment->status === PaymentStatus::Paid ? $paid : null,
         ]);
     }
 }

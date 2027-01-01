@@ -69,7 +69,7 @@ function something()
  */
 function orderBetween(User $buyer, User $seller, string $status = 'placed')
 {
-    $payment = Payment::factory()->paid()->create(['user_id' => $buyer->id]);
+    $payment = Payment::factory()->paid()->create(['user_id' => $buyer->id, 'subtotal' => 750, 'amount' => 750]);
     $listing = Listing::factory()->sold()->create(['user_id' => $seller->id, 'price' => 750]);
     $order = Order::factory()->create([
         'payment_id' => $payment->id,

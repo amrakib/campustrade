@@ -93,8 +93,8 @@ class RentalController extends Controller
             'rent' => CartSummary::moneyFromDecimal($rental->rental_amount),
             'deposit' => CartSummary::moneyFromDecimal($rental->deposit_amount),
             'total' => CartSummary::money($rental->totalDuePoisha()),
-            // Paid, but the dates were gone (payment arrived after the hold ran out): the money goes back.
-            'refundDue' => $rental->status === RentalStatus::Cancelled && $rental->payment?->status === PaymentStatus::Paid,
+            // Cancelled after paying, or the payment arrived after the hold ran out: the renter got it all back.
+            'refunded' => $rental->status === RentalStatus::Cancelled && $rental->payment?->status === PaymentStatus::Paid,
         ]);
     }
 }

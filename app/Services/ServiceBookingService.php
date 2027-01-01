@@ -7,15 +7,15 @@ use App\Enums\ListingType;
 use App\Enums\PaymentPurpose;
 use App\Enums\PaymentStatus;
 use App\Enums\ServiceBookingStatus;
-use App\Events\ServiceBookingCancelled;
-use App\Events\ServiceBookingFinished;
 use App\Exceptions\ServiceBookingRefusal;
+use App\Models\Listing;
 use App\Models\Payment;
 use App\Models\ServiceBooking;
 use App\Models\ServiceSlot;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -34,6 +34,7 @@ class ServiceBookingService
     public function __construct(
         private readonly CheckoutService $checkout,
         private readonly NotificationService $notifications,
+        private readonly WalletService $wallets,
     ) {}
 
     /**
@@ -58,9 +59,13 @@ class ServiceBookingService
 
         try {
             $booking = DB::transaction(function () use ($student, $slot, $date) {
-                // Lock the slot row: bookings for one slot are handled one at a time.
-                $locked = ServiceSlot::query()->with('listing')->lockForUpdate()->find($slot->id);
-                $listing = $locked?->listing;
+                // Lock every slot this provider has on that weekday: bookings that could clash are handled one at a time.
+                $listing = Listing::query()->find($slot->listing_id);
+                $locked = ServiceSlot::query()
+                    ->where('day_of_week', $slot->day_of_week)
+                    ->whereRelation('listing', 'user_id', $listing?->user_id)
+                    ->orderBy('id')->lockForUpdate()->get()
+                    ->find($slot->id);
 
                 if (! $locked?->is_active || $listing->type !== ListingType::Service || $listing->status !== ListingStatus::Active) {
                     throw ValidationException::withMessages(['session' => 'This session is not available right now.']);
@@ -75,12 +80,7 @@ class ServiceBookingService
                     throw ValidationException::withMessages(['session' => 'Pick a session from the list.']);
                 }
 
-                $taken = ServiceBooking::query()
-                    ->where('service_slot_id', $locked->id)
-                    ->whereDate('session_date', $date)
-                    ->where('status', '!=', ServiceBookingStatus::Cancelled)
-                    ->exists();
-                if ($taken) {
+                if ($this->isTaken($locked, $date, $this->heldSessions($listing))) {
                     throw ValidationException::withMessages(['session' => self::TAKEN]);
                 }
 
@@ -124,6 +124,28 @@ class ServiceBookingService
     }
 
     /**
+     * The coming sessions this provider has already given away, in any of their services: nobody can teach two at once.
+     *
+     * @return Collection<int, ServiceBooking> with their slot
+     */
+    public function heldSessions(Listing $listing): Collection
+    {
+        return ServiceBooking::query()
+            ->whereHas('slot.listing', fn ($q) => $q->where('user_id', $listing->user_id))
+            ->where('status', '!=', ServiceBookingStatus::Cancelled)
+            ->whereDate('session_date', '>=', today())
+            ->with('slot')
+            ->get();
+    }
+
+    /** @param  Collection<int, ServiceBooking>  $held  from heldSessions() */
+    public function isTaken(ServiceSlot $slot, Carbon $date, Collection $held): bool
+    {
+        return $held->contains(fn (ServiceBooking $b) => $b->session_date->isSameDay($date)
+            && $b->slot->start_time < $slot->end_time && $b->slot->end_time > $slot->start_time);
+    }
+
+    /**
      * Keep a booking in step with its payment. Called whenever a payment row is updated
      * (see AppServiceProvider), so it runs in the same transaction as the payment change.
      */
@@ -134,8 +156,11 @@ class ServiceBookingService
         }
 
         $booking = ServiceBooking::query()->where('payment_id', $payment->id)->lockForUpdate()->first();
+        if ($booking?->status === ServiceBookingStatus::Cancelled && $payment->status === PaymentStatus::Paid) {
+            $this->wallets->refundPayment($payment, 'your payment arrived after the session was released');
+        }
         if ($booking?->status !== ServiceBookingStatus::Booked || $booking->meeting_url !== null) {
-            return; // already confirmed or cancelled; a payment that arrives after the hold ran out is shown as a refund due
+            return;
         }
 
         if ($payment->status === PaymentStatus::Paid) {
@@ -169,7 +194,9 @@ class ServiceBookingService
             }
 
             $locked->forceFill(['status' => ServiceBookingStatus::Cancelled, 'cancelled_at' => now()])->save();
-            ServiceBookingCancelled::dispatch($locked);
+            if ($locked->payment !== null) {
+                $this->wallets->refundPayment($locked->payment, "the session for {$locked->slot->listing->title} was cancelled");
+            }
 
             return $locked;
         });
@@ -198,7 +225,7 @@ class ServiceBookingService
             }
 
             $locked->forceFill(['status' => $outcome])->save();
-            ServiceBookingFinished::dispatch($locked);
+            $this->wallets->creditService($locked); // F20: a no-show is paid too, because the provider kept the time free
 
             return $locked;
         });

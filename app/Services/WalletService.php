@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\AdminActionType;
+use App\Enums\PaymentStatus;
 use App\Enums\PayoutMethod;
 use App\Enums\PayoutStatus;
 use App\Enums\WalletTransactionType;
@@ -10,8 +11,10 @@ use App\Exceptions\TrustRefusal;
 use App\Models\AdminAction;
 use App\Models\Listing;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\PayoutRequest;
 use App\Models\Rental;
+use App\Models\ServiceBooking;
 use App\Models\User;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
@@ -25,7 +28,10 @@ use Illuminate\Support\Facades\DB;
  * Money is integer poisha in PHP (CartSummary::poisha) and numeric(12,2) in the database; CHECK
  * (balance >= 0) and a unique index per source are the database backstops, so a sale can never be credited twice.
  *
- * Other features credit through credit(): a finished rental (rental_credit) or a returned deposit (deposit_refund).
+ * In:  creditSale (order completed), settleRental (rental returned), creditService (session closed),
+ *      refundOrder / refundPayment (something paid for was cancelled, or the payment came too late).
+ * Out: approve (an admin approved a payout request).
+ * Every method is safe to call twice. Call them inside the transaction that earned or returned the money.
  */
 class WalletService
 {
@@ -44,6 +50,59 @@ class WalletService
         return $this->credit($seller, WalletTransactionType::SaleCredit, $net, $order, "Sale {$order->number}");
     }
 
+    /** F13: the provider of a finished, paid session earns its price minus the commission. Safe to call twice. */
+    public function creditService(ServiceBooking $booking): ?WalletTransaction
+    {
+        $price = CartSummary::poisha($booking->price);
+        $net = $price - (int) round($price * (float) config('campustrade.commission_rate'));
+        if ($booking->payment_id === null || $net <= 0) {
+            return null; // a free session
+        }
+
+        $provider = $booking->provider();
+        $title = $booking->slot->listing->title;
+        $entry = $this->credit($provider, WalletTransactionType::ServiceCredit, $net, $booking, "Session: {$title}");
+        $this->tell($entry, $provider, 'You earned '.CartSummary::money($net), "Your session for {$title} is closed. It is in your wallet.");
+
+        return $entry;
+    }
+
+    /** The buyer of a cancelled order gets back what they paid for it (less than its price if they used a coupon). */
+    public function refundOrder(Order $order): ?WalletTransaction
+    {
+        $order->loadMissing('payment');
+
+        return $this->refund($order->payment, $order->paidPoisha(), $order, "order {$order->number} was cancelled");
+    }
+
+    /** The whole payment goes back to whoever paid it, because what it paid for will not happen. */
+    public function refundPayment(Payment $payment, string $because): ?WalletTransaction
+    {
+        return $this->refund($payment, CartSummary::poisha($payment->amount), $payment, $because);
+    }
+
+    /** Once per source, and only for money that really arrived. */
+    private function refund(Payment $payment, int $poisha, Model $source, string $because): ?WalletTransaction
+    {
+        if ($payment->status !== PaymentStatus::Paid || $poisha <= 0) {
+            return null;
+        }
+
+        $payer = User::query()->findOrFail($payment->user_id);
+        $entry = $this->credit($payer, WalletTransactionType::Refund, $poisha, $source, "Refund: {$because}");
+        $this->tell($entry, $payer, 'Refund of '.CartSummary::money($poisha), 'It is in your wallet because '.$because.'.');
+
+        return $entry;
+    }
+
+    /** Tell a student about money that just reached their wallet, once it is really saved. */
+    private function tell(?WalletTransaction $entry, User $user, string $title, string $body): void
+    {
+        if ($entry !== null) {
+            DB::afterCommit(fn () => $this->notifications->notify($user, 'wallet', $title, $body, route('wallet.show')));
+        }
+    }
+
     /**
      * F12 settlement: the owner earns the rent minus the platform commission, plus the late and damage fees kept from
      * the deposit; the renter gets the rest of the deposit back. Each is credited once per rental, so it is safe to call
@@ -52,6 +111,10 @@ class WalletService
     public function settleRental(Rental $rental): void
     {
         $shares = $this->rentalShares($rental);
+
+        // Both wallets are locked in user id order, so two rentals settled at once can't wait for each other.
+        collect([$shares['owner_id'] => $shares['owner'], $rental->renter_id => $shares['refund']])
+            ->filter()->sortKeys()->each(fn (int $poisha, int $userId) => $this->lockedWallet($userId));
 
         if ($shares['owner'] > 0) {
             $this->credit(User::query()->findOrFail($shares['owner_id']), WalletTransactionType::RentalCredit, $shares['owner'], $rental, "Rental of {$shares['title']}");

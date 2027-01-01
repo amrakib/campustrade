@@ -7,6 +7,7 @@ use App\Enums\ListingType;
 use App\Enums\PaymentPurpose;
 use App\Enums\PaymentStatus;
 use App\Enums\RentalStatus;
+use App\Exceptions\RentalChanged;
 use App\Models\Listing;
 use App\Models\Payment;
 use App\Models\Rental;
@@ -14,6 +15,7 @@ use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -29,6 +31,7 @@ class RentalBookingService
     public function __construct(
         private readonly CheckoutService $checkout,
         private readonly NotificationService $notifications,
+        private readonly WalletService $wallets,
     ) {}
 
     /**
@@ -64,7 +67,7 @@ class RentalBookingService
 
                 $taken = Rental::query()
                     ->where('listing_id', $locked->id)
-                    ->where('status', '!=', RentalStatus::Cancelled)
+                    ->whereIn('status', RentalStatus::blocking())
                     ->whereDate('start_date', '<=', $end)
                     ->whereDate('end_date', '>=', $start)
                     ->exists();
@@ -117,8 +120,11 @@ class RentalBookingService
         }
 
         $rental = Rental::query()->where('payment_id', $payment->id)->lockForUpdate()->first();
+        if ($rental?->status === RentalStatus::Cancelled && $payment->status === PaymentStatus::Paid) {
+            $this->wallets->refundPayment($payment, 'your payment arrived after the dates were released');
+        }
         if ($rental?->status !== RentalStatus::PendingPayment) {
-            return; // already settled, or a payment that arrived after the hold ran out (shown as a refund due)
+            return;
         }
 
         if ($payment->status === PaymentStatus::Paid) {
@@ -127,6 +133,35 @@ class RentalBookingService
         } elseif ($payment->status !== PaymentStatus::Initiated) {
             $rental->forceFill(['status' => RentalStatus::Cancelled])->save(); // failed, cancelled or expired: dates are free again
         }
+    }
+
+    /**
+     * Either student calls a paid booking off before the item is picked up. The renter gets everything back
+     * (rent and deposit) in their wallet, and the dates are free again.
+     *
+     * @throws RentalChanged
+     */
+    public function cancel(Rental $rental, User $by): Rental
+    {
+        $rental = DB::transaction(function () use ($rental, $by) {
+            $locked = Rental::query()->lockForUpdate()->findOrFail($rental->id);
+            $locked->load(['listing.seller', 'renter', 'payment']);
+            if (Gate::forUser($by)->denies('cancel', $locked)) {
+                throw RentalChanged::stale();
+            }
+
+            $locked->forceFill(['status' => RentalStatus::Cancelled])->save();
+            $this->wallets->refundPayment($locked->payment, "the rental of {$locked->listing->title} was cancelled");
+
+            return $locked;
+        });
+
+        $other = $rental->isRenter($by) ? $rental->owner() : $rental->renter;
+        $this->notifications->notify($other, 'rental', 'Rental cancelled',
+            "{$by->name} cancelled the rental of {$rental->listing->title} from {$rental->start_date->format('j M')} to {$rental->end_date->format('j M')}.",
+            route('rentals.show', $rental), email: true);
+
+        return $rental;
     }
 
     /** Cancel every unpaid booking past its hold. Returns how many were released. */

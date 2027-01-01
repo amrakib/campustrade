@@ -17,7 +17,7 @@ class NotificationPresenter
     /** Kind → icon name (resources/views/components/icon.blade.php). */
     private const ICONS = [
         'message' => 'chat', 'offer' => 'cart', 'order' => 'box', 'meetup' => 'pin',
-        'rental' => 'box', 'price_drop' => 'star', 'wanted' => 'search', 'listing' => 'alert',
+        'rental' => 'box', 'price_drop' => 'star', 'service' => 'user', 'question' => 'chat', 'wanted' => 'search', 'listing' => 'alert',
         'review' => 'star', 'moderation' => 'alert', 'payout' => 'cart', 'wallet' => 'cart',
     ];
 

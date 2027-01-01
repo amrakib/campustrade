@@ -55,13 +55,7 @@ class ServiceBookingController extends Controller
 
         $slots = $listing->serviceSlots()->where('is_active', true)->orderBy('start_time')->get();
 
-        // "slot id:date" of every session somebody already holds.
-        $taken = ServiceBooking::query()
-            ->whereIn('service_slot_id', $slots->modelKeys())
-            ->where('status', '!=', ServiceBookingStatus::Cancelled)
-            ->whereDate('session_date', '>=', today())
-            ->get(['service_slot_id', 'session_date'])
-            ->mapWithKeys(fn (ServiceBooking $b) => [$b->service_slot_id.':'.$b->session_date->toDateString() => true]);
+        $held = $this->bookings->heldSessions($listing);
 
         // One entry per session, sorted by start, then grouped under its day.
         $sessions = $slots
@@ -69,7 +63,7 @@ class ServiceBookingController extends Controller
                 'value' => $slot->id.':'.$start->toDateString(),
                 'starts_at' => $start,
                 'time' => $slot->timeRange(),
-                'taken' => $taken->has($slot->id.':'.$start->toDateString()),
+                'taken' => $this->bookings->isTaken($slot, $start, $held),
             ], $slot->upcomingStarts()))
             ->sortBy('starts_at')
             ->groupBy(fn (array $s) => $s['starts_at']->toDateString());
@@ -114,9 +108,9 @@ class ServiceBookingController extends Controller
             'booking' => $booking,
             'isProvider' => $booking->isProvider(auth()->user()),
             'price' => CartSummary::moneyFromDecimal($booking->price),
-            // Paid, but the session was gone (payment arrived after the hold ran out): the money goes back.
-            'refundDue' => $booking->status === ServiceBookingStatus::Cancelled
-                && $booking->meeting_url === null && $booking->payment?->status === PaymentStatus::Paid,
+            // Paid, then cancelled, or the payment arrived after the hold ran out: the student got it back.
+            'refunded' => $booking->status === ServiceBookingStatus::Cancelled
+                && $booking->payment?->status === PaymentStatus::Paid,
         ]);
     }
 
@@ -150,7 +144,7 @@ class ServiceBookingController extends Controller
     /** Load what the pages and the policy read, then check the viewer is one of the two students. */
     private function open(ServiceBooking $booking, string $ability): void
     {
-        $booking->load(['slot.listing.images', 'slot.listing.seller', 'student', 'payment']);
+        $booking->load(['slot.listing.images', 'slot.listing.seller', 'student', 'payment', 'review.reviewer']);
         Gate::authorize($ability, $booking);
     }
 

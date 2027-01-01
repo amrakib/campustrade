@@ -46,6 +46,7 @@ class AppServiceProvider extends ServiceProvider
             'listing' => Listing::class,
             'listing_question' => ListingQuestion::class, // F21: reportable (F19), notifiable subject (F17)
             'order' => Order::class,
+            'payment' => Payment::class, // F20: the source of a refund
             'rental' => Rental::class,
             'service_booking' => ServiceBooking::class,
             'report' => Report::class,

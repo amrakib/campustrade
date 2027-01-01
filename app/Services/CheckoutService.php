@@ -175,17 +175,15 @@ class CheckoutService
                 return false;
             }
 
-            $locked->forceFill(['status' => $status])->save();
-
             $orders = $locked->orders()->where('status', OrderStatus::PendingPayment)->with('items')->get();
             $orders->each(fn (Order $order) => $order->transitionTo(OrderStatus::Cancelled, null, $note));
 
             $ids = $orders->flatMap->items->pluck('listing_id')->all();
             Listing::lockForCheckout($ids); // id-ordered row locks first, like start(), so a concurrent checkout can't deadlock
-            Listing::query()
-                ->whereIn('id', $ids)
-                ->where('status', ListingStatus::Reserved)
-                ->update(['status' => ListingStatus::Active, 'reserved_until' => null]);
+            Listing::putBackOnSale($ids, ListingStatus::Reserved);
+
+            // Saved after the listings are locked: saving frees the coupon use (F15), and start() locks listings before coupons.
+            $locked->forceFill(['status' => $status])->save();
 
             return true;
         });

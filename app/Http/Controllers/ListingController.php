@@ -37,7 +37,7 @@ class ListingController extends Controller
     /** My listings: every listing I posted, newest first, filtered by status, with a count per filter. */
     public function mine(Request $request): View
     {
-        $show = array_key_exists((string) $request->query('show'), self::MINE_FILTERS) ? $request->query('show') : 'all';
+        $show = in_array($request->query('show'), array_keys(self::MINE_FILTERS), true) ? $request->query('show') : 'all';
         $statuses = self::MINE_FILTERS[$show];
         $user = $request->user();
 

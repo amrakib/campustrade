@@ -32,6 +32,15 @@ class ServiceBookingPolicy
         return $this->view($user, $booking) && $booking->roomIsOpen();
     }
 
+    /** F18: the student reviews the provider once the session took place. */
+    public function review(User $user, ServiceBooking $booking): bool
+    {
+        return $booking->isStudent($user)
+            && $booking->status === ServiceBookingStatus::Completed
+            && ! $user->isSuspended()
+            && ! $booking->review()->exists();
+    }
+
     /** The provider closes the session (completed or no-show) once it has started. */
     public function finish(User $user, ServiceBooking $booking): bool
     {

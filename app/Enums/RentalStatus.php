@@ -14,9 +14,9 @@ enum RentalStatus: string
     case Returned = 'returned';   // returned and settled (F12)
     case Cancelled = 'cancelled';
 
-    /** Every status except Cancelled occupies the date range (F11 exclusion constraint). */
-    public function blocksDates(): bool
+    /** The statuses that occupy their dates; the same rule as the rentals_no_overlap constraint (F11). @return list<self> */
+    public static function blocking(): array
     {
-        return $this !== self::Cancelled;
+        return [self::PendingPayment, self::Confirmed, self::Active];
     }
 }

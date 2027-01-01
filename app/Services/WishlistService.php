@@ -59,30 +59,27 @@ class WishlistService
     }
 
     /** A saved listing got cheaper: tell everyone who saved it, with the old and the new price. */
-    public function announcePriceDrop(Listing $listing, string|int|float $oldPrice, string|int|float $newPrice): int
+    public function announcePriceDrop(Listing $listing, string|int|float $oldPrice, string|int|float $newPrice): void
     {
         $old = CartSummary::moneyFromDecimal($oldPrice);
         $new = CartSummary::moneyFromDecimal($newPrice);
 
-        return $this->tell($listing, 'Price drop on your wishlist',
+        $this->tell($listing, 'Price drop on your wishlist',
             "{$listing->title} dropped from {$old} to {$new}.");
     }
 
-    /** A saved listing was sold: tell everyone who saved it. */
-    public function announceSold(Listing $listing): int
+    /** A saved listing was sold: tell everyone who saved it, except the student who bought it. */
+    public function announceSold(Listing $listing, ?int $buyerId = null): void
     {
-        return $this->tell($listing, 'A saved item was sold', "{$listing->title} was sold.");
+        $this->tell($listing, 'A saved item was sold', "{$listing->title} was sold.", $buyerId);
     }
 
-    /** @return int how many students were told */
-    private function tell(Listing $listing, string $title, string $body): int
+    /** Once the change is saved for good: an alert must never come from a sale that was rolled back. */
+    private function tell(Listing $listing, string $title, string $body, ?int $exceptId = null): void
     {
-        $url = route('listings.show', $listing);
-        $watchers = $this->watchers($listing);
-
-        $watchers->each(fn (User $user) => $this->notifications->notify($user, 'wishlist', $title, $body, $url));
-
-        return $watchers->count();
+        DB::afterCommit(fn () => $this->watchers($listing)
+            ->reject(fn (User $user) => $user->id === $exceptId)
+            ->each(fn (User $user) => $this->notifications->notify($user, 'price_drop', $title, $body, route('listings.show', $listing))));
     }
 
     /** @return Collection<int, User> */

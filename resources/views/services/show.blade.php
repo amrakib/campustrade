@@ -21,6 +21,7 @@
         </div>
 
         <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div class="flex flex-col gap-6">
             <div class="plate h-fit overflow-hidden">
                 <div class="ornament-band h-3 border-t-0" aria-hidden="true"></div>
                 <div class="flex items-center gap-4 px-5 py-4">
@@ -47,12 +48,16 @@
                 </div>
             </div>
 
+            {{-- F18: the student rates the provider once the session took place; both sides see the review --}}
+            @include('reviews.panel', ['reviewable' => $booking, 'reviewerId' => $booking->student_id, 'reviewed' => $listing->seller, 'action' => route('service-bookings.review', $booking), 'noun' => 'session'])
+            </div>
+
             <aside class="plate order-first h-fit px-5 py-5 lg:order-none" aria-labelledby="status-title">
                 <h2 id="status-title" class="text-sm font-semibold text-ink-soft">Status</h2>
                 <x-service-booking-status :booking="$booking" class="mt-2 text-base" />
 
-                @if ($refundDue)
-                    <p class="mt-4 rounded-[var(--radius-control)] border-2 border-ink bg-marigold/30 px-3 py-2 text-sm font-semibold">Your payment arrived after the session was released. Refund due: {{ $price }}</p>
+                @if ($refunded)
+                    <p class="mt-4 rounded-[var(--radius-control)] border-2 border-ink bg-marigold/30 px-3 py-2 text-sm font-semibold">This session was cancelled. <span class="numerals">{{ $price }}</span> went back to {{ $isProvider ? "the student's" : 'your' }} wallet.</p>
                 @elseif ($booking->awaitsPayment())
                     <p class="mt-4 text-sm text-ink-soft">The payment hasn't finished yet. The session is held for {{ config('campustrade.checkout_hold_minutes') }} minutes.</p>
                 @elseif ($status === ServiceBookingStatus::Cancelled && $booking->meeting_url === null)
@@ -62,9 +67,6 @@
                     @endunless
                 @elseif ($status === ServiceBookingStatus::Cancelled)
                     <p class="mt-4 text-sm text-ink-soft">Cancelled on {{ $booking->cancelled_at?->format('j M, g:i A') }}.</p>
-                    @if ($booking->payment)
-                        <p class="mt-3 rounded-[var(--radius-control)] border-2 border-ink bg-tin px-3 py-2 text-sm font-semibold">Refund to the student: <span class="numerals">{{ $price }}</span></p>
-                    @endif
                 @elseif ($status === ServiceBookingStatus::Completed)
                     <p class="mt-4 text-sm text-ink-soft">This session took place.</p>
                 @elseif ($status === ServiceBookingStatus::NoShow)

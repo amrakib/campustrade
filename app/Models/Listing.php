@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Listing extends Model
 {
@@ -183,6 +184,20 @@ class Listing extends Model
         return $this->orderItems()
             ->whereHas('order', fn (Builder $q) => $q->whereIn('status', $activeStatuses))
             ->exists();
+    }
+
+    /**
+     * Put held or sold listings back on the board after a payment or order fell through. A suspended seller's
+     * go to "withdrawn" instead (F19). Call inside the transaction, after lockForCheckout().
+     *
+     * @param  list<int>  $ids
+     */
+    public static function putBackOnSale(array $ids, ListingStatus $from): void
+    {
+        static::query()->whereIn('id', $ids)->where('status', $from)->update([
+            'status' => DB::raw("CASE WHEN EXISTS (SELECT 1 FROM users WHERE users.id = listings.user_id AND users.suspended_at IS NOT NULL) THEN 'withdrawn' ELSE 'active' END"),
+            'reserved_until' => null,
+        ]);
     }
 
     /**

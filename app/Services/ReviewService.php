@@ -7,17 +7,18 @@ use App\Models\Listing;
 use App\Models\Order;
 use App\Models\Rental;
 use App\Models\Review;
+use App\Models\ServiceBooking;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * F18: the buyer of a completed order, or the renter of a returned rental, reviews the seller or owner, once.
+ * F18: the buyer of a completed order, the renter of a returned rental or the student of a completed session reviews
+ * the seller, owner or provider, once.
  * The trust score is recalculated in the same transaction, so it is already up to date when the reviewer sees the
  * page. The reviewed student's row is locked first, so two reviews landing together cannot overwrite each other's
- * score. A service booking (F13) can join with one more small method: the table, score and seller page handle any
- * "reviewable".
+ * score.
  */
 class ReviewService
 {
@@ -44,6 +45,19 @@ class ReviewService
             about: "the rental of {$listing->title}",
             noun: 'rental',
             notReady: 'You can review the owner once the item is returned.',
+        );
+    }
+
+    public function reviewBooking(ServiceBooking $booking, User $student, int $rating, ?string $comment): Review
+    {
+        $listing = $booking->loadMissing('slot.listing')->slot->listing;
+
+        return $this->post(
+            ServiceBooking::class, $booking->id, $student, $rating, $comment,
+            sellerIdOf: fn () => $listing->user_id,
+            about: "the session {$listing->title}",
+            noun: 'session',
+            notReady: 'You can review the provider once the session is completed.',
         );
     }
 

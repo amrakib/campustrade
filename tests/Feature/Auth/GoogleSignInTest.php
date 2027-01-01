@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\InvalidStateException;
 use Laravel\Socialite\Two\User as GoogleUser;
@@ -44,6 +45,19 @@ it('signs in an existing student, and counts Google as proof of their address', 
     expect($existing->fresh()->hasVerifiedEmail())->toBeTrue()
         ->and(User::count())->toBe(1)
         ->and($existing->fresh()->name)->toBe('Rafi'); // their own name stays
+});
+
+it('locks out whoever signed up with the address before its owner proved it', function () {
+    $squatted = User::factory()->unverified()->create(['email' => 'rafi@g.bracu.ac.bd', 'password' => 'squatter-password']);
+    $own = User::factory()->create(['email' => 'mim@g.bracu.ac.bd', 'password' => 'my-own-password']);
+
+    googleSays('rafi@g.bracu.ac.bd');
+    $this->get(route('auth.google.callback'));
+    googleSays('mim@g.bracu.ac.bd');
+    $this->get(route('auth.google.callback'));
+
+    expect(Hash::check('squatter-password', $squatted->fresh()->password))->toBeFalse()
+        ->and(Hash::check('my-own-password', $own->fresh()->password))->toBeTrue(); // a verified account keeps its password
 });
 
 it('refuses a Google account that is not a university address, or that Google has not verified', function (string $email, bool $verified) {

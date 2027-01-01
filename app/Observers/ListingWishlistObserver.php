@@ -9,7 +9,8 @@ use App\Services\WishlistService;
 
 /**
  * F14: watches every saved Listing for the two events a wishlist cares about, wherever in the app
- * they happen (the seller edits the price, an order marks it sold): a lower price, and a sale.
+ * they happen on a Listing model: a lower price, and a sale the seller marks. (A sale through checkout updates many
+ * rows at once, which fires no model events, so PaymentCallbackService announces those itself.)
  * Registered in AppServiceProvider::boot().
  */
 class ListingWishlistObserver

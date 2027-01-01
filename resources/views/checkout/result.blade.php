@@ -31,7 +31,7 @@
         @elseif ($payment->status === PaymentStatus::Paid)
             <h1 id="result-title" class="sign-paint text-4xl md:text-5xl">Sold before you paid</h1>
             <div class="plate mt-8 flex flex-col gap-3 px-6 py-8" role="status">
-                <p class="text-lg font-bold">Your payment of {{ CartSummary::moneyFromDecimal($payment->amount) }} arrived after the items were sold, so no order was placed. A refund is due to you.</p>
+                <p class="text-lg font-bold">Your payment of {{ CartSummary::moneyFromDecimal($payment->amount) }} arrived after the items were sold, so no order was placed. The full amount is in your <a href="{{ route('wallet.show') }}" class="link-paint text-cobalt underline">wallet</a>.</p>
                 @foreach ($cancelled->pluck('cancellation_reason')->filter()->unique() as $reason)
                     <p class="text-ink-soft">{{ $reason }}</p>
                 @endforeach

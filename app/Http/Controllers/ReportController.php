@@ -19,8 +19,8 @@ class ReportController extends Controller
 
     public function create(Request $request): View
     {
-        $type = (string) $request->query('type');
-        $target = $this->reports->find($type, (int) $request->query('id'));
+        $type = $request->query('type');
+        $target = is_string($type) ? $this->reports->find($type, $request->integer('id')) : null;
 
         // A listing the student cannot see is not theirs to report either.
         abort_if($target === null || ($target instanceof Listing && Gate::denies('view', $target)), 404);

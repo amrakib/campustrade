@@ -126,3 +126,14 @@ it('brings a rejected answer back to its question', function () {
         ->assertSessionHasErrors('answer')
         ->assertRedirect(route('listings.show', $question->listing).'#question-'.$question->id);
 });
+
+it('leaves the seller and then the asker an alert, in case they are offline', function () {
+    $listing = Listing::factory()->create(['title' => 'Desk lamp']);
+    $student = User::factory()->create();
+
+    ask($student, $listing);
+    $this->actingAs($listing->seller)->put(route('questions.answer', $listing->questions()->sole()), ['answer' => 'Yes, it is.']);
+
+    expect($listing->seller->notifications()->sole()->data['title'])->toBe('New question')
+        ->and($student->notifications()->sole()->data['title'])->toBe('Your question was answered');
+});

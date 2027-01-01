@@ -35,6 +35,10 @@
                         <span class="font-bold">Total</span>
                         <span class="numerals text-xl font-extrabold">{{ $total }}</span>
                     </div>
+                    {{-- F15: only the buyer's payment is smaller; the seller is paid from the full price --}}
+                    @if ($discount && $order->buyer_id === auth()->id())
+                        <p class="numerals flex justify-between gap-3 bg-tin px-5 pb-3 text-sm text-ink-soft"><span>Coupon −{{ $discount }}</span><span>You paid <strong class="text-ink">{{ $paid }}</strong></span></p>
+                    @endif
                 </div>
 
                 {{-- F10: where and when to meet. Shown once the seller confirms; either side proposes, the other agrees. --}}
@@ -135,8 +139,8 @@
                 <h2 id="status-title" class="text-sm font-semibold text-ink-soft">Status</h2>
                 <x-order-status :status="$order->status" class="mt-2 text-base" />
 
-                @if ($refundDue)
-                    <p class="mt-4 rounded-[var(--radius-control)] border-2 border-ink bg-marigold/30 px-3 py-2 text-sm font-semibold">Refund due: {{ $refundDue }}</p>
+                @if ($refunded)
+                    <p class="mt-4 rounded-[var(--radius-control)] border-2 border-ink bg-marigold/30 px-3 py-2 text-sm font-semibold">{{ $refunded }} went back to {{ $order->buyer_id === auth()->id() ? 'your' : "the buyer's" }} wallet.</p>
                 @endif
 
                 @php $confirmed = $order->status === \App\Enums\OrderStatus::Confirmed; @endphp
@@ -188,7 +192,7 @@
                                 @error('reason')
                                     <p class="text-sm font-semibold text-danger" role="alert">{{ $message }}</p>
                                 @enderror
-                                <p class="text-xs text-ink-soft">The items go back on sale and a refund becomes due.</p>
+                                <p class="text-xs text-ink-soft">The items go back on sale and the buyer's money goes to their wallet.</p>
                                 <button type="submit" class="btn-paint w-full bg-danger text-white">Yes, cancel the order</button>
                                 <button type="button" class="link-paint self-center text-sm font-semibold text-cobalt underline" @click="open = false">Keep the order</button>
                             </form>

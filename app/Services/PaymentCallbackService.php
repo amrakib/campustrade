@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ListingStatus;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentPurpose;
 use App\Enums\PaymentStatus;
 use App\Exceptions\PaymentGatewayError;
 use App\Models\CartItem;
@@ -19,9 +20,14 @@ use InvalidArgumentException;
 /** F7: turn a gateway callback (success, fail, cancel) into order and listing changes. Safe to call twice. */
 class PaymentCallbackService
 {
-    private const REFUND_NOTE = 'Items were sold before your payment arrived; refund due';
+    private const REFUND_NOTE = 'Items were sold before your payment arrived; refunded to your wallet';
 
-    public function __construct(private PaymentGateway $gateway, private CheckoutService $checkout) {}
+    public function __construct(
+        private PaymentGateway $gateway,
+        private CheckoutService $checkout,
+        private WalletService $wallets,
+        private WishlistService $wishlist,
+    ) {}
 
     /** @param  'success'|'fail'|'cancel'  $outcome */
     public function handle(string $tranId, string $outcome, array $payload): ?Payment
@@ -87,8 +93,8 @@ class PaymentCallbackService
             $listings = Listing::lockForCheckout($orders->flatMap->items->pluck('listing_id')->all());
             $wanted = $late ? ListingStatus::Active : ListingStatus::Reserved;
             $free = $listings->every(fn (Listing $l) => $l->status === $wanted)
-                // A late payment gets orders at today's prices, so they must still add up to what was paid.
-                && (! $late || array_sum(array_column(Offer::pricesFor($locked->user, $listings), 'poisha')) === CartSummary::poisha($locked->amount));
+                // A late payment gets orders at today's prices, so they must still add up to the same total (before any coupon).
+                && (! $late || array_sum(array_column(Offer::pricesFor($locked->user, $listings), 'poisha')) === CartSummary::poisha($locked->subtotal));
 
             $locked->forceFill([
                 'status' => PaymentStatus::Paid,
@@ -103,6 +109,7 @@ class PaymentCallbackService
                     ->each(fn (Order $o) => $o->transitionTo(OrderStatus::Placed));
                 Listing::whereIn('id', $listings->modelKeys())->update(['status' => ListingStatus::Sold, 'reserved_until' => null]);
                 CartItem::where('user_id', $locked->user_id)->whereIn('listing_id', $listings->modelKeys())->delete();
+                $listings->each(fn (Listing $l) => $this->wishlist->announceSold($l, $locked->user_id)); // F14
 
                 return;
             }
@@ -110,8 +117,7 @@ class PaymentCallbackService
             // Free whatever is still held for this payment; nothing else will release it now.
             // A late payment holds nothing: any reserved listing belongs to another buyer.
             if (! $late) {
-                Listing::whereIn('id', $listings->modelKeys())->where('status', ListingStatus::Reserved)
-                    ->update(['status' => ListingStatus::Active, 'reserved_until' => null]);
+                Listing::putBackOnSale($listings->modelKeys(), ListingStatus::Reserved);
             }
 
             foreach ($orders as $order) {
@@ -120,6 +126,11 @@ class PaymentCallbackService
                 } elseif (! $order->status->isFinal()) {
                     $order->transitionTo(OrderStatus::Cancelled, null, self::REFUND_NOTE);
                 }
+            }
+
+            // Rentals and service bookings refund a late payment themselves, when they follow it (syncPayment).
+            if ($locked->purpose === PaymentPurpose::Checkout) {
+                $this->wallets->refundPayment($locked, 'the items were sold before your payment arrived');
             }
         });
     }

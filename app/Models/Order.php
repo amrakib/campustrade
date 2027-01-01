@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\OrderStatus;
 use App\Events\OrderStatusChanged;
 use App\Exceptions\InvalidOrderTransition;
+use App\Services\CartSummary;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -152,6 +153,17 @@ class Order extends Model
             ->orWhere(fn (Builder $cancelled) => $cancelled
                 ->where('status', OrderStatus::Cancelled)
                 ->whereHas('statusHistories', fn (Builder $history) => $history->where('to_status', OrderStatus::Placed))));
+    }
+
+    /**
+     * F15/F20: what the buyer really paid for this order, in poisha: its share of the payment, so a coupon counts.
+     * Rounded down, so the orders of one payment never add up to more than it. Load payment first.
+     */
+    public function paidPoisha(): int
+    {
+        $subtotal = CartSummary::poisha($this->payment->subtotal);
+
+        return $subtotal === 0 ? 0 : intdiv(CartSummary::poisha($this->payment->amount) * CartSummary::poisha($this->subtotal), $subtotal);
     }
 
     public function isHandoverLocked(): bool

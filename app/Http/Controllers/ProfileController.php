@@ -50,6 +50,11 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        // F19: otherwise a suspended student could delete the account and sign up again with the same email.
+        if ($user->isSuspended()) {
+            return back()->withErrors(['password' => "A suspended account can't be deleted."], 'userDeletion');
+        }
+
         // Log out first: logging out saves the user, which would re-create a deleted row.
         Auth::logout();
 

@@ -81,7 +81,7 @@ class OrderService
         });
     }
 
-    /** Cancel, and put the items back on sale. The buyer has already paid, so a refund becomes due. */
+    /** Cancel, and put the items back on sale. The buyer has already paid, so the money goes to their wallet. */
     public function cancel(Order $order, User $actor, ?string $reason): Order
     {
         $note = filled($reason) ? trim($reason)
@@ -93,8 +93,9 @@ class OrderService
             // Order row first (locked in act()), then its listings, in id order.
             $ids = $o->items()->pluck('listing_id')->all();
             Listing::lockForCheckout($ids);
-            Listing::whereIn('id', $ids)->where('status', ListingStatus::Sold)
-                ->update(['status' => ListingStatus::Active, 'reserved_until' => null]);
+            Listing::putBackOnSale($ids, ListingStatus::Sold);
+
+            $this->wallets->refundOrder($o); // F20
         });
     }
 

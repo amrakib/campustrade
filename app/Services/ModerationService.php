@@ -25,7 +25,7 @@ use Illuminate\Support\Str;
  */
 class ModerationService
 {
-    public function __construct(private readonly NotificationService $notifications) {}
+    public function __construct(private readonly NotificationService $notifications, private readonly LiveUpdates $live) {}
 
     public function dismiss(Report $report, User $admin, ?string $note): void
     {
@@ -66,9 +66,16 @@ class ModerationService
     public function suspendFromReport(Report $report, User $admin, string $note): void
     {
         $this->resolve($report, $admin, AdminActionType::Suspend, $note, function (Report $r) use ($note) {
-            $user = User::query()->lockForUpdate()->find($this->offender($r)->id);
+            $offender = $this->offender($r);
 
+            // A suspended student cannot sell, so what they have on sale leaves the board. Listings are locked before
+            // the user, the order checkout uses. Orders and bookings already paid for still go ahead.
+            $ids = Listing::active()->where('user_id', $offender->id)->orderBy('id')->lockForUpdate()->pluck('id');
+            $user = User::query()->lockForUpdate()->find($offender->id);
             $this->suspendUser($user, $note);
+
+            Listing::query()->whereIn('id', $ids)->update(['status' => ListingStatus::Withdrawn]);
+            $this->live->listings($ids);
 
             return $user;
         });
@@ -90,7 +97,7 @@ class ModerationService
         });
 
         $this->notifications->notify($target, 'moderation', 'Your account is active again',
-            'An admin lifted your suspension. You can list and buy again.', null, email: true);
+            'An admin lifted your suspension. You can list and buy again. Put your listings back on sale from My listings.', null, email: true);
     }
 
     // ---- internals ---------------------------------------------------------------------------------------
@@ -212,7 +219,7 @@ class ModerationService
         [$title, $body] = match ($action) {
             AdminActionType::Warn => ['A warning from the moderators', "A report about you was upheld. Please follow the rules. Moderator's note: {$note}"],
             AdminActionType::RemoveListing => ['A listing of yours was removed', "A moderator removed \"{$this->titleOf($subject)}\". Moderator's note: {$note}"],
-            AdminActionType::Suspend => ['Your account is suspended', "You can't list or buy until an admin lifts this. Moderator's note: {$note}"],
+            AdminActionType::Suspend => ['Your account is suspended', "You can't list or buy until an admin lifts this, and your listings are off the board. Moderator's note: {$note}"],
             default => [null, null],
         };
 

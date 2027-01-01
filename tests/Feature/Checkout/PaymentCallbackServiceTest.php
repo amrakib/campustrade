@@ -142,7 +142,7 @@ it('late success completes when the items are still free', function () {
         ->and($this->listings->every(fn ($l) => $l->fresh()->status === ListingStatus::Sold))->toBeTrue();
 });
 
-it('late success with an item sold meanwhile records a refund due', function () {
+it('late success with an item sold meanwhile refunds the buyer', function () {
     $this->travel(16)->minutes();
     app(CheckoutService::class)->releaseExpired();
     $this->listings[0]->forceFill(['status' => ListingStatus::Sold])->save();
@@ -151,11 +151,11 @@ it('late success with an item sold meanwhile records a refund due', function () 
 
     expect($payment->status)->toBe(PaymentStatus::Paid)
         ->and($payment->orders->every(fn ($o) => $o->status === OrderStatus::Cancelled
-            && $o->cancellation_reason === 'Items were sold before your payment arrived; refund due'))->toBeTrue()
+            && $o->cancellation_reason === 'Items were sold before your payment arrived; refunded to your wallet'))->toBeTrue()
         ->and($this->listings[1]->fresh()->status)->toBe(ListingStatus::Active);
 });
 
-it('late success after a price change records a refund due', function () {
+it('late success after a price change refunds the buyer', function () {
     $this->travel(16)->minutes();
     app(CheckoutService::class)->releaseExpired();
     $this->listings[0]->forceFill(['price' => 1900])->save();
@@ -164,7 +164,7 @@ it('late success after a price change records a refund due', function () {
 
     expect($payment->status)->toBe(PaymentStatus::Paid)
         ->and($payment->orders->every(fn ($o) => $o->status === OrderStatus::Cancelled
-            && $o->cancellation_reason === 'Items were sold before your payment arrived; refund due'))->toBeTrue()
+            && $o->cancellation_reason === 'Items were sold before your payment arrived; refunded to your wallet'))->toBeTrue()
         ->and($this->listings->every(fn ($l) => $l->fresh()->status === ListingStatus::Active))->toBeTrue();
 });
 
@@ -175,7 +175,7 @@ it('success with an item gone frees the other held items', function () {
 
     expect($payment->status)->toBe(PaymentStatus::Paid)
         ->and($payment->orders->every(fn ($o) => $o->status === OrderStatus::Cancelled
-            && $o->cancellation_reason === 'Items were sold before your payment arrived; refund due'))->toBeTrue();
+            && $o->cancellation_reason === 'Items were sold before your payment arrived; refunded to your wallet'))->toBeTrue();
     $other = $this->listings[1]->fresh();
     expect($other->status)->toBe(ListingStatus::Active)->and($other->reserved_until)->toBeNull();
 });
@@ -196,7 +196,7 @@ it('late success never frees an item another buyer has since reserved', function
 
     $held = $this->listings[0]->fresh();
     expect($payment->status)->toBe(PaymentStatus::Paid)
-        ->and($payment->orders->every(fn ($o) => $o->cancellation_reason === 'Items were sold before your payment arrived; refund due'))->toBeTrue()
+        ->and($payment->orders->every(fn ($o) => $o->cancellation_reason === 'Items were sold before your payment arrived; refunded to your wallet'))->toBeTrue()
         ->and($held->status)->toBe(ListingStatus::Reserved)
         ->and($held->reserved_until->equalTo($until))->toBeTrue();
 });
@@ -210,7 +210,7 @@ it('a paid callback on a payment replaced by a second checkout records a refund 
 
     expect($payment->status)->toBe(PaymentStatus::Paid)
         ->and($payment->orders->every(fn ($o) => $o->status === OrderStatus::Cancelled
-            && $o->cancellation_reason === 'Items were sold before your payment arrived; refund due'))->toBeTrue()
+            && $o->cancellation_reason === 'Items were sold before your payment arrived; refunded to your wallet'))->toBeTrue()
         ->and($second->fresh()->status)->toBe(PaymentStatus::Initiated);
     foreach ($this->listings as $listing) {
         $held = $listing->fresh();
@@ -228,7 +228,7 @@ it('a paid callback on a cancelled payment with the items still free places fres
         ->and($this->listings->every(fn ($l) => $l->fresh()->status === ListingStatus::Sold))->toBeTrue();
 });
 
-it('a paid callback on a failed payment with an item sold meanwhile records a refund due', function () {
+it('a paid callback on a failed payment with an item sold meanwhile refunds the buyer', function () {
     app(PaymentCallbackService::class)->handle($this->payment->tran_id, 'fail', []);
     $this->listings[0]->forceFill(['status' => ListingStatus::Sold])->save();
 
@@ -236,5 +236,5 @@ it('a paid callback on a failed payment with an item sold meanwhile records a re
 
     expect($payment->status)->toBe(PaymentStatus::Paid)
         ->and($payment->orders->every(fn ($o) => $o->status === OrderStatus::Cancelled
-            && $o->cancellation_reason === 'Items were sold before your payment arrived; refund due'))->toBeTrue();
+            && $o->cancellation_reason === 'Items were sold before your payment arrived; refunded to your wallet'))->toBeTrue();
 });

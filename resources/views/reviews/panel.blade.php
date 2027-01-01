@@ -1,11 +1,11 @@
 {{--
-    F18: the review of a completed order or a returned rental. Everyone on it sees the review once posted; until
+    F18: the review of a completed order, a returned rental or a completed session. Everyone on it sees the review once posted; until
     then the reviewer gets the form. Needs:
-      $reviewable  the order or rental, with ->review and ->review.reviewer loaded
-      $reviewerId  the id of the student who may write the review (the buyer or the renter)
-      $reviewed    the student being reviewed (the seller or the owner), loaded
+      $reviewable  the order, rental or service booking, with ->review and ->review.reviewer loaded
+      $reviewerId  the id of the student who may write the review (the buyer, renter or student)
+      $reviewed    the student being reviewed (the seller, owner or provider), loaded
       $action      the URL the form posts to
-      $noun        "order" or "rental"
+      $noun        "order", "rental" or "session"
 --}}
 @php
     $review = $reviewable->review;

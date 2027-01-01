@@ -1,10 +1,14 @@
 <?php
 
 use App\Enums\ListingStatus;
+use App\Models\CartItem;
 use App\Models\Listing;
 use App\Models\User;
 use App\Models\Wishlist;
+use App\Services\CheckoutService;
+use App\Services\PaymentCallbackService;
 use App\Services\WishlistService;
+use Illuminate\Support\Facades\DB;
 
 /* F14: save listings; a price drop (old and new price shown) or a sale of a saved one notifies the saver. */
 
@@ -159,4 +163,27 @@ it('links the alert to the listing', function () {
     $this->camera->update(['price' => 900]);
 
     expect(json_encode($this->fan->notifications()->first()->data))->toContain('listings\/'.$this->camera->id);
+});
+
+it('tells the savers, but not the buyer, when the listing is bought through checkout', function () {
+    app(WishlistService::class)->save($this->fan, $this->camera);
+    app(WishlistService::class)->save($this->other, $this->camera);
+    (new CartItem)->forceFill(['user_id' => $this->other->id, 'listing_id' => $this->camera->id])->save();
+    $payment = app(CheckoutService::class)->start($this->other, [$this->camera->id], 120000);
+
+    app(PaymentCallbackService::class)->handle($payment->tran_id, 'success', ['val_id' => 'FAKE-'.$payment->tran_id]);
+
+    expect(alertsOf($this->fan))->toBe(['Used calculator was sold.'])
+        ->and(alertsOf($this->other))->not->toContain('Used calculator was sold.');
+});
+
+it('sends no alert for a change that is rolled back', function () {
+    app(WishlistService::class)->save($this->fan, $this->camera);
+
+    rescue(fn () => DB::transaction(function () {
+        $this->camera->update(['price' => 900]);
+        throw new RuntimeException('something failed');
+    }), report: false);
+
+    expect(alertsOf($this->fan))->toBeEmpty();
 });

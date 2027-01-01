@@ -120,3 +120,7 @@ it('offers the report link on other students\' listings only', function () {
     $this->actingAs($this->reporter)->get(route('listings.show', $this->listing))->assertOk()->assertSee('Report this listing');
     $this->actingAs($this->seller)->get(route('listings.show', $this->listing))->assertOk()->assertDontSee('Report this listing');
 });
+
+it('answers a broken report link with a 404', function (string $query) {
+    $this->actingAs(User::factory()->create())->get('/report?'.$query)->assertNotFound();
+})->with(['', 'type[]=listing&id=1', 'type=listing&id[]=1', 'type=nothing&id=1']);

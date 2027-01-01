@@ -109,3 +109,11 @@ test('an account with payments is kept and the student is told why', function ()
     $this->assertAuthenticated();
     expect($user->fresh())->not->toBeNull();
 });
+
+test('a suspended student cannot delete the account to start over', function () {
+    $user = User::factory()->create(['suspended_at' => now()]);
+
+    $this->actingAs($user)->from('/profile')->delete('/profile', ['password' => 'password'])->assertSessionHasErrorsIn('userDeletion', 'password');
+
+    expect($user->fresh())->not->toBeNull();
+});

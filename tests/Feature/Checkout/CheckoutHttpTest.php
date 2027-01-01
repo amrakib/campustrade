@@ -169,7 +169,7 @@ it('result page for a failed payment says the items are back on the board', func
         ->assertSee('back on the board');
 });
 
-it('result page for a paid payment with no placed orders says a refund is due', function () {
+it('result page for a paid payment with no placed orders says the money is in the wallet', function () {
     $payment = ($this->payment)();
     app(CheckoutService::class)->cancel($payment, PaymentStatus::Expired, 'Payment not completed in 15 minutes');
     $payment->forceFill(['status' => PaymentStatus::Paid])->save();
@@ -177,7 +177,7 @@ it('result page for a paid payment with no placed orders says a refund is due', 
 
     $this->actingAs($this->buyer)->get(route('checkout.result', $payment->tran_id))
         ->assertOk()
-        ->assertSee('refund')
+        ->assertSee(route('wallet.show'))
         ->assertSee('Sold before the payment arrived')
         ->assertDontSee('Order placed');
 });

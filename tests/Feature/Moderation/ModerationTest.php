@@ -1,11 +1,13 @@
 <?php
 
+use App\Enums\ListingStatus;
 use App\Models\AdminAction;
 use App\Models\Listing;
 use App\Models\Rental;
 use App\Models\Report;
 use App\Models\User;
 use App\Services\NavCounts;
+use App\Services\OrderService;
 
 /* F19 Moderation: the admin queue, the four decisions, suspension, and the audit log. */
 
@@ -44,7 +46,7 @@ it('keeps the admin pages for admins', function (string $route) {
     $this->get(route($route))->assertRedirect(route('login'));
     $this->actingAs($this->seller)->get(route($route))->assertForbidden();
     $this->actingAs($this->admin)->get(route($route))->assertOk();
-})->with(['admin.reports.index', 'admin.payouts.index', 'admin.users.index', 'admin.log.index']);
+})->with(['admin.reports.index', 'admin.payouts.index', 'admin.users.index', 'admin.coupons.index', 'admin.log.index']);
 
 it('sends /admin to the queue', function () {
     $this->actingAs($this->admin)->get('/admin')->assertRedirect(route('admin.reports.index'));
@@ -248,4 +250,17 @@ it('shows every admin action in the audit log', function () {
 
     $this->actingAs($this->admin)->get(route('admin.log.index'))
         ->assertOk()->assertSee('Warn')->assertSee('Ada Admin')->assertSee('Mehjabin Seller')->assertSee('Please follow the rules.');
+});
+
+it('takes a suspended seller off the board, and keeps them off when an order falls through', function () {
+    $sold = orderBetween($this->reporter, $this->seller, 'confirmed');
+    $other = Listing::factory()->create();
+
+    decide($this->report, ['action' => 'suspend', 'note' => 'Repeated scams']);
+
+    expect($this->listing->fresh()->status)->toBe(ListingStatus::Withdrawn)
+        ->and($other->fresh()->status)->toBe(ListingStatus::Active);
+
+    app(OrderService::class)->cancel($sold, $this->seller, null);
+    expect($sold->items->first()->listing->fresh()->status)->toBe(ListingStatus::Withdrawn);
 });
