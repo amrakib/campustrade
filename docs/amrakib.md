@@ -1641,3 +1641,29 @@ The rest is unchanged and still passing: every page on phone and desktop, cart, 
 - **Idempotent:** doing it twice has the same effect as once. A unique index on (type, source) means an order can never be refunded twice.
 - **Lock order:** if everyone locks payments, then listings, then the coupon, two requests can never wait for each other (a deadlock).
 - **After commit:** alerts are sent only when the change is really saved, so nobody hears about something that was rolled back.
+
+## 50. Second round of the final check: clicking everything, and tidier files
+
+**What:** I checked the site the way a stranger would. A small script opened every page as a guest, a buyer, a seller and an admin, pressed every button once and sent every form empty and full of nonsense. I also placed orders by hand in a real browser. That found seven more problems (numbers 23 to 29 in `check.md`).
+
+**Why the normal tests missed them:** a test checks what I thought of. Nobody had thought of `/listings/99999999999999999999999`: the number is longer than the database can hold, so the query itself failed and the page crashed.
+
+**The fixes that matter most:**
+- **Ids in addresses:** `Route::patterns()` at the top of `routes/web.php` says what an id looks like, once, for every route. It replaced about 50 copies of `->whereNumber(...)`.
+- **Text the database can't store** (a broken character, a null byte) is refused by the middleware `RejectBrokenText` before any controller runs.
+- **Who may trade:** 14 places asked "is this an admin?" or "is this student suspended?" in their own way, and five forgot the admin part. Now `User::canTrade()` and `User::tradeBan('buy')` answer it for everyone.
+- **Admins** land on the admin pages after signing in and see only the links they can use.
+
+**Tidier files:**
+- `resources/js/app.js` only starts things now. The board, cart, navbar and live updates have their own files, and the Alpine components are in `resources/js/components`.
+- `resources/css/app.css` keeps the colours and sizes; the rest is split by part of the page. I compared the built file before and after: the same 126 rules.
+- Every input uses one `.field` class instead of 17 pasted copies.
+- `axios` came with the starter kit and nothing used it. Without it the page script went from 140 kB to 75 kB.
+
+**How a request flows now:** browser → `RejectBrokenText` → the id rule on the route → sign-in and email checks → controller → policy (`canTrade`) → service → model.
+
+**Commands:** `php vendor/bin/pest --parallel --testsuite=Unit,Feature`, `npm install` (one package less), `npm run build`.
+
+**Concepts:**
+- **Middleware:** code every request passes through before it reaches a controller; the right place for a check that has nothing to do with one feature.
+- **One source of truth:** when a rule is written in 14 places, one of them will be wrong. Write it once and ask it.

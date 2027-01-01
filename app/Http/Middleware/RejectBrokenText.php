@@ -11,7 +11,7 @@ class RejectBrokenText
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $texts = [rawurldecode($request->path()), ...$request->query->all(), ...$request->request->all()];
+        $texts = [rawurldecode($request->path()), $request->query->all(), $request->request->all()];
 
         array_walk_recursive($texts, fn ($text) => abort_if(
             is_string($text) && (str_contains($text, "\0") || ! mb_check_encoding($text, 'UTF-8')), 400,

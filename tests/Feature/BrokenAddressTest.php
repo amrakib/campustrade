@@ -24,6 +24,10 @@ it('refuses text the database cannot store', function (string $query) {
     $this->get('/?q='.$query)->assertBadRequest();
 })->with(['broken character' => '%FF%FE', 'null byte' => 'a%00b']);
 
+it('checks the address even when the form has a field with the same name', function () {
+    $this->post('/login?email=%FF', ['email' => 'rafi@g.bracu.ac.bd', 'password' => 'password'])->assertBadRequest();
+});
+
 it('opens the reset page when the email in the link is broken', function () {
     $this->get('/reset-password/token?email[]=x')->assertOk();
 });

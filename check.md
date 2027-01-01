@@ -42,6 +42,13 @@ the first unticked box. Tick a box only after its test passes.
 | 20 | F14, F11, F13, F20 | On phones the wallet scrolled sideways, and rows of the wishlist, rentals and sessions were squashed | their `index` and `show` pages |
 | 21 | F14/F15 | The same success message showed twice | `wishlist/index`, `admin/coupons/index` |
 | 22 | Packages | Known security problems in 14 PHP packages (Laravel, Symfony, Guzzle and others) and in axios | `composer.lock`, `package-lock.json` |
+| 23 | Every page with an id | An address with a made-up long id (`/listings/999…`) or a broken character in the search crashed the page (500) | `routes/web.php` (one id rule), `RejectBrokenText` |
+| 24 | F6, F7, F11, F13, F14 | Admin accounts could buy, rent, book and save; a refund would land in a wallet they can't withdraw from | `User::tradeBan`, used by every policy and service |
+| 25 | Admin | Signing in as an admin opened the student board, with a menu of student pages that led to errors | `/dashboard`, `layouts/site.blade.php` |
+| 26 | Sign-up | Opening the link in the verification email said nothing about it having worked | `VerifyEmailController` |
+| 27 | Errors | An expired form (419) or too many tries (429) showed a plain grey page | `resources/views/errors` |
+| 28 | F1, F10 | The photo limit in `config/campustrade.php` was ignored; a copy in the code was used | `ListingRequest`, `ProposeMeetupRequest` |
+| 29 | F1 | On tablets the photo filled the screen and hid the price and the buy button | `listings/show.blade.php` |
 
 ## 3. Organised
 - [x] Routes in feature order, F1 to F21; every admin route in the `admin` group (`routes/web.php`)
@@ -50,18 +57,23 @@ the first unticked box. Tick a box only after its test passes.
 - [x] One list of links for the desktop and phone menus (`layouts/site.blade.php`)
 - [x] Unused starter files removed (old layout, old menu, empty dashboard page)
 - [x] No queries or money maths left in the pages
+- [x] `app.js` (456 lines) split: one file per part, Alpine components in `resources/js/components`
+- [x] `app.css` (1,267 lines) split: one file per part of the look; the built file has the same rules as before
+- [x] One `.field` style for every input instead of 17 copies
+- [x] Unused code removed: `axios` (the page script is half the size), one query scope, one factory state
 
 ## 4. Checked
 - [x] Every controller, service and policy read again, old and new
-- [x] All automated tests pass on the updated packages: 786 unit and feature, 1 concurrency, 5 browser
+- [x] All automated tests pass on the updated packages: 805 unit and feature, 1 concurrency, 5 browser
 - [x] A full walk through the site in a real browser as every kind of user: 144 of 144 steps pass
 - [x] Every page opened on phone and desktop: no errors, no sideways scrolling
+- [x] Every button pressed and every form sent empty and with nonsense, as a guest, buyer, seller, admin, suspended and unverified student
+- [x] Paid once and declined once through the real SSLCommerz sandbox (test card): the order is placed, or the item goes back on sale
 - [x] `composer audit` and `npm audit`: nothing open
 - [x] ERD matches the database
 
 ## 5. Still to do
 - [ ] On each laptop after `git pull`: `composer install`, `npm install`, `npm run build`, `php artisan migrate`
-- [ ] Pay once through the real SSLCommerz sandbox (`PAYMENT_GATEWAY=sslcommerz`); the checks above use the local payment page
 - [ ] Sign in once with a real university Google account
 - [ ] Real email is not set up: with `MAIL_MAILER=log`, emails are written to `storage/logs`
 - [ ] Decide as a team: SRS 205 mentions a student dashboard. Today, signing in opens the board and the menu links to everything
