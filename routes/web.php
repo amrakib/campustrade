@@ -3,6 +3,7 @@
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ConversationController;
+use App\Http\Controllers\CouponController;
 use App\Http\Controllers\FakeGatewayController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ListingActionController;
@@ -19,7 +20,10 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\RentalActionController;
 use App\Http\Controllers\RentalController;
+use App\Http\Controllers\ServiceBookingController;
+use App\Http\Controllers\ServiceSlotController;
 use App\Http\Controllers\WantedRequestController;
+use App\Http\Controllers\WishlistController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -97,6 +101,33 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // F12 Rental return: the owner hands the item over, then checks it back in and settles the deposit.
     Route::post('/rentals/{rental}/pick-up', [RentalActionController::class, 'pickUp'])->whereNumber('rental')->name('rentals.pick-up');
     Route::post('/rentals/{rental}/return', [RentalActionController::class, 'settle'])->whereNumber('rental')->name('rentals.return');
+
+    // F13 Service slots: the provider publishes weekly slots on a service listing.
+    Route::get('/listings/{listing}/slots', [ServiceSlotController::class, 'index'])->whereNumber('listing')->name('service-slots.index');
+    Route::post('/listings/{listing}/slots', [ServiceSlotController::class, 'store'])->whereNumber('listing')->name('service-slots.store');
+    Route::delete('/service-slots/{slot}', [ServiceSlotController::class, 'destroy'])->whereNumber('slot')->name('service-slots.destroy');
+
+    // F13 Service bookings: a student books one slot, joins the video room, or cancels (not within 2 hours).
+    Route::get('/service-bookings', [ServiceBookingController::class, 'index'])->name('service-bookings.index');
+    Route::get('/service-bookings/{booking}', [ServiceBookingController::class, 'show'])->whereNumber('booking')->name('service-bookings.show');
+    Route::get('/service-bookings/{booking}/room', [ServiceBookingController::class, 'room'])->whereNumber('booking')->name('service-bookings.room');
+    Route::post('/service-bookings/{booking}/cancel', [ServiceBookingController::class, 'cancel'])->whereNumber('booking')->name('service-bookings.cancel');
+    Route::post('/service-bookings/{booking}/finish', [ServiceBookingController::class, 'finish'])->whereNumber('booking')->name('service-bookings.finish');
+    Route::get('/listings/{listing}/book', [ServiceBookingController::class, 'create'])->whereNumber('listing')->name('service-bookings.create');
+    Route::post('/listings/{listing}/book', [ServiceBookingController::class, 'store'])->whereNumber('listing')->middleware('throttle:10,1')->name('service-bookings.store');
+
+    // F14 Wishlist: save listings; a price drop or a sale of a saved one arrives as a notification.
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+    Route::post('/listings/{listing}/wishlist', [WishlistController::class, 'store'])->whereNumber('listing')->middleware('throttle:30,1')->name('wishlist.store');
+    Route::delete('/listings/{listing}/wishlist', [WishlistController::class, 'destroy'])->whereNumber('listing')->name('wishlist.destroy');
+
+    // F15 Coupons: administrators manage the discount codes (students type a code at checkout, F7).
+    Route::get('/admin/coupons', [CouponController::class, 'index'])->name('admin.coupons.index');
+    Route::get('/admin/coupons/create', [CouponController::class, 'create'])->name('admin.coupons.create');
+    Route::post('/admin/coupons', [CouponController::class, 'store'])->name('admin.coupons.store');
+    Route::get('/admin/coupons/{coupon}/edit', [CouponController::class, 'edit'])->whereNumber('coupon')->name('admin.coupons.edit');
+    Route::put('/admin/coupons/{coupon}', [CouponController::class, 'update'])->whereNumber('coupon')->name('admin.coupons.update');
+    Route::post('/admin/coupons/{coupon}/toggle', [CouponController::class, 'toggle'])->whereNumber('coupon')->name('admin.coupons.toggle');
 
     // F10 Meetup
     Route::put('/orders/{order:number}/meetup', [MeetupController::class, 'propose'])->name('orders.meetup.propose');

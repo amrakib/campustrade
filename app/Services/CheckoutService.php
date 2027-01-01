@@ -29,11 +29,13 @@ class CheckoutService
      * Does not call the gateway; the controller does that after this succeeds.
      *
      * @param  list<int>  $listingIds
-     * @param  int  $expectedTotal  poisha total the review page showed
+     * @param  int  $expectedTotal  poisha total the review page showed (before any coupon)
+     * @param  string|null  $couponCode  F15: a discount code, checked and counted inside the same transaction
      *
      * @throws CheckoutRefusal
+     * @throws \Illuminate\Validation\ValidationException when the coupon is refused (field coupon_code, with the reason)
      */
-    public function start(User $buyer, array $listingIds, int $expectedTotal): Payment
+    public function start(User $buyer, array $listingIds, int $expectedTotal, ?string $couponCode = null): Payment
     {
         if ($buyer->isSuspended()) {
             throw CheckoutRefusal::suspended();
@@ -88,12 +90,22 @@ class CheckoutService
                 throw CheckoutRefusal::totalChanged(CartSummary::money($totalPoisha));
             }
 
+            // F15: the coupon discounts the whole checkout; the platform absorbs it (orders keep the full prices).
+            // Taken last, after the payments and listings are locked, so the lock order is always the same.
+            $coupon = null;
+            $discount = 0;
+            if (filled($couponCode)) {
+                ['coupon' => $coupon, 'discount' => $discount] = app(CouponService::class)->redeem($couponCode, $totalPoisha);
+            }
+
             $expiresAt = now()->addMinutes(config('campustrade.checkout_hold_minutes'))->startOfSecond();
             $payment = new Payment([
                 'purpose' => PaymentPurpose::Checkout,
                 'tran_id' => 'CT'.Str::ulid(),
                 'subtotal' => $totalPoisha / 100,
-                'amount' => $totalPoisha / 100,
+                'coupon_id' => $coupon?->id,
+                'discount_amount' => $discount / 100,
+                'amount' => ($totalPoisha - $discount) / 100,
                 'expires_at' => $expiresAt,
             ]);
             $payment->forceFill(['user_id' => $buyer->id, 'status' => PaymentStatus::Initiated])->save();

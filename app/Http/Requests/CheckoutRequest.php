@@ -12,6 +12,7 @@ class CheckoutRequest extends FormRequest
             'listing_ids' => ['required', 'array', 'min:1'],
             'listing_ids.*' => ['required', 'integer', 'distinct'],
             'expected_total' => ['required', 'integer', 'min:1'],
+            'coupon_code' => ['nullable', 'string', 'max:40'], // F15
         ];
     }
 

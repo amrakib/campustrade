@@ -41,6 +41,15 @@ return [
     // F13: no cancelling a service booking within this many hours of the slot.
     'service_cancel_cutoff_hours' => 2,
 
+    // F13: how many weeks ahead a weekly slot can be booked.
+    'service_booking_weeks' => 2,
+
+    // F13: the video room opens this many minutes before the session starts.
+    'service_join_early_minutes' => 10,
+
+    // F13: the video server the session room is embedded from (any Jitsi Meet server that lets guests start a room; meet.jit.si does not).
+    'service_video_url' => rtrim((string) env('CAMPUSTRADE_VIDEO_URL', 'https://jitsi.riot.im'), '/'),
+
     // F18: Bayesian trust score prior.
     'trust_score_prior_mean' => 3.5,
     'trust_score_prior_weight' => 5,
