@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\WantedRequestStatus;
 use App\Http\Requests\StoreWantedRequestRequest;
 use App\Models\Category;
 use App\Models\WantedRequest;
@@ -24,7 +25,7 @@ class WantedRequestController extends Controller
 
         $view = view('wanted.index', [
             'requests' => $user->wantedRequests()->with('category')->latest()->get()
-                ->map(fn (WantedRequest $w) => ['request' => $w, 'matches' => $this->wanted->matchesFor($w)]),
+                ->map(fn (WantedRequest $w) => ['request' => $w, 'matches' => $w->status === WantedRequestStatus::Open ? $this->wanted->matchesFor($w) : collect()]), // closed ones show no matches
             // "wantedId:listingId" pairs announced since the last visit, shown as New.
             'newMatches' => (clone $unseen)->get()->map(fn ($n) => $n->data['wanted_request_id'].':'.$n->data['listing_id'])->all(),
             'categories' => Category::orderBy('name')->get(),
